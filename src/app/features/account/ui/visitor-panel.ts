@@ -10,14 +10,16 @@ import { EmptyState } from '@shared/ui/empty-state';
   template: `
     <cp-empty-state
       icon="person"
-      message="Ingresa con Google para ver tus pedidos desde cualquier celular. No necesitas una cuenta para comprar."
+      message="Ingresa con Google para ver tus pedidos desde cualquier dispositivo. No necesitas una cuenta para comprar."
     >
       <button mat-flat-button type="button" [disabled]="isBusy()" (click)="signIn.emit()">
         <mat-icon>login</mat-icon>
         Ingresar con Google
       </button>
       @if (whatsappUrl(); as url) {
-        <a mat-button [href]="url" target="_blank" rel="noopener">Compré en otro celular</a>
+        <a mat-button [href]="url" target="_blank" rel="noopener">
+          ¿Compraste en otro dispositivo? Escríbenos
+        </a>
       }
     </cp-empty-state>
   `,

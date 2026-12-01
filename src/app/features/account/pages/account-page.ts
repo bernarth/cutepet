@@ -11,6 +11,7 @@ import { RUNTIME_CONFIG } from '@core/config/runtime-config';
 import { ConfirmDialog, ConfirmDialogData } from '@shared/ui/confirm-dialog';
 import { LoadingBar } from '@shared/ui/loading-bar';
 import { PageHeader } from '@shared/ui/page-header';
+import { SIGN_IN_FAILURE_MESSAGES, SignInFailure } from '../models/sign-in-failure';
 import { AccountStore } from '../data-access/account.store';
 import { GuestTransferStore } from '../data-access/guest-transfer.store';
 import { AccountOrders } from '../ui/account-orders';
@@ -63,7 +64,7 @@ export class AccountPage {
   }
 
   protected async signOut(): Promise<void> {
-    if (!(await this.store.signOut())) {
+    if (await this.store.signOut()) {
       this.say('No se pudo cerrar la sesión. Inténtalo de nuevo.');
     }
   }
@@ -78,13 +79,15 @@ export class AccountPage {
     }
   }
 
-  private sayIfFailed(started: boolean): void {
-    if (!started) {
+  private sayIfFailed(failure: SignInFailure | null): void {
+    if (failure === 'linking_unavailable') {
+      this.say(SIGN_IN_FAILURE_MESSAGES[failure]);
+    } else if (failure) {
       this.say('No pudimos abrir el ingreso con Google. Inténtalo de nuevo.');
     }
   }
 
   private say(message: string): void {
-    this.snackBar.open(message, undefined, { duration: 5000 });
+    this.snackBar.open(message, 'Cerrar', { duration: 8000 });
   }
 }

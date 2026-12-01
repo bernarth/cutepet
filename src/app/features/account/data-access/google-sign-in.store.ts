@@ -14,6 +14,7 @@ import {
   SignInFailure,
   addressFailure,
   exchangeFailure,
+  startFailure,
 } from '../models/sign-in-failure';
 import { AccountOrderRepository } from './account-order.repository';
 
@@ -166,8 +167,9 @@ export class GoogleSignInStore {
     this.working.set(true);
     try {
       await action();
-    } catch {
-      this.fail(failure, ACCOUNT_PATH);
+    } catch (error) {
+      const reason = startFailure(error);
+      this.fail(reason === 'linking_unavailable' ? reason : failure, ACCOUNT_PATH);
     }
   }
 }

@@ -1,5 +1,5 @@
 import { AppError } from '@shared/data-access/supabase-result';
-import { addressFailure, exchangeFailure } from './sign-in-failure';
+import { addressFailure, exchangeFailure, startFailure } from './sign-in-failure';
 
 describe('addressFailure', () => {
   it('tells a cancelled sign-in apart from other denials', () => {
@@ -44,5 +44,19 @@ describe('exchangeFailure', () => {
   it('keeps a general message for anything else', () => {
     expect(exchangeFailure(new AppError('x', 'unexpected_failure'))).toBe('failed');
     expect(exchangeFailure(new TypeError('Failed to fetch'))).toBe('failed');
+  });
+});
+
+describe('startFailure', () => {
+  it('says linking is unavailable and logs only the error code', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(
+      startFailure(new AppError('Manual linking is disabled', 'manual_linking_disabled')),
+    ).toBe('linking_unavailable');
+    expect(log).toHaveBeenCalledWith('Google sign-in did not start', 'manual_linking_disabled');
+    expect(startFailure(new TypeError('Failed to fetch'))).toBe('failed');
+    expect(log).toHaveBeenLastCalledWith('Google sign-in did not start', 'without code');
+    log.mockRestore();
   });
 });

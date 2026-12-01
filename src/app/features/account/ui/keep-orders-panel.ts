@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
   imports: [MatButtonModule, MatIconModule],
   template: `
     <h2>Guarda tus pedidos</h2>
-    <p>Ingresa con Google para ver tus pedidos desde cualquier celular.</p>
+    <p>Ingresa con Google para ver tus pedidos desde cualquier dispositivo.</p>
     <button mat-flat-button type="button" [disabled]="isBusy()" (click)="signIn.emit()">
       <mat-icon>login</mat-icon>
       {{ hasOrders() ? 'Ingresar y guardar estos pedidos' : 'Ingresar con Google' }}

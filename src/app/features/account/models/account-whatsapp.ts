@@ -1,6 +1,6 @@
-/** The customer completes the code in the chat */
+/** The owner finds the order by the phone the message comes from */
 export const OTHER_DEVICE_MESSAGE =
-  '¡Hola CutePet! Hice un pedido desde otro celular y quiero saber cómo va. Mi código de pedido es: ';
+  '¡Hola CutePet! Hice un pedido desde otro dispositivo con este número de teléfono y quiero saber cómo va.';
 
 export function lostOrdersMessage(orderCodes: readonly string[]): string {
   return orderCodes.length > 0

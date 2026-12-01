@@ -5,6 +5,7 @@ import { ACCOUNT_PATH } from '@core/auth/return-path';
 import { SignInAttemptStorage } from '@core/auth/sign-in-attempt';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { whatsappLink } from '@shared/whatsapp/whatsapp-link';
+import { SignInFailure, startFailure } from '../models/sign-in-failure';
 import { OTHER_DEVICE_MESSAGE, lostOrdersMessage } from '../models/account-whatsapp';
 import { AccountOrderRepository } from './account-order.repository';
 import { GuestTransferStore } from './guest-transfer.store';
@@ -83,7 +84,7 @@ export class AccountStore {
     this.ordersResource.reload();
   }
 
-  signIn(): Promise<boolean> {
+  signIn(): Promise<SignInFailure | null> {
     return this.run(() =>
       this.view() === 'guest'
         ? this.auth.linkGoogle(ACCOUNT_PATH)
@@ -92,14 +93,14 @@ export class AccountStore {
   }
 
   /** The guest said the orders belong to someone else, so this browser forgets them */
-  signInWithoutOrders(): Promise<boolean> {
+  signInWithoutOrders(): Promise<SignInFailure | null> {
     return this.run(async () => {
       await this.auth.signOut();
       await this.auth.signInWithGoogle(ACCOUNT_PATH);
     });
   }
 
-  signOut(): Promise<boolean> {
+  signOut(): Promise<SignInFailure | null> {
     this.transfer.dismiss();
     return this.run(() => this.auth.signOut());
   }
@@ -120,15 +121,15 @@ export class AccountStore {
     this.canLoadOrders.set(true);
   }
 
-  /** @returns False when it failed */
-  private async run(action: () => Promise<void>): Promise<boolean> {
+  /** @returns Why it failed, or null */
+  private async run(action: () => Promise<void>): Promise<SignInFailure | null> {
     this.busy.set(true);
     try {
       await action();
-      return true;
-    } catch {
+      return null;
+    } catch (error) {
       this.attempts.clear();
-      return false;
+      return startFailure(error);
     } finally {
       this.busy.set(false);
     }

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { convertToParamMap } from '@angular/router';
 
 import { AuthStore } from '@core/auth/auth.store';
+import { AppError } from '@shared/data-access/supabase-result';
 import { SignInAttempt, SignInAttemptStorage } from '@core/auth/sign-in-attempt';
 import { AccountOrderRepository } from './account-order.repository';
 import { GoogleSignInStore } from './google-sign-in.store';
@@ -144,5 +145,14 @@ describe('GoogleSignInStore', () => {
     store.resume('/mi-cuenta');
     expect(store.isWorking()).toBe(false);
     expect(store.retryLabel()).not.toBeNull();
+  });
+
+  it('says linking is unavailable when the project has it off', async () => {
+    const { auth, store } = setup({ kind: 'linking' });
+    await store.finish(query(CANCELLED));
+    auth.linkGoogle.mockRejectedValue(new AppError('x', 'manual_linking_disabled'));
+    await store.retry('/mi-cuenta');
+
+    expect(store.message()).toContain('no está disponible por ahora');
   });
 });

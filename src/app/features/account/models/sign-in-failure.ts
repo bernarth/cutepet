@@ -1,7 +1,13 @@
 import { AppError } from '@shared/data-access/supabase-result';
 
 export type SignInFailure =
-  'cancelled' | 'other_browser' | 'expired' | 'nothing_in_progress' | 'account_exists' | 'failed';
+  | 'cancelled'
+  | 'other_browser'
+  | 'expired'
+  | 'nothing_in_progress'
+  | 'account_exists'
+  | 'linking_unavailable'
+  | 'failed';
 
 export const SIGN_IN_FAILURE_MESSAGES: Readonly<Record<SignInFailure, string>> = {
   cancelled: 'Cancelaste el ingreso con Google. Puedes intentarlo de nuevo cuando quieras.',
@@ -11,6 +17,8 @@ export const SIGN_IN_FAILURE_MESSAGES: Readonly<Record<SignInFailure, string>> =
   nothing_in_progress: 'No hay un ingreso en curso.',
   account_exists:
     'Esa cuenta de Google ya existe en CutePet, pero no pudimos ingresar. Inténtalo de nuevo para guardar tus pedidos.',
+  linking_unavailable:
+    'El ingreso con Google no está disponible por ahora. Tus pedidos siguen guardados aquí; inténtalo más tarde o escríbenos por WhatsApp.',
   failed: 'No pudimos completar el ingreso con Google. Inténtalo de nuevo.',
 };
 
@@ -41,4 +49,13 @@ export function addressFailure(error: string | null, errorCode: string | null): 
 export function exchangeFailure(error: unknown): SignInFailure {
   const code = error instanceof AppError ? error.code : undefined;
   return FAILURE_BY_CODE[code ?? ''] ?? 'failed';
+}
+
+/**
+ * @description Why Google could not be opened. Only the error code is logged, never codes or tokens
+ */
+export function startFailure(error: unknown): SignInFailure {
+  const code = error instanceof AppError ? error.code : undefined;
+  console.error('Google sign-in did not start', code ?? 'without code');
+  return code === 'manual_linking_disabled' ? 'linking_unavailable' : 'failed';
 }

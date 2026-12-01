@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AuthStore } from '@core/auth/auth.store';
+import { AppError } from '@shared/data-access/supabase-result';
 import { SignInAttemptStorage } from '@core/auth/sign-in-attempt';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { AccountOrderRepository } from './account-order.repository';
@@ -96,8 +97,15 @@ describe('AccountStore', () => {
     const { auth, attempts, store } = await setup('guest');
     auth.linkGoogle.mockRejectedValue(new TypeError('Failed to fetch'));
 
-    expect(await store.signIn()).toBe(false);
+    expect(await store.signIn()).toBe('failed');
     expect(attempts.read()).toBeNull();
     expect(store.isBusy()).toBe(false);
+  });
+
+  it('tells apart a project where linking is off', async () => {
+    const { auth, store } = await setup('guest');
+    auth.linkGoogle.mockRejectedValue(new AppError('x', 'manual_linking_disabled'));
+
+    expect(await store.signIn()).toBe('linking_unavailable');
   });
 });
