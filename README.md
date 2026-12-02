@@ -20,6 +20,7 @@ pnpm install
 supabase start        # local Supabase stack in Docker (the first run downloads the images)
 supabase db reset     # create the local database from supabase/migrations
 pnpm db:types         # generate src/app/core/supabase/database.types.ts
+pnpm db:seed:images   # seed the images to test in local environment
 pnpm start            # http://localhost:4200
 ```
 
