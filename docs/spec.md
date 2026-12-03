@@ -161,6 +161,7 @@ Small items that do not block the next steps.
 - Test "Descargar QR" on a real Android phone.
 - Extract the dialog opening helper (`DIALOG_CONFIG` and `open()`) repeated in four admin pages.
 - Replace the deprecated `auth.email.enable_signup` and `auth.sms.enable_signup` in `supabase/config.toml` with `auth.*.enabled`, checking that behaviour does not change.
+- Initial bundle budget: the production build is about 600 bytes over its 620 kB warning (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
 - Email notifications with Resend from an `avisos.<dominio>` subdomain. Its DNS records must work with the SPF and DMARC records of the domain (`docs/deploy.md`).
 
 ## QA environment

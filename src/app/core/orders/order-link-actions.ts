@@ -15,10 +15,12 @@ import { orderLinkPath, orderLinkUrl } from './order-link';
   selector: 'cp-order-link-actions',
   imports: [RouterLink, MatButtonModule, MatIconModule],
   template: `
-    <a mat-stroked-button [routerLink]="path()">
-      <mat-icon>visibility</mat-icon>
-      Ver estado del pedido
-    </a>
+    @if (canOpen()) {
+      <a mat-stroked-button [routerLink]="path()">
+        <mat-icon>visibility</mat-icon>
+        Ver estado del pedido
+      </a>
+    }
     <button mat-button type="button" (click)="copy()">
       <mat-icon>content_copy</mat-icon>
       Copiar enlace
@@ -34,6 +36,8 @@ import { orderLinkPath, orderLinkUrl } from './order-link';
 })
 export class OrderLinkActions {
   readonly shareToken = input.required<string>();
+  /** Off before paying or uploading the proof, so the customer stays on the page */
+  readonly canOpen = input(true);
 
   private readonly clipboard = inject(Clipboard);
   private readonly snackBar = inject(MatSnackBar);

@@ -30,7 +30,8 @@ import { ProofUpload } from './proof-upload';
           </a>
         }
       </div>
-      <cp-order-link-actions class="link" [shareToken]="shareToken()" />
+      <p>Guarda el enlace de tu pedido para ver cómo va desde cualquier dispositivo.</p>
+      <cp-order-link-actions class="link" [shareToken]="shareToken()" [canOpen]="false" />
     </cp-empty-state>
   `,
   styles: `

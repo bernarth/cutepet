@@ -58,7 +58,7 @@
         <p class="note">
           Guarda el enlace de tu pedido para ver cómo va desde cualquier dispositivo.
         </p>
-        <cp-order-link-actions [shareToken]="order.shareToken" />
+        <cp-order-link-actions [shareToken]="order.shareToken" [canOpen]="false" />
       </div>
       <button mat-button class="cancel" type="button" (click)="cancel()">Cancelar pedido</button>
     </section>
