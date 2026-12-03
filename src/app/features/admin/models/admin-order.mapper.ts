@@ -55,6 +55,7 @@ export function toAdminOrder(row: OrderDetailRow): AdminOrder {
     reservedUntil: row.reserved_until,
     paymentProofPath: row.payment_proof_path,
     shippingReceiptPath: row.shipping_receipt_path,
+    shareToken: row.share_token,
     items: row.order_items.map(toAdminOrderItem),
   };
 }

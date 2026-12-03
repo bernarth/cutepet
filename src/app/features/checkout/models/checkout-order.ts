@@ -22,6 +22,7 @@ export interface CheckoutOrderRow {
   readonly shipping_paid_by_store: boolean;
   readonly customer_phone: string;
   readonly seconds_left: number | null;
+  readonly share_token: string;
 }
 
 export interface CheckoutOrder {
@@ -39,6 +40,7 @@ export interface CheckoutOrder {
   readonly customerPhone: string;
   /** Seconds the reservation had left when the server answered. Null when the order is not pending */
   readonly secondsLeft: number | null;
+  readonly shareToken: string;
 }
 
 export function toCheckoutOrder(row: CheckoutOrderRow): CheckoutOrder {
@@ -56,6 +58,7 @@ export function toCheckoutOrder(row: CheckoutOrderRow): CheckoutOrder {
     shippingPaidByStore: row.shipping_paid_by_store,
     customerPhone: row.customer_phone,
     secondsLeft: row.seconds_left,
+    shareToken: row.share_token,
   };
 }
 

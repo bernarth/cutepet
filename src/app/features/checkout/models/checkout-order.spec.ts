@@ -15,6 +15,7 @@ const row: CheckoutOrderRow = {
   shipping_paid_by_store: false,
   customer_phone: '71234567',
   seconds_left: 840,
+  share_token: '5f0c2a4e-8d3b-4c7a-9e21-6b8f1d2c3a4b',
 };
 
 const order = (changes: Partial<CheckoutOrder>): CheckoutOrder => ({

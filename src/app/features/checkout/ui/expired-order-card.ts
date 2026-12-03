@@ -1,7 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
+import { OrderLinkActions } from '@core/orders/order-link-actions';
 import { EmptyState } from '@shared/ui/empty-state';
 import { ProofUpload } from './proof-upload';
 
@@ -10,23 +12,35 @@ import { ProofUpload } from './proof-upload';
  */
 @Component({
   selector: 'cp-expired-order-card',
-  imports: [RouterLink, MatButtonModule, EmptyState, ProofUpload],
+  imports: [RouterLink, MatButtonModule, MatIconModule, EmptyState, ProofUpload, OrderLinkActions],
   template: `
     <cp-empty-state icon="timer_off" message="Tu reserva venció y tus prendas quedaron libres.">
+      <p class="code">Pedido {{ code() }}</p>
       <p>
-        Si ya pagaste el pedido <strong>{{ code() }}</strong
-        >, sube tu comprobante y lo revisamos.
+        Si ya pagaste, sube tu comprobante y lo revisaremos. Si la prenda ya se vendió, te
+        escribiremos por WhatsApp para ofrecerte otra o devolverte tu dinero.
       </p>
       <div class="actions">
         <cp-proof-upload [uploading]="uploading()" [error]="error()" (file)="file.emit($event)" />
         <a mat-stroked-button routerLink="/carrito">Volver a intentarlo</a>
+        @if (chatUrl(); as url) {
+          <a mat-button [href]="url" target="_blank" rel="noopener">
+            <mat-icon>chat</mat-icon>
+            Escríbenos por WhatsApp
+          </a>
+        }
       </div>
+      <cp-order-link-actions class="link" [shareToken]="shareToken()" />
     </cp-empty-state>
   `,
   styles: `
     p {
       margin: 0;
       max-width: 420px;
+    }
+    .code {
+      font: var(--mat-sys-label-large);
+      color: var(--mat-sys-on-surface-variant);
     }
     .actions {
       display: flex;
@@ -37,10 +51,15 @@ import { ProofUpload } from './proof-upload';
       max-width: 320px;
       margin-top: var(--cp-space-sm);
     }
+    .link {
+      justify-content: center;
+    }
   `,
 })
 export class ExpiredOrderCard {
   readonly code = input.required<string>();
+  readonly shareToken = input.required<string>();
+  readonly chatUrl = input.required<string | null>();
   readonly uploading = input.required<boolean>();
   readonly error = input.required<string | null>();
   readonly file = output<File>();

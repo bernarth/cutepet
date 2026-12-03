@@ -10,7 +10,7 @@ import { GoogleSignInStore } from './google-sign-in.store';
 
 const EXISTS = { error: 'server_error', error_code: 'identity_already_exists' };
 const CANCELLED = { error: 'access_denied' };
-const TRANSFER: SignInAttempt = { kind: 'transferring', transferToken: 'old', orderCodes: [] };
+const TRANSFER: SignInAttempt = { kind: 'transferring', transferToken: 'old', orders: [] };
 
 function setup(attempt: SignInAttempt | null, session: 'guest' | 'none' = 'guest') {
   sessionStorage.clear();
@@ -26,7 +26,7 @@ function setup(attempt: SignInAttempt | null, session: 'guest' | 'none' = 'guest
   };
   const repository = {
     startGuestTransfer: vi.fn().mockResolvedValue('token'),
-    listOrders: vi.fn().mockResolvedValue([{ code: 'CP1' }]),
+    listOrders: vi.fn().mockResolvedValue([{ code: 'CP1', shareToken: 'link-1' }]),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -63,7 +63,11 @@ describe('GoogleSignInStore', () => {
     expect(await store.finish(query(EXISTS))).toBe(false);
     expect(auth.signInToTransfer).toHaveBeenCalledExactlyOnceWith(
       '/mi-cuenta',
-      { kind: 'transferring', transferToken: 'token', orderCodes: ['CP1'] },
+      {
+        kind: 'transferring',
+        transferToken: 'token',
+        orders: [{ code: 'CP1', shareToken: 'link-1' }],
+      },
       false,
     );
     expect(store.message()).toBeNull();

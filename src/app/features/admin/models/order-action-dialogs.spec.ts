@@ -9,7 +9,7 @@ describe('actionDialogText', () => {
     );
 
     expect(text.message).toBe(
-      'Revisa en la app del banco que llegó Bs 95,50 con la glosa CP10001. Las prendas quedan vendidas.',
+      'Revisa en la app del banco que llegó Bs 95,50. La glosa CP10001 es opcional: si no está, busca el pago por monto, hora, nombre y celular. Las prendas quedan vendidas.',
     );
     expect(text.reasonSuggestions).toBeNull();
   });

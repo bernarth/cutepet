@@ -7,6 +7,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { RUNTIME_CONFIG } from '@core/config/runtime-config';
+import { orderLinkUrl } from '@core/orders/order-link';
+import { OrderLinkActions } from '@core/orders/order-link-actions';
 import { ConfirmDialog, ConfirmDialogData } from '@shared/ui/confirm-dialog';
 import { EmptyState } from '@shared/ui/empty-state';
 import { LoadingBar } from '@shared/ui/loading-bar';
@@ -47,6 +50,7 @@ const RECEIPT_STATUSES: readonly AdminOrder['status'][] = ['confirmed', 'shipped
     OrderStatusBadge,
     OrderTimeline,
     PrivateDocument,
+    OrderLinkActions,
   ],
   templateUrl: './admin-order-page.html',
   styleUrl: './admin-order-page.scss',
@@ -58,6 +62,7 @@ export class AdminOrderPage {
   protected readonly store = inject(AdminOrderStore);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly siteUrl = inject(RUNTIME_CONFIG).siteUrl;
 
   protected readonly saving = new SaveState();
   protected readonly receiptSaving = new SaveState();
@@ -88,7 +93,11 @@ export class AdminOrderPage {
   protected readonly messages = computed(() => {
     const order = this.store.order();
     return order
-      ? messagesFor(order, this.store.pickupInfo()).map((message) => ({
+      ? messagesFor(
+          order,
+          this.store.pickupInfo(),
+          orderLinkUrl(this.siteUrl, order.shareToken),
+        ).map((message) => ({
           label: message.label,
           url: whatsappLink(order.customerPhone, message.text),
         }))

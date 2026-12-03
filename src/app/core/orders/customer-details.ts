@@ -24,6 +24,11 @@ export function whatsappContactText(phone: string): string | null {
     : null;
 }
 
+/** Opens the store chat about one order, from the checkout screens and the order link */
+export function orderQuestionMessage(code: string): string {
+  return `¡Hola CutePet! Tengo una consulta sobre mi pedido ${code}.`;
+}
+
 /**
  * @description Who receives the order and how. Shared by the quick sale and QR checkout
  */

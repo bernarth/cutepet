@@ -12,6 +12,7 @@ const SALE_COLUMNS = `id, name, price,
 export interface RecordedSale {
   readonly code: string;
   readonly itemsTotal: number;
+  readonly shareToken: string;
 }
 
 @Service()
@@ -59,6 +60,6 @@ export class QuickSaleRepository {
    */
   async createQuickSale(request: QuickSaleRequest): Promise<RecordedSale> {
     const order = unwrap(await this.supabase.rpc('create_quick_sale', { ...request }));
-    return { code: order.code, itemsTotal: order.items_total };
+    return { code: order.code, itemsTotal: order.items_total, shareToken: order.share_token };
   }
 }

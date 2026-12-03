@@ -7,6 +7,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
 import { itemsTotal, pickupFee } from '@core/cart/cart-summary';
+import { RUNTIME_CONFIG } from '@core/config/runtime-config';
+import { orderLinkUrl } from '@core/orders/order-link';
+import { OrderLinkActions } from '@core/orders/order-link-actions';
 import { DELIVERY_LABELS } from '@core/orders/customer-details';
 import { PricePipe, formatPrice } from '@shared/pipes/price';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -30,6 +33,7 @@ import { SaveState } from '../ui/save-state';
 interface RecordedSaleView {
   readonly code: string;
   readonly itemsTotal: number;
+  readonly shareToken: string;
   readonly whatsappUrl: string;
 }
 
@@ -47,6 +51,7 @@ interface RecordedSaleView {
     LoadingBar,
     SaleLines,
     SaleProductPicker,
+    OrderLinkActions,
   ],
   templateUrl: './admin-quick-sale-page.html',
   styleUrl: './admin-quick-sale-page.scss',
@@ -56,6 +61,7 @@ export class AdminQuickSalePage {
   protected readonly deliveryLabels = DELIVERY_LABELS;
   protected readonly saving = new SaveState();
   protected readonly recorded = signal<RecordedSaleView | null>(null);
+  private readonly siteUrl = inject(RUNTIME_CONFIG).siteUrl;
 
   private readonly model = signal<QuickSaleModel>({ ...EMPTY_QUICK_SALE });
   protected readonly form = form(this.model, quickSaleSchema);
@@ -92,16 +98,18 @@ export class AdminQuickSalePage {
     void submit(this.form, async () => {
       const sale = this.model();
       await this.saving.run(async () => {
-        const { code, itemsTotal } = await this.store.record(toQuickSaleRequest(sale));
+        const { code, itemsTotal, shareToken } = await this.store.record(toQuickSaleRequest(sale));
         const message = confirmedMessage({
           customerName: sale.customerName,
           code,
           itemsTotal,
           deliveryMethod: sale.deliveryMethod,
+          orderUrl: orderLinkUrl(this.siteUrl, shareToken),
         });
         this.recorded.set({
           code,
           itemsTotal,
+          shareToken,
           whatsappUrl: whatsappLink(sale.customerPhone, message),
         });
       });

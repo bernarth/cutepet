@@ -14,8 +14,10 @@ import {
 
 import { AuthStore } from '@core/auth/auth.store';
 import { CartStore } from '@core/cart/cart.store';
+import { orderQuestionMessage } from '@core/orders/customer-details';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { compressPhoto } from '@shared/images/photo-compression';
+import { whatsappLink } from '@shared/whatsapp/whatsapp-link';
 import { CheckoutOrder, checkoutView } from '../models/checkout-order';
 import { remainingSeconds } from '../models/countdown';
 import { orderReceived } from '../models/order-received';
@@ -81,6 +83,11 @@ export class CheckoutStore {
     return path ? this.repository.qrImageUrl(path) : null;
   });
   readonly validationHours = computed(() => this.settings()?.validationHours ?? '');
+  readonly storeChatUrl = computed(() => {
+    const number = this.settings()?.storeWhatsapp;
+    const code = this.order()?.code;
+    return number && code ? whatsappLink(number, orderQuestionMessage(code)) : null;
+  });
   readonly received = computed(() => {
     const order = this.order();
     const settings = this.settings();

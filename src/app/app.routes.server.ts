@@ -11,5 +11,10 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'catalogo/:slug', renderMode: RenderMode.Server },
   { path: 'guia-de-tallas', renderMode: RenderMode.Server },
   { path: 'personalizado', renderMode: RenderMode.Server },
+  {
+    path: 'mi-cuenta/pedido/:token',
+    renderMode: RenderMode.Client,
+    headers: { 'X-Robots-Tag': 'noindex' },
+  },
   { path: '**', renderMode: RenderMode.Client },
 ];

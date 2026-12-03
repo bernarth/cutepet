@@ -15,7 +15,8 @@
       <p class="amount">{{ order.itemsTotal | price }}</p>
       <div class="code">
         <p>
-          Escribe <strong>{{ order.code }}</strong> en la glosa
+          Opcional: escribe <strong>{{ order.code }}</strong> en la glosa para que encontremos tu
+          pago más rápido.
         </p>
         <button mat-stroked-button type="button" (click)="copyCode(order.code)">
           <mat-icon>content_copy</mat-icon>
@@ -35,27 +36,49 @@
           Tus prendas están reservadas por <strong>{{ countdown() }}</strong>
         </span>
       </p>
+      <p class="note">
+        Paga antes de que termine el tiempo. Si vence, la prenda puede venderse a otra persona.
+      </p>
       @if (store.validationHours(); as hours) {
         <p class="hours">Validamos los pagos: {{ hours }}</p>
       }
       <p class="contact">{{ contactText() }}</p>
+      @if (store.storeChatUrl(); as chatUrl) {
+        <a mat-stroked-button class="chat" [href]="chatUrl" target="_blank" rel="noopener">
+          <mat-icon>chat</mat-icon>
+          ¿Dudas? Escríbenos por WhatsApp
+        </a>
+      }
       <cp-proof-upload
         [uploading]="store.isUploading()"
         [error]="store.uploadError()"
         (file)="store.uploadProof($event)"
       />
+      <div class="follow">
+        <p class="note">
+          Guarda el enlace de tu pedido para ver cómo va desde cualquier dispositivo.
+        </p>
+        <cp-order-link-actions [shareToken]="order.shareToken" />
+      </div>
       <button mat-button class="cancel" type="button" (click)="cancel()">Cancelar pedido</button>
     </section>
   </div>
 } @else if (store.view() === 'expired' && store.order(); as order) {
   <cp-expired-order-card
     [code]="order.code"
+    [shareToken]="order.shareToken"
+    [chatUrl]="store.storeChatUrl()"
     [uploading]="store.isUploading()"
     [error]="store.uploadError()"
     (file)="store.uploadProof($event)"
   />
 } @else if (store.received(); as received) {
-  <cp-order-received-card [received]="received" [code]="store.order()?.code ?? ''" />
+  <cp-order-received-card
+    [received]="received"
+    [code]="store.order()?.code ?? ''"
+    [shareToken]="store.order()?.shareToken ?? ''"
+    [chatUrl]="store.storeChatUrl()"
+  />
 } @else if (notice(); as notice) {
   <cp-empty-state [icon]="notice.icon" [message]="notice.message">
     <a mat-flat-button [routerLink]="notice.link">{{ notice.linkLabel }}</a>

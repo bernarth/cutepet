@@ -5,11 +5,12 @@ import { AppError } from '@shared/data-access/supabase-result';
 import { AccountOrderRepository } from './account-order.repository';
 import { GuestTransferStore } from './guest-transfer.store';
 
-const TRANSFER: SignInAttempt = {
-  kind: 'transferring',
-  transferToken: 'token',
-  orderCodes: ['CP1', 'CP2'],
-};
+const ORDERS = [
+  { code: 'CP1', shareToken: 'link-1' },
+  { code: 'CP2', shareToken: 'link-2' },
+];
+
+const TRANSFER: SignInAttempt = { kind: 'transferring', transferToken: 'token', orders: ORDERS };
 
 function setup(attempt: SignInAttempt | null, transferGuestOrders: ReturnType<typeof vi.fn>) {
   sessionStorage.clear();
@@ -59,13 +60,13 @@ describe('GuestTransferStore', () => {
     expect(attempts.read()).toBeNull();
   });
 
-  it('keeps the order codes when the token is no longer valid', async () => {
+  it('keeps the order links when the token is no longer valid', async () => {
     const transfer = vi.fn().mockRejectedValue(new AppError('TRANSFER_INVALID', 'P0001'));
     const { store, attempts } = setup(TRANSFER, transfer);
     await store.finish();
 
     expect(store.notice()?.kind).toBe('invalid');
-    expect(store.lostOrderCodes()).toEqual(['CP1', 'CP2']);
+    expect(store.lostOrders()).toEqual(ORDERS);
     expect(attempts.read()).toBeNull();
   });
 

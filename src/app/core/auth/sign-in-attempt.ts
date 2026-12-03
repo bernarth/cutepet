@@ -2,6 +2,12 @@ import { Service } from '@angular/core';
 
 const STORAGE_KEY = 'cutepet.sign-in.v1';
 
+/** A guest order on its way to the account, with its status link in case the move fails */
+export interface TransferredOrder {
+  readonly code: string;
+  readonly shareToken: string;
+}
+
 /**
  * - signing_in: plain Google sign-in
  * - linking: a guest agreed to keep their orders in a Google account
@@ -13,7 +19,7 @@ export type SignInAttempt =
   | {
       readonly kind: 'transferring';
       readonly transferToken: string;
-      readonly orderCodes: readonly string[];
+      readonly orders: readonly TransferredOrder[];
     };
 
 /**
@@ -54,11 +60,11 @@ export function parseSignInAttempt(stored: string | null): SignInAttempt | null 
     return { kind: value['kind'] };
   }
 
-  const { transferToken, orderCodes } = value;
+  const { transferToken, orders } = value;
   return value['kind'] === 'transferring' &&
     typeof transferToken === 'string' &&
-    isStringArray(orderCodes)
-    ? { kind: 'transferring', transferToken, orderCodes }
+    isOrderList(orders)
+    ? { kind: 'transferring', transferToken, orders }
     : null;
 }
 
@@ -71,6 +77,17 @@ function parseRecord(stored: string | null): Readonly<Record<string, unknown>> {
   }
 }
 
-function isStringArray(value: unknown): value is readonly string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+function isOrderList(value: unknown): value is readonly TransferredOrder[] {
+  return Array.isArray(value) && value.every(isTransferredOrder);
+}
+
+function isTransferredOrder(item: unknown): item is TransferredOrder {
+  return (
+    typeof item === 'object' &&
+    item !== null &&
+    'code' in item &&
+    typeof item.code === 'string' &&
+    'shareToken' in item &&
+    typeof item.shareToken === 'string'
+  );
 }

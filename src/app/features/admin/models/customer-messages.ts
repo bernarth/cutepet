@@ -8,6 +8,8 @@ export interface ConfirmedOrder {
   readonly code: string;
   readonly itemsTotal: number;
   readonly deliveryMethod: DeliveryMethod;
+  /** Order status link the customer can open from any device */
+  readonly orderUrl: string;
 }
 
 /**
@@ -22,13 +24,18 @@ export function confirmedMessage(order: ConfirmedOrder): string {
   return [
     `¡Hola ${firstName(order.customerName)}! Recibimos tu pago del pedido ${order.code} por ${formatPrice(order.itemsTotal)}. ¡Gracias por tu compra! 🐾`,
     next,
+    followLine(order.orderUrl),
   ].join('\n');
 }
 
 /**
  * @description "Listo para recoger" message. Empty pickup settings are left out
  */
-export function readyForPickupMessage(order: AdminOrder, pickup: PickupInfo): string {
+export function readyForPickupMessage(
+  order: AdminOrder,
+  pickup: PickupInfo,
+  orderUrl: string,
+): string {
   const fee = order.pickupFee > 0 ? `${formatPrice(order.pickupFee)} al recoger` : 'gratis';
 
   return [
@@ -37,6 +44,7 @@ export function readyForPickupMessage(order: AdminOrder, pickup: PickupInfo): st
     pickup.hours && `🕒 ${pickup.hours}`,
     `Recojo: ${fee}`,
     pickup.notice,
+    followLine(orderUrl),
   ]
     .filter(Boolean)
     .join('\n');
@@ -45,7 +53,7 @@ export function readyForPickupMessage(order: AdminOrder, pickup: PickupInfo): st
 /**
  * @description "Guía de envío" message. The owner attaches the receipt photo by hand in the chat
  */
-export function shippingReceiptMessage(order: AdminOrder): string {
+export function shippingReceiptMessage(order: AdminOrder, orderUrl: string): string {
   const payment = order.shippingPaidByStore
     ? 'El envío ya está pagado por CutePet.'
     : 'Recuerda que el envío se paga al recoger en la terminal.';
@@ -53,6 +61,7 @@ export function shippingReceiptMessage(order: AdminOrder): string {
   return [
     `¡Hola ${firstName(order.customerName)}! Tu pedido ${order.code} ya fue enviado por flota a ${order.destinationCity ?? ''}. Te mando la foto de la guía.`,
     payment,
+    followLine(orderUrl),
   ].join('\n');
 }
 
@@ -72,6 +81,10 @@ function sentenceMiddle(text: string): string {
   return /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }
 
+function followLine(orderUrl: string): string {
+  return `Sigue tu pedido: ${orderUrl}`;
+}
+
 function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? '';
 }
@@ -84,15 +97,24 @@ export interface CustomerMessage {
 /**
  * @description The WhatsApp messages that fit the order right now. The shipping receipt one waits until the receipt is attached
  */
-export function messagesFor(order: AdminOrder, pickup: PickupInfo): CustomerMessage[] {
+export function messagesFor(
+  order: AdminOrder,
+  pickup: PickupInfo,
+  orderUrl: string,
+): CustomerMessage[] {
   switch (order.status) {
     case 'confirmed':
-      return [{ label: 'Avisar: pago confirmado', text: confirmedMessage(order) }];
+      return [{ label: 'Avisar: pago confirmado', text: confirmedMessage({ ...order, orderUrl }) }];
     case 'ready_for_pickup':
-      return [{ label: 'Avisar: listo para recoger', text: readyForPickupMessage(order, pickup) }];
+      return [
+        {
+          label: 'Avisar: listo para recoger',
+          text: readyForPickupMessage(order, pickup, orderUrl),
+        },
+      ];
     case 'shipped':
       return order.shippingReceiptPath
-        ? [{ label: 'Avisar: guía de envío', text: shippingReceiptMessage(order) }]
+        ? [{ label: 'Avisar: guía de envío', text: shippingReceiptMessage(order, orderUrl) }]
         : [];
     case 'cancelled':
       return wasProofRejected(order)

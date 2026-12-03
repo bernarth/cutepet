@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "cancel_reason": string | null,"channel": Database["public"]['Enums']["order_channel"],"code": string,"created_at": string,"customer_id": string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string | null,"id": string,"items_total": number,"needs_attention": boolean,"payment_proof_path": string | null,"pickup_fee": number,"recipient_id_number": string | null,"recipient_name": string | null,"reserved_until": string | null,"shipping_paid_by_store": boolean,"shipping_receipt_path": string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"] | null
+                    "cancel_reason": string | null,"channel": Database["public"]['Enums']["order_channel"],"code": string,"created_at": string,"customer_id": string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string | null,"id": string,"items_total": number,"needs_attention": boolean,"payment_proof_path": string | null,"pickup_fee": number,"recipient_id_number": string | null,"recipient_name": string | null,"reserved_until": string | null,"share_token": string,"shipping_paid_by_store": boolean,"shipping_receipt_path": string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"channel": Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total": number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_fee"?: number,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
+                    "cancel_reason"?: string | null,"channel": Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total": number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_fee"?: number,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"share_token"?: string,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"channel"?: Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total"?: number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_fee"?: number,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
+                    "cancel_reason"?: string | null,"channel"?: Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total"?: number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_fee"?: number,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"share_token"?: string,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
                   }
                   Relationships: [
                     
@@ -361,6 +361,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -391,6 +392,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -426,6 +428,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -456,6 +459,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -480,7 +484,12 @@ isOneToOne: false
                            },
 "my_checkout_order":
 { Args: { "order_code"?: string }; Returns: {
-              "cancel_reason": string,"code": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string,"id": string,"items_total": number,"needs_attention": boolean,"pickup_fee": number,"seconds_left": number,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"]
+              "cancel_reason": string,"code": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string,"id": string,"items_total": number,"needs_attention": boolean,"pickup_fee": number,"seconds_left": number,"share_token": string,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"]
+            }[]
+                           },
+"order_by_share_token":
+{ Args: { "token": string }; Returns: {
+              "code": string,"created_at": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"items": Json,"items_total": number,"pickup_fee": number,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"]
             }[]
                            },
 "reserve_order":
@@ -502,6 +511,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -532,6 +542,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -562,6 +573,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],
@@ -598,6 +610,7 @@ isOneToOne: false
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
+"share_token": string,
 "shipping_paid_by_store": boolean,
 "shipping_receipt_path": string | null,
 "status": Database["public"]['Enums']["order_status"],

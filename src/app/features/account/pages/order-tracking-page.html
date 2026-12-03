@@ -1,0 +1,50 @@
+<cp-page-header title="Tu pedido" />
+<cp-loading-bar [active]="store.isLoading()" label="Buscando tu pedido" />
+
+@if (store.hasError()) {
+  <cp-empty-state
+    icon="info"
+    message="No pudimos cargar tu pedido. Revisa tu conexión e inténtalo de nuevo."
+  >
+    <button mat-stroked-button type="button" (click)="store.retry()">Reintentar</button>
+  </cp-empty-state>
+} @else if (store.notFound()) {
+  <cp-empty-state
+    icon="info"
+    message="No encontramos este pedido. Revisa que el enlace esté completo."
+  >
+    <a mat-flat-button routerLink="/catalogo">Ver prendas</a>
+  </cp-empty-state>
+} @else if (store.order(); as order) {
+  <div class="order">
+    <section class="card" aria-labelledby="order-title">
+      <div class="top">
+        <h2 id="order-title">Pedido {{ order.code }}</h2>
+        <cp-order-status-badge [status]="order.status" />
+      </div>
+      <p>{{ note() }}</p>
+      <p class="meta">Hecho el {{ order.createdAt | dateTime }}</p>
+    </section>
+
+    <section class="card" aria-labelledby="pieces-title">
+      <h2 id="pieces-title">Prendas</h2>
+      <ul>
+        @for (piece of order.pieces; track $index) {
+          <li>{{ piece }}</li>
+        }
+      </ul>
+      <p class="total">Total {{ order.itemsTotal | price }}</p>
+    </section>
+
+    @if (store.delivery(); as delivery) {
+      <cp-delivery-details-panel [details]="delivery" />
+    }
+
+    @if (store.chatUrl(); as url) {
+      <a mat-stroked-button class="chat" [href]="url" target="_blank" rel="noopener">
+        <mat-icon>chat</mat-icon>
+        Escríbenos por WhatsApp
+      </a>
+    }
+  </div>
+}

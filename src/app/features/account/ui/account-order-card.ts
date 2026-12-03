@@ -3,13 +3,21 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 
 import { DateTimePipe } from '@core/dates/date-time.pipe';
+import { OrderLinkActions } from '@core/orders/order-link-actions';
 import { OrderStatusBadge } from '@core/orders/order-status-badge';
 import { PricePipe } from '@shared/pipes/price';
 import { AccountOrder } from '../models/account-order';
 
 @Component({
   selector: 'cp-account-order-card',
-  imports: [RouterLink, MatButtonModule, PricePipe, DateTimePipe, OrderStatusBadge],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    PricePipe,
+    DateTimePipe,
+    OrderStatusBadge,
+    OrderLinkActions,
+  ],
   template: `
     <div class="top">
       <h3>{{ order().code }}</h3>
@@ -22,8 +30,9 @@ import { AccountOrder } from '../models/account-order';
     </ul>
     <p class="meta">{{ order().itemsTotal | price }} · {{ order().createdAt | dateTime }}</p>
     @if (order().paymentLabel; as label) {
-      <a mat-stroked-button [routerLink]="['/pagar', order().code]">{{ label }}</a>
+      <a mat-flat-button [routerLink]="['/pagar', order().code]">{{ label }}</a>
     }
+    <cp-order-link-actions [shareToken]="order().shareToken" />
   `,
   styles: `
     :host {
@@ -59,7 +68,8 @@ import { AccountOrder } from '../models/account-order';
       font: var(--mat-sys-body-small);
       color: var(--mat-sys-on-surface-variant);
     }
-    a {
+    a,
+    cp-order-link-actions {
       margin-top: var(--cp-space-xs);
     }
   `,

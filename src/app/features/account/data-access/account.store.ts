@@ -68,7 +68,7 @@ export class AccountStore {
 
   readonly otherDeviceUrl = computed(() => this.whatsappUrl(OTHER_DEVICE_MESSAGE));
   readonly lostOrdersUrl = computed(() =>
-    this.whatsappUrl(lostOrdersMessage(this.transfer.lostOrderCodes())),
+    this.whatsappUrl(lostOrdersMessage(this.transfer.lostOrders().map((order) => order.code))),
   );
 
   constructor() {

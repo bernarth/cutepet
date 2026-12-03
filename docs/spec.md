@@ -62,7 +62,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 1. Name and phone are required (8 digits, starts with 6 or 7) + delivery method.
 2. Order created as `pending_payment`; atomic reservation for N minutes (configurable, default 15).
-3. Payment screen: QR, exact amount, order code to type in the transfer reference ("glosa"), validation hours.
+3. Payment screen: QR, exact amount, validation hours, and the order code as an optional transfer reference ("glosa"). The owner matches payments by amount, time, payer name and phone.
 4. Customer uploads the payment proof (private bucket) → `proof_uploaded`; the items stay locked with no expiry.
 5. `notify` alerts every active notification channel. The admin checks the bank app and confirms or rejects.
 6. Reservation expires without a proof → automatic cancellation and stock released.
@@ -478,7 +478,7 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 - **Shipping promotion:** shown only when it is on. The cart, the form, the confirmation and the WhatsApp message say when CutePet pays the bus parcel.
 - **Form inside `/carrito`:** name, phone and the bus parcel fields. Name and phone are not remembered. The guest session is created only when the customer reserves, after the Turnstile check, and only if there is no session yet.
 - **Conflicts:** a reserved piece is explained in its own row; the page scrolls to it and announces it through a polite live region.
-- **Payment screen `/pagar/:code`:** exact amount, the code to type in the glosa with a copy button, the QR with "Descargar QR" as the `.cp-cta`, the countdown, validation hours, proof upload and "Cancelar pedido". The countdown starts from the `seconds_left` the server sends and asks the server again at 0 and when the tab becomes visible. `/pagar` without a code opens the latest pending or expired order.
+- **Payment screen `/pagar/:code`:** exact amount, the code suggested as an optional glosa with a copy button, the QR with "Descargar QR" as the `.cp-cta`, the countdown, validation hours, proof upload and "Cancelar pedido". The countdown starts from the `seconds_left` the server sends and asks the server again at 0 and when the tab becomes visible. `/pagar` without a code opens the latest pending or expired order.
 - **Proof files:** images over 5 MB are compressed in the browser; PDFs over 5 MB and other types are rejected with a message.
 - **Expired reservation:** "Tu reserva venció" offers "Ya pagué, subir comprobante" (a late proof, always accepted for the latest expired order) and "Volver a intentarlo".
 - **Confirmation:** the pickup address, hours, `pickup_notice` and fee, or the bus parcel destination, the promise of the shipping receipt by WhatsApp and who pays it. A `needs_attention` order only says: "Recibimos tu comprobante 🐾. Una de las prendas ya no estaba disponible, así que te escribiremos por WhatsApp para resolverlo." After the proof, the ordered pieces are removed from the cart.

@@ -71,7 +71,7 @@ describe('AuthStore', () => {
 
   it('shows the account picker except in the automatic second trip', async () => {
     const { auth, store } = setup();
-    const transfer = { kind: 'transferring', transferToken: 't', orderCodes: [] } as const;
+    const transfer = { kind: 'transferring', transferToken: 't', orders: [] } as const;
     await store.signInWithGoogle('/mi-cuenta');
     await store.signInToTransfer('/mi-cuenta', transfer, false);
     await store.signInToTransfer('/mi-cuenta', transfer, true);
@@ -86,7 +86,11 @@ describe('AuthStore', () => {
 
   it('forgets the transfer token when another sign-in starts or the person signs out', async () => {
     const { store, attempts } = setup();
-    const transfer = { kind: 'transferring', transferToken: 't', orderCodes: ['CP1'] } as const;
+    const transfer = {
+      kind: 'transferring',
+      transferToken: 't',
+      orders: [{ code: 'CP1', shareToken: 'link-1' }],
+    } as const;
 
     await store.signInToTransfer('/mi-cuenta', transfer, false);
     expect(attempts.read()).toEqual(transfer);

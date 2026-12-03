@@ -13,6 +13,7 @@
       </a>
       <button mat-stroked-button type="button" (click)="startNewSale()">Nueva venta</button>
     </div>
+    <cp-order-link-actions [shareToken]="sale.shareToken" />
   </section>
 } @else if (store.hasError()) {
   <cp-empty-state icon="info" message="No pudimos cargar las prendas.">

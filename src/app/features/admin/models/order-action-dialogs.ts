@@ -21,7 +21,7 @@ export function actionDialogText(action: OrderAction, order: AdminOrder): Action
     case 'confirm':
       return {
         title,
-        message: `Revisa en la app del banco que llegó ${formatPrice(order.itemsTotal)} con la glosa ${order.code}. Las prendas quedan vendidas.`,
+        message: `Revisa en la app del banco que llegó ${formatPrice(order.itemsTotal)}. La glosa ${order.code} es opcional: si no está, busca el pago por monto, hora, nombre y celular. Las prendas quedan vendidas.`,
         confirmLabel: 'Confirmar pago',
         reasonSuggestions: null,
       };

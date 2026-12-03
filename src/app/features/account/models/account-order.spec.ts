@@ -6,6 +6,7 @@ const row: AccountOrderRow = {
   cancel_reason: null,
   items_total: 310,
   created_at: '2026-11-24T14:00:00Z',
+  share_token: '5f0c2a4e-8d3b-4c7a-9e21-6b8f1d2c3a4b',
   order_items: [
     { product_name: 'Abrigo Osito', quantity: 1 },
     { product_name: 'Vestido Floral', quantity: 2 },

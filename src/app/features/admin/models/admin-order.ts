@@ -39,6 +39,7 @@ export interface AdminOrder extends AdminOrderSummary {
   readonly reservedUntil: string | null;
   readonly paymentProofPath: string | null;
   readonly shippingReceiptPath: string | null;
+  readonly shareToken: string;
   readonly items: readonly AdminOrderItem[];
 }
 

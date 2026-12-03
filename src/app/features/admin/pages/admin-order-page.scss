@@ -26,6 +26,10 @@ p {
   color: var(--mat-sys-on-surface-variant);
 }
 
+.order-link {
+  margin-top: var(--cp-space-sm);
+}
+
 .alert {
   display: flex;
   gap: var(--cp-space-sm);

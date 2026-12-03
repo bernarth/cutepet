@@ -1,6 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 
-import { SignInAttemptStorage } from '@core/auth/sign-in-attempt';
+import { SignInAttemptStorage, TransferredOrder } from '@core/auth/sign-in-attempt';
 import { TransferNotice, transferFailure, transferNotice } from '../models/transfer-notice';
 import { AccountOrderRepository } from './account-order.repository';
 
@@ -13,11 +13,11 @@ export class GuestTransferStore {
   private readonly repository = inject(AccountOrderRepository);
 
   private readonly currentNotice = signal<TransferNotice | null>(null);
-  private readonly lostCodes = signal<readonly string[]>([]);
+  private readonly lost = signal<readonly TransferredOrder[]>([]);
 
   readonly notice = this.currentNotice.asReadonly();
-  /** Orders of a transfer that is no longer valid */
-  readonly lostOrderCodes = this.lostCodes.asReadonly();
+  /** Orders of a transfer that is no longer valid. Their links still work */
+  readonly lostOrders = this.lost.asReadonly();
 
   /**
    * @returns True when orders moved, so the list has to be loaded again
@@ -33,7 +33,7 @@ export class GuestTransferStore {
       return result.movedCount > 0;
     } catch (error) {
       if (transfer || this.currentNotice()) {
-        this.fail(transferFailure(error), transfer?.orderCodes ?? []);
+        this.fail(transferFailure(error), transfer?.orders ?? []);
       }
       return false;
     }
@@ -43,10 +43,10 @@ export class GuestTransferStore {
     this.currentNotice.set(null);
   }
 
-  private fail(failure: TransferNotice, orderCodes: readonly string[]): void {
+  private fail(failure: TransferNotice, orders: readonly TransferredOrder[]): void {
     if (failure.kind === 'invalid') {
       this.attempts.clear();
-      this.lostCodes.set(orderCodes);
+      this.lost.set(orders);
     }
     this.currentNotice.set(failure);
   }

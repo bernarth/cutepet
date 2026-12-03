@@ -6,6 +6,7 @@
     <cp-transfer-notice-card
       [notice]="notice"
       [whatsappUrl]="store.lostOrdersUrl()"
+      [orders]="transfer.lostOrders()"
       (retry)="store.finishTransfer()"
     />
   }

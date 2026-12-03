@@ -23,7 +23,7 @@ async function setup(session: Session) {
     signOut: vi.fn().mockResolvedValue(undefined),
   };
   const repository = { listOrders: vi.fn().mockResolvedValue([{ code: 'CP1' }]) };
-  const transfer = { finish: vi.fn().mockResolvedValue(true), lostOrderCodes: signal([]) };
+  const transfer = { finish: vi.fn().mockResolvedValue(true), lostOrders: signal([]) };
   TestBed.configureTestingModule({
     providers: [
       AccountStore,

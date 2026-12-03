@@ -11,6 +11,7 @@
     <cp-order-status-badge [status]="order.status" />
   </header>
   <p class="meta">{{ order.createdAt | dateTime }} · {{ channelLabel(order) }}</p>
+  <cp-order-link-actions class="order-link" [shareToken]="order.shareToken" />
 
   @if (notice(); as text) {
     <p class="alert" role="alert"><mat-icon aria-hidden="true">warning</mat-icon>{{ text }}</p>

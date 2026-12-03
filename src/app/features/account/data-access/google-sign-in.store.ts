@@ -127,7 +127,11 @@ export class GoogleSignInStore {
 
     await this.auth.signInToTransfer(
       ACCOUNT_PATH,
-      { kind: 'transferring', transferToken, orderCodes: orders.map((order) => order.code) },
+      {
+        kind: 'transferring',
+        transferToken,
+        orders: orders.map(({ code, shareToken }) => ({ code, shareToken })),
+      },
       showPicker,
     );
   }

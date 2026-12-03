@@ -23,6 +23,7 @@ const order = (changes: Partial<CheckoutOrder>): CheckoutOrder => ({
   shippingPaidByStore: false,
   customerPhone: '71234567',
   secondsLeft: null,
+  shareToken: '5f0c2a4e-8d3b-4c7a-9e21-6b8f1d2c3a4b',
   ...changes,
 });
 

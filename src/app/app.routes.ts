@@ -62,6 +62,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('@features/account/pages/account-page').then((m) => m.AccountPage),
       },
+      {
+        path: 'mi-cuenta/pedido/:token',
+        title: 'Tu pedido - CutePet',
+        loadComponent: () =>
+          import('@features/account/pages/order-tracking-page').then((m) => m.OrderTrackingPage),
+      },
     ],
   },
   {

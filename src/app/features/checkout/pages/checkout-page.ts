@@ -8,6 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { whatsappContactText } from '@core/orders/customer-details';
+import { OrderLinkActions } from '@core/orders/order-link-actions';
 import { PricePipe } from '@shared/pipes/price';
 import { ConfirmDialog, ConfirmDialogData } from '@shared/ui/confirm-dialog';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -42,6 +43,7 @@ const CANCEL_DIALOG: ConfirmDialogData = {
     ProofUpload,
     ExpiredOrderCard,
     OrderReceivedCard,
+    OrderLinkActions,
   ],
   providers: [CheckoutStore],
   templateUrl: './checkout-page.html',
