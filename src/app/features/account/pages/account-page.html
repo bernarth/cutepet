@@ -21,24 +21,14 @@
   />
 }
 
-@switch (store.view()) {
-  @case ('visitor') {
-    <cp-visitor-panel
-      [whatsappUrl]="store.otherDeviceUrl()"
-      [isBusy]="store.isBusy()"
-      (signIn)="signIn()"
-    />
-  }
-  @case ('account') {
-    <div class="session">
-      <p class="email">{{ store.email() }}</p>
-      <button mat-stroked-button type="button" [disabled]="store.isBusy()" (click)="signOut()">
-        <mat-icon>logout</mat-icon>
-        Cerrar sesión
-      </button>
-    </div>
-  }
-}
+<cp-account-session
+  [view]="store.view()"
+  [email]="store.email()"
+  [whatsappUrl]="store.otherDeviceUrl()"
+  [isBusy]="store.isBusy()"
+  (signIn)="signIn()"
+  (signOut)="signOut()"
+/>
 
 @if (store.hasSession()) {
   <section aria-labelledby="orders-title">
@@ -48,6 +38,21 @@
       [isLoading]="store.isLoading()"
       [hasError]="store.hasOrdersError()"
       (retry)="store.reloadOrders()"
+    />
+  </section>
+}
+
+@if (store.view() === 'account') {
+  <section aria-labelledby="pets-title">
+    <h2 id="pets-title">Mis mascotas</h2>
+    <cp-pets-panel
+      [pets]="pets.pets()"
+      [isLoading]="pets.isLoading()"
+      [hasError]="pets.hasError()"
+      (add)="openPetDialog(null)"
+      (edit)="openPetDialog($event)"
+      (remove)="removePet($event)"
+      (retry)="pets.reload()"
     />
   </section>
 }

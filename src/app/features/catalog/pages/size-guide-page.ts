@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 
+import { PetsStore } from '@core/pets/pets.store';
 import { PageMeta } from '@core/seo/page-meta';
 import { EmptyState } from '@shared/ui/empty-state';
 import { LoadingBar } from '@shared/ui/loading-bar';
@@ -61,6 +62,7 @@ import { SizeTable } from '../ui/size-table';
 })
 export class SizeGuidePage {
   protected readonly store = inject(SizeGuideStore);
+  protected readonly petsStore = inject(PetsStore);
 
   constructor() {
     inject(PageMeta).set({

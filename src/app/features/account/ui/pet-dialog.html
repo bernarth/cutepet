@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>{{ data.pet ? 'Editar mascota' : 'Agregar mascota' }}</h2>
+<form novalidate (submit)="save($event)">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput autocomplete="off" [formField]="form.name" />
+      <mat-error>{{ form.name().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Mascota</mat-label>
+      <mat-select [formField]="form.petTypeId">
+        @for (type of data.petTypes; track type.id) {
+          <mat-option [value]="type.id">{{ type.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ form.petTypeId().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <p class="note">El largo va desde la base del cuello hasta el inicio de la cola.</p>
+    <div class="measurements">
+      <mat-form-field appearance="outline">
+        <mat-label>Largo (cm)</mat-label>
+        <input matInput inputmode="decimal" autocomplete="off" [formField]="form.backLength" />
+        <mat-hint>Obligatorio</mat-hint>
+        <mat-error>{{ form.backLength().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Pecho (cm)</mat-label>
+        <input matInput inputmode="decimal" autocomplete="off" [formField]="form.chest" />
+        <mat-hint>Opcional</mat-hint>
+        <mat-error>{{ form.chest().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cuello (cm)</mat-label>
+        <input matInput inputmode="decimal" autocomplete="off" [formField]="form.neck" />
+        <mat-hint>Opcional</mat-hint>
+        <mat-error>{{ form.neck().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="isSaving()">Guardar</button>
+  </mat-dialog-actions>
+</form>

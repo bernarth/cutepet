@@ -133,6 +133,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"pets": {
+                  Row: {
+                    "back_length_cm": number,"chest_cm": number | null,"created_at": string,"id": number,"name": string,"neck_cm": number | null,"owner_id": string,"pet_type_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "back_length_cm": number,"chest_cm"?: number | null,"created_at"?: string,"id"?: never,"name": string,"neck_cm"?: number | null,"owner_id"?: string,"pet_type_id": number
+                  }
+                  Update: {
+                    "back_length_cm"?: number,"chest_cm"?: number | null,"created_at"?: string,"id"?: never,"name"?: string,"neck_cm"?: number | null,"owner_id"?: string,"pet_type_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pets_pet_type_id_fkey"
+      columns: ["pet_type_id"]
+isOneToOne: false
+      referencedRelation: "pet_types"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"product_photos": {
                   Row: {
                     "alt_text": string,"id": number,"product_id": number,"sort_order": number,"storage_path": string

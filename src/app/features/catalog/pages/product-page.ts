@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { quantityInCart } from '@core/cart/cart-line';
 import { CartStore } from '@core/cart/cart.store';
+import { PetsStore } from '@core/pets/pets.store';
 import { PageMeta } from '@core/seo/page-meta';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PricePipe } from '@shared/pipes/price';
@@ -99,6 +100,7 @@ import { SizePicker } from '../ui/size-picker';
 })
 export class ProductPage {
   protected readonly store = inject(ProductStore);
+  protected readonly petsStore = inject(PetsStore);
   private readonly pageMeta = inject(PageMeta);
   private readonly cart = inject(CartStore);
   private readonly snackBar = inject(MatSnackBar);

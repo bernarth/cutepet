@@ -3,6 +3,7 @@ import { Service, afterNextRender, computed, inject, resource, signal } from '@a
 import { AuthStore } from '@core/auth/auth.store';
 import { ACCOUNT_PATH } from '@core/auth/return-path';
 import { SignInAttemptStorage } from '@core/auth/sign-in-attempt';
+import { PetRepository } from '@core/pets/pet.repository';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { whatsappLink } from '@shared/whatsapp/whatsapp-link';
 import { SignInFailure, startFailure } from '../models/sign-in-failure';
@@ -27,6 +28,7 @@ export class AccountStore {
   private readonly repository = inject(AccountOrderRepository);
   private readonly transfer = inject(GuestTransferStore);
   private readonly settingsRepository = inject(SettingsRepository);
+  private readonly petRepository = inject(PetRepository);
 
   private readonly isReady = signal(false);
   /** After the transfer, because reloading a list that is still loading does nothing */
@@ -40,6 +42,11 @@ export class AccountStore {
   });
   private readonly settingsResource = resource({
     loader: () => this.settingsRepository.getStoreSettings(),
+  });
+  /** For the pet form, only Google accounts keep pets */
+  private readonly petTypesResource = resource({
+    params: () => (this.view() === 'account' ? true : undefined),
+    loader: () => this.petRepository.listPetTypes(),
   });
 
   readonly view = computed<AccountView>(() => {
@@ -64,6 +71,9 @@ export class AccountStore {
   );
   readonly hasOrdersError = computed(() => this.ordersResource.status() === 'error');
   readonly isBusy = this.busy.asReadonly();
+  readonly petTypes = computed(() =>
+    this.petTypesResource.hasValue() ? this.petTypesResource.value() : [],
+  );
   readonly showSignInHelp = computed(() => this.unfinished() && !this.auth.isSignedIn());
 
   readonly otherDeviceUrl = computed(() => this.whatsappUrl(OTHER_DEVICE_MESSAGE));

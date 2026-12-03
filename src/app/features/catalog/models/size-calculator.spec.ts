@@ -1,6 +1,6 @@
 import { Variant } from './product';
 import { Size } from '@core/catalog/size';
-import { closestVariant, fitProduct, parseMeasurement, recommendSize } from './size-calculator';
+import { closestVariant, fitProduct, recommendSize } from './size-calculator';
 
 function size(id: number, label: string, [neck, chest, back]: number[][]): Size {
   return {
@@ -43,20 +43,6 @@ function variant(overrides: Partial<Variant>): Variant {
     ...overrides,
   };
 }
-
-describe('parseMeasurement', () => {
-  it('accepts a dot or a comma as decimal separator', () => {
-    expect(parseMeasurement('38')).toBe(38);
-    expect(parseMeasurement(' 38,5 ')).toBe(38.5);
-    expect(parseMeasurement('38.5')).toBe(38.5);
-  });
-
-  it('returns undefined for empty, zero or text', () => {
-    expect(parseMeasurement('')).toBeUndefined();
-    expect(parseMeasurement('0')).toBeUndefined();
-    expect(parseMeasurement('abc')).toBeUndefined();
-  });
-});
 
 describe('recommendSize', () => {
   it('treats each range as [min, next size min) to cover the 1 cm gaps', () => {

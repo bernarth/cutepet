@@ -37,17 +37,6 @@ interface SizeBounds {
   readonly upperExclusive: number;
 }
 
-/**
- * @description Parses number, accepts "38", "38.5" or "38,5". Anything else, zero or empty is undefined
- * @param text
- * @returns number or undefined
- */
-export function parseMeasurement(text: string): number | undefined {
-  const value = Number(text.trim().replace(',', '.'));
-
-  return text.trim() !== '' && Number.isFinite(value) && value > 0 ? value : undefined;
-}
-
 export function recommendSize(sizes: readonly Size[], pet: Measurements): SizeRecommendation {
   const sorted = sortSizes(sizes);
   const entered = enteredMeasurements(pet);

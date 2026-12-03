@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { AuthStore } from '@core/auth/auth.store';
 import { AppError } from '@shared/data-access/supabase-result';
 import { SignInAttemptStorage } from '@core/auth/sign-in-attempt';
+import { PetRepository } from '@core/pets/pet.repository';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { AccountOrderRepository } from './account-order.repository';
 import { AccountStore } from './account.store';
@@ -24,12 +25,14 @@ async function setup(session: Session) {
   };
   const repository = { listOrders: vi.fn().mockResolvedValue([{ code: 'CP1' }]) };
   const transfer = { finish: vi.fn().mockResolvedValue(true), lostOrders: signal([]) };
+  const pets = { listPetTypes: vi.fn().mockResolvedValue([{ id: 1, name: 'Perro' }]) };
   TestBed.configureTestingModule({
     providers: [
       AccountStore,
       { provide: AuthStore, useValue: auth },
       { provide: AccountOrderRepository, useValue: repository },
       { provide: GuestTransferStore, useValue: transfer },
+      { provide: PetRepository, useValue: pets },
       {
         provide: SettingsRepository,
         useValue: { getStoreSettings: vi.fn().mockResolvedValue({ storeWhatsapp: '71234567' }) },
@@ -40,10 +43,27 @@ async function setup(session: Session) {
   await TestBed.tick();
   await vi.waitFor(() => expect(store.view()).not.toBe('loading'));
 
-  return { auth, repository, transfer, store, attempts: TestBed.inject(SignInAttemptStorage) };
+  return {
+    auth,
+    repository,
+    transfer,
+    pets,
+    store,
+    attempts: TestBed.inject(SignInAttemptStorage),
+  };
 }
 
 describe('AccountStore', () => {
+  it('loads pet types only for a Google account, the only one that keeps pets', async () => {
+    const guest = await setup('guest');
+    expect(guest.pets.listPetTypes).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+
+    const { pets, store } = await setup('account');
+    await vi.waitFor(() => expect(store.petTypes()).toEqual([{ id: 1, name: 'Perro' }]));
+    expect(pets.listPetTypes).toHaveBeenCalledTimes(1);
+  });
+
   it('loads nothing and only signs in when there is no session', async () => {
     const { auth, repository, transfer, store } = await setup('none');
     await store.signIn();
