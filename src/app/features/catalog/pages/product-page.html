@@ -15,7 +15,14 @@
         </p>
       }
 
-      <cp-size-picker [variants]="product.variants" [(selectedId)]="selectedVariantId" />
+      <cp-size-picker
+        [variants]="product.variants"
+        [cartLines]="cart.lines()"
+        [(selectedId)]="selectedVariantId"
+      />
+      @if (unitsLeft(); as text) {
+        <p class="units-left">{{ text }}</p>
+      }
       @if (hasReservedSize()) {
         <p class="hint">Las tallas desactivadas las está comprando alguien en este momento.</p>
       }
@@ -23,21 +30,16 @@
         <p class="measurements">{{ text }}</p>
       }
 
-      @if (cartAction() === 'in_cart') {
-        <a mat-stroked-button class="add-to-cart" routerLink="/carrito">
-          Ya está en tu carrito · Ver carrito
-        </a>
-      } @else {
-        <button
-          mat-flat-button
-          class="cp-cta add-to-cart"
-          type="button"
-          [disabled]="cartAction() === 'unavailable'"
-          (click)="addToCart()"
-        >
-          Agregar al carrito
-        </button>
-      }
+      <cp-add-to-cart
+        [action]="cartAction()"
+        [inCart]="inCart()"
+        [quantity]="selectedInCart()"
+        [max]="selectedMax()"
+        [label]="stepperLabel()"
+        (add)="addToCart()"
+        (setQuantity)="changeQuantity($event)"
+        (remove)="removeFromCart()"
+      />
 
       <p class="meta">{{ product.petTypeName }} · {{ product.categoryName }}</p>
       <p class="description">{{ product.description }}</p>

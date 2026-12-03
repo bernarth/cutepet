@@ -6,6 +6,7 @@ import {
   parseStoredCart,
   quantityInCart,
   removeLines,
+  setQuantity,
 } from './cart-line';
 
 const coat = { variantId: 1, productName: 'Abrigo Osito', sizeLabel: '1' };
@@ -50,6 +51,13 @@ describe('removeLines and limitQuantity', () => {
     expect(countUnits(lines)).toBe(4);
     expect(quantityInCart(lines, 1)).toBe(3);
     expect(quantityInCart(lines, 9)).toBe(0);
+  });
+
+  it('sets a quantity between 1 and the units still available', () => {
+    expect(setQuantity(lines, 1, 2, 3)[0].quantity).toBe(2);
+    expect(setQuantity(lines, 1, 5, 3)[0].quantity).toBe(3);
+    expect(setQuantity(lines, 1, 0, 3)[0].quantity).toBe(1);
+    expect(setQuantity(lines, 1, 2, 3)[1]).toBe(lines[1]);
   });
 });
 

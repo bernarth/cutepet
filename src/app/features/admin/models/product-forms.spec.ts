@@ -42,6 +42,7 @@ const variant: AdminVariant = {
   stock: 3,
   availableStock: 1,
   hasOrders: false,
+  soldUnits: 0,
 };
 
 describe('product form', () => {

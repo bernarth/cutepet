@@ -108,7 +108,7 @@ describe('CartCheckStore', () => {
     const { check, cart } = await setUp([poncho], async () => [variant(3, 3, 2)]);
 
     expect(cart.lines()).toEqual([{ ...poncho, quantity: 2 }]);
-    expect(check.notices()).toEqual(['Solo queda 2 de Poncho (Talla 1)']);
+    expect(check.notices()).toEqual(['Solo quedan 2 de Poncho (Talla 1)']);
   });
 
   it('leaves the cart unchanged when the query fails', async () => {

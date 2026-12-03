@@ -1,3 +1,5 @@
+import { OrderStatus } from '@core/orders/order-status';
+
 import {
   AdminProduct,
   AdminProductStatus,
@@ -19,8 +21,20 @@ export interface AdminVariantRow extends StockRow {
   readonly back_length_cm: number | null;
   readonly tolerance_cm: number | null;
   readonly sizes: { readonly label: string; readonly sort_order: number } | null;
-  readonly order_items: readonly { readonly count: number }[];
+  readonly order_items: readonly OrderItemRow[];
 }
+
+interface OrderItemRow {
+  readonly quantity: number;
+  readonly orders: { readonly status: OrderStatus } | null;
+}
+
+const SOLD_STATUSES: ReadonlySet<OrderStatus> = new Set([
+  'confirmed',
+  'ready_for_pickup',
+  'shipped',
+  'delivered',
+]);
 
 export interface AdminProductSummaryRow {
   readonly id: number;
@@ -144,8 +158,15 @@ function toAdminVariant(row: AdminVariantRow): AdminVariant {
     toleranceCm: row.tolerance_cm,
     stock: row.stock ?? 0,
     availableStock: row.available_stock ?? 0,
-    hasOrders: (row.order_items[0]?.count ?? 0) > 0,
+    hasOrders: row.order_items.length > 0,
+    soldUnits: soldUnits(row.order_items),
   };
+}
+
+function soldUnits(items: readonly OrderItemRow[]): number {
+  return items
+    .filter((item) => item.orders && SOLD_STATUSES.has(item.orders.status))
+    .reduce((total, item) => total + item.quantity, 0);
 }
 
 function sizeOf(row: AdminVariantRow): Pick<AdminVariant, 'sizeLabel' | 'sizeSortOrder'> {

@@ -44,7 +44,13 @@
     <ul class="items" aria-label="Prendas en tu carrito">
       @for (item of check.items(); track item.line.variantId) {
         <li>
-          <cp-cart-item-row [item]="item" (remove)="cart.remove([item.line.variantId])" />
+          <cp-cart-item-row
+            [item]="item"
+            (remove)="cart.remove([item.line.variantId])"
+            (quantityChange)="
+              cart.setQuantity(item.line.variantId, $event, item.variant.availableStock)
+            "
+          />
         </li>
       }
     </ul>

@@ -11,8 +11,10 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PricePipe } from '@shared/pipes/price';
 import { LoadingBar } from '@shared/ui/loading-bar';
 import { ProductStore } from '../data-access/product.store';
+import { addedMessage, cartAction, inCartText, unitsLeftText } from '../models/cart-presence';
 import { measurementsText, referenceMeasurementsText } from '../models/measurements-text';
 import { productMetaDescription } from '../models/product-meta';
+import { AddToCart } from '../ui/add-to-cart';
 import { PhotoGallery } from '../ui/photo-gallery';
 import { SizeCalculator } from '../ui/size-calculator';
 import { SizePicker } from '../ui/size-picker';
@@ -28,6 +30,7 @@ import { SizePicker } from '../ui/size-picker';
     PhotoGallery,
     SizePicker,
     SizeCalculator,
+    AddToCart,
   ],
   providers: [ProductStore],
   templateUrl: './product-page.html',
@@ -71,6 +74,10 @@ import { SizePicker } from '../ui/size-picker';
       background: var(--cp-lavender);
       color: var(--cp-ink);
     }
+    .units-left {
+      font: var(--mat-sys-label-large);
+      color: var(--mat-sys-primary);
+    }
     .hint,
     .meta {
       font: var(--mat-sys-body-medium);
@@ -80,15 +87,6 @@ import { SizePicker } from '../ui/size-picker';
       margin: 0 0 var(--cp-space-sm);
       font: var(--mat-sys-title-medium);
       font-family: var(--cp-font-display);
-    }
-    .add-to-cart {
-      width: 100%;
-    }
-    @media (min-width: 768px) {
-      .add-to-cart {
-        width: fit-content;
-        min-width: 16rem;
-      }
     }
     .actions {
       display: flex;
@@ -102,7 +100,7 @@ export class ProductPage {
   protected readonly store = inject(ProductStore);
   protected readonly petsStore = inject(PetsStore);
   private readonly pageMeta = inject(PageMeta);
-  private readonly cart = inject(CartStore);
+  protected readonly cart = inject(CartStore);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
 
@@ -136,17 +134,29 @@ export class ProductPage {
     );
   });
 
-  protected readonly cartAction = computed(() => {
+  protected readonly selectedInCart = computed(() => {
     const variant = this.selectedVariant();
-
-    if (!variant || variant.isReserved) {
-      return 'unavailable';
-    }
-
-    return quantityInCart(this.cart.lines(), variant.id) < variant.availableStock
-      ? 'add'
-      : 'in_cart';
+    return variant ? quantityInCart(this.cart.lines(), variant.id) : 0;
   });
+
+  protected readonly cartAction = computed(() =>
+    cartAction(this.selectedVariant(), this.selectedInCart()),
+  );
+  protected readonly selectedMax = computed(() => this.selectedVariant()?.availableStock ?? 0);
+  protected readonly stepperLabel = computed(
+    () => `Cantidad de ${this.store.product()?.name} talla ${this.selectedVariant()?.sizeLabel}`,
+  );
+
+  protected readonly unitsLeft = computed(() => {
+    const variant = this.selectedVariant();
+    return variant && !variant.isReserved
+      ? unitsLeftText(variant.availableStock, this.selectedInCart())
+      : null;
+  });
+
+  protected readonly inCart = computed(() =>
+    inCartText(this.cart.lines(), this.store.product()?.variants ?? []),
+  );
 
   protected addToCart(): void {
     const product = this.store.product();
@@ -161,9 +171,27 @@ export class ProductPage {
       variant.availableStock,
     );
     this.snackBar
-      .open('Agregado al carrito', 'Ver carrito', { duration: 4000 })
+      .open(addedMessage(variant.sizeLabel, this.selectedInCart()), 'Ver carrito', {
+        duration: 4000,
+      })
       .onAction()
       .subscribe(() => void this.router.navigateByUrl('/carrito'));
+  }
+
+  protected changeQuantity(quantity: number): void {
+    const variant = this.selectedVariant();
+    if (variant) {
+      this.snackBar.dismiss();
+      this.cart.setQuantity(variant.id, quantity, variant.availableStock);
+    }
+  }
+
+  protected removeFromCart(): void {
+    const variant = this.selectedVariant();
+    if (variant) {
+      this.snackBar.dismiss();
+      this.cart.remove([variant.id]);
+    }
   }
 
   constructor() {

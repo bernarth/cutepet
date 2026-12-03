@@ -15,6 +15,7 @@ import { AdminVariant, heldUnits } from '../models/admin-product';
       @if (held() > 0) {
         · {{ held() }} en pedidos
       }
+      · Vendidas {{ variant().soldUnits }}
     </p>
     <p class="measurements">
       @for (part of measurementParts(); track part) {

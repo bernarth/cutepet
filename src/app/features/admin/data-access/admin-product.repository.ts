@@ -15,7 +15,7 @@ const SUMMARY_COLUMNS =
 
 const DETAIL_COLUMNS = `id, name, slug, description, pet_type_id, category_id, price, is_active,
   catalog_variants(id, size_id, stock, available_stock, neck_cm, chest_cm, back_length_cm, tolerance_cm,
-    sizes(label, sort_order), order_items(count)),
+    sizes(label, sort_order), order_items(quantity, orders(status))),
   product_photos(id, storage_path, alt_text, sort_order)` as const;
 
 export interface AdminSize extends Size {

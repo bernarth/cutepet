@@ -71,7 +71,7 @@ export function reviewCart(
     })),
     notices: [
       ...sold.map((line) => `Esta prenda ya fue vendida: ${pieceName(line)}`),
-      ...limited.map(({ line, available }) => `Solo queda ${available} de ${pieceName(line)}`),
+      ...limited.map(({ line, available }) => `${onlyLeftText(available)} de ${pieceName(line)}`),
     ],
   };
 }
@@ -96,6 +96,26 @@ export function toCartItems(
       },
     ];
   });
+}
+
+/**
+ * @description Under a cart line that can change quantity: what can still be added
+ */
+export function cartUnitsLeftText(item: CartItem): string {
+  const left = item.variant.availableStock - item.line.quantity;
+  if (left <= 0) {
+    return 'No hay más unidades de esta talla';
+  }
+  return `Puedes agregar ${left} más`;
+}
+
+/** A size with more than one free unit gets the − / + stepper. Unique pieces are only removed */
+export function canChangeQuantity(item: CartItem): boolean {
+  return !item.isReserved && item.variant.availableStock > 1;
+}
+
+function onlyLeftText(available: number): string {
+  return available === 1 ? 'Solo queda 1' : `Solo quedan ${available}`;
 }
 
 function pieceName(line: CartLine): string {

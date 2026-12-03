@@ -41,6 +41,21 @@ export function addLine(
   );
 }
 
+/**
+ * @description Changes the units of a size, never below 1 nor above the units still available
+ */
+export function setQuantity(
+  lines: readonly CartLine[],
+  variantId: number,
+  quantity: number,
+  availableStock: number,
+): readonly CartLine[] {
+  const allowed = Math.max(1, Math.min(quantity, availableStock));
+  return lines.map((line) =>
+    line.variantId === variantId ? { ...line, quantity: allowed } : line,
+  );
+}
+
 export function removeLines(
   lines: readonly CartLine[],
   variantIds: readonly number[],

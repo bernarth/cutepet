@@ -6,11 +6,25 @@ import { RouterLink } from '@angular/router';
 
 import { itemsTotal } from '@core/cart/cart-summary';
 import { PricePipe } from '@shared/pipes/price';
-import { CartItem, OWN_RESERVED_NOTE, RESERVED_NOTE } from '../models/cart-item';
+import { QuantityStepper } from '@shared/ui/quantity-stepper';
+import {
+  CartItem,
+  OWN_RESERVED_NOTE,
+  RESERVED_NOTE,
+  canChangeQuantity,
+  cartUnitsLeftText,
+} from '../models/cart-item';
 
 @Component({
   selector: 'cp-cart-item-row',
-  imports: [NgOptimizedImage, RouterLink, MatButtonModule, MatIconModule, PricePipe],
+  imports: [
+    NgOptimizedImage,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    PricePipe,
+    QuantityStepper,
+  ],
   template: `
     <div class="photo" [class.reserved]="item().isReserved">
       @if (item().variant.photo; as photo) {
@@ -23,18 +37,35 @@ import { CartItem, OWN_RESERVED_NOTE, RESERVED_NOTE } from '../models/cart-item'
       </a>
       <span class="detail">
         Talla {{ item().line.sizeLabel }}
-        @if (item().line.quantity > 1) {
+        @if (item().line.quantity > 1 && !hasStepper()) {
           · {{ item().line.quantity }} unidades
         }
       </span>
       <span class="price">{{ lineTotal() | price }}</span>
+      @if (hasStepper()) {
+        <cp-quantity-stepper
+          [quantity]="item().line.quantity"
+          [max]="item().variant.availableStock"
+          [label]="'Cantidad de ' + pieceName()"
+          (setQuantity)="quantityChange.emit($event)"
+          (remove)="remove.emit()"
+        />
+        <span class="detail" aria-live="polite">{{ unitsLeft() }}</span>
+      }
       @if (item().isReserved) {
         <span class="reserved-note">{{ reservedNote() }}</span>
       }
     </div>
-    <button mat-icon-button type="button" [attr.aria-label]="removeLabel()" (click)="remove.emit()">
-      <mat-icon>delete</mat-icon>
-    </button>
+    @if (!hasStepper()) {
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="removeLabel()"
+        (click)="remove.emit()"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
   `,
   styles: `
     :host {
@@ -84,6 +115,13 @@ import { CartItem, OWN_RESERVED_NOTE, RESERVED_NOTE } from '../models/cart-item'
 export class CartItemRow {
   readonly item = input.required<CartItem>();
   readonly remove = output();
+  readonly quantityChange = output<number>();
+
+  protected readonly hasStepper = computed(() => canChangeQuantity(this.item()));
+  protected readonly unitsLeft = computed(() => cartUnitsLeftText(this.item()));
+  protected readonly pieceName = computed(
+    () => `${this.item().variant.productName} talla ${this.item().line.sizeLabel}`,
+  );
 
   protected readonly reservedNote = computed(() =>
     this.item().isReservedByYou ? OWN_RESERVED_NOTE : RESERVED_NOTE,
@@ -92,7 +130,5 @@ export class CartItemRow {
   protected readonly lineTotal = computed(() =>
     itemsTotal([{ unitPrice: this.item().variant.unitPrice, quantity: this.item().line.quantity }]),
   );
-  protected readonly removeLabel = computed(
-    () => `Quitar ${this.item().variant.productName} talla ${this.item().line.sizeLabel}`,
-  );
+  protected readonly removeLabel = computed(() => `Quitar ${this.pieceName()}`);
 }

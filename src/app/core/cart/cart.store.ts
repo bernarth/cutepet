@@ -11,6 +11,7 @@ import {
   limitQuantity,
   parseStoredCart,
   removeLines,
+  setQuantity,
 } from './cart-line';
 
 const STORAGE_KEY = 'cutepet.cart.v1';
@@ -40,6 +41,10 @@ export class CartStore {
 
   add(item: NewCartLine, availableStock: number): void {
     this.save(addLine(this.storedLines(), item, availableStock));
+  }
+
+  setQuantity(variantId: number, quantity: number, availableStock: number): void {
+    this.save(setQuantity(this.storedLines(), variantId, quantity, availableStock));
   }
 
   remove(variantIds: readonly number[]): void {

@@ -32,6 +32,8 @@ export interface AdminVariant {
   readonly stock: number;
   readonly availableStock: number;
   readonly hasOrders: boolean;
+  /** Units in orders confirmed or later, quick sales included */
+  readonly soldUnits: number;
 }
 
 export interface AdminPhoto {

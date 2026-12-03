@@ -1,6 +1,12 @@
 import { CartLine } from '@core/cart/cart-line';
 
-import { CartVariant, reviewCart, toCartItems } from './cart-item';
+import {
+  CartVariant,
+  canChangeQuantity,
+  cartUnitsLeftText,
+  reviewCart,
+  toCartItems,
+} from './cart-item';
 
 function line(variantId: number, quantity = 1): CartLine {
   return { variantId, quantity, productName: `Prenda ${variantId}`, sizeLabel: '1' };
@@ -43,7 +49,12 @@ describe('reviewCart', () => {
   it('lowers a quantity above the units left', () => {
     const review = reviewCart([line(5, 3)], variants);
     expect(review.limits).toEqual([{ variantId: 5, maxQuantity: 2 }]);
-    expect(review.notices).toEqual(['Solo queda 2 de Prenda 5 (Talla 1)']);
+    expect(review.notices).toEqual(['Solo quedan 2 de Prenda 5 (Talla 1)']);
+  });
+
+  it('says "Solo queda 1" for one unit', () => {
+    const review = reviewCart([line(6, 2)], new Map([[6, variant(6, 1, 1)]]));
+    expect(review.notices).toEqual(['Solo queda 1 de Prenda 6 (Talla 1)']);
   });
 });
 
@@ -62,5 +73,22 @@ describe('toCartItems', () => {
       [1, false],
       [2, true],
     ]);
+  });
+});
+
+describe('quantity of a cart line', () => {
+  const itemOf = (quantity: number, availableStock: number) =>
+    toCartItems([line(7, quantity)], new Map([[7, variant(7, 5, availableStock)]]))[0];
+
+  it('counts what can still be added, down to the cap', () => {
+    expect(cartUnitsLeftText(itemOf(1, 4))).toBe('Puedes agregar 3 más');
+    expect(cartUnitsLeftText(itemOf(3, 4))).toBe('Puedes agregar 1 más');
+    expect(cartUnitsLeftText(itemOf(4, 4))).toBe('No hay más unidades de esta talla');
+  });
+
+  it('offers the stepper only for sizes with more than one free unit', () => {
+    expect(canChangeQuantity(itemOf(1, 2))).toBe(true);
+    expect(canChangeQuantity(itemOf(1, 1))).toBe(false);
+    expect(canChangeQuantity(itemOf(1, 0))).toBe(false);
   });
 });

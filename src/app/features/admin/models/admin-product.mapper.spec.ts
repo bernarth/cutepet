@@ -1,6 +1,7 @@
 import { AdminProductSummary } from './admin-product';
 import {
   AdminProductRow,
+  AdminVariantRow,
   matchesProductFilter,
   productStatus,
   toAdminProduct,
@@ -77,7 +78,15 @@ describe('toAdminProduct', () => {
       category_id: 1,
       price: 120,
       is_active: true,
-      catalog_variants: [variantRow(2, '2', 5, 3), variantRow(1, '000', 1, 0)],
+      catalog_variants: [
+        variantRow(2, '2', 5, [
+          { quantity: 2, orders: { status: 'delivered' } },
+          { quantity: 1, orders: { status: 'confirmed' } },
+          { quantity: 4, orders: { status: 'pending_payment' } },
+          { quantity: 3, orders: { status: 'cancelled' } },
+        ]),
+        variantRow(1, '000', 1, []),
+      ],
       product_photos: [],
     };
 
@@ -85,10 +94,16 @@ describe('toAdminProduct', () => {
 
     expect(product.variants.map((variant) => variant.sizeLabel)).toEqual(['000', '2']);
     expect(product.variants.map((variant) => variant.hasOrders)).toEqual([false, true]);
+    expect(product.variants.map((variant) => variant.soldUnits)).toEqual([0, 3]);
   });
 });
 
-function variantRow(id: number, label: string, sortOrder: number, orders: number) {
+function variantRow(
+  id: number,
+  label: string,
+  sortOrder: number,
+  orderItems: AdminVariantRow['order_items'],
+) {
   return {
     id,
     size_id: id,
@@ -99,6 +114,6 @@ function variantRow(id: number, label: string, sortOrder: number, orders: number
     back_length_cm: null,
     tolerance_cm: null,
     sizes: { label, sort_order: sortOrder },
-    order_items: [{ count: orders }],
+    order_items: orderItems,
   };
 }
