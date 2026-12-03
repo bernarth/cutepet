@@ -14,35 +14,40 @@
       "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
       "sourceType": "github",
       "skillPath": "skills/accessibility/SKILL.md",
-      "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5"
+      "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5",
+      "installMode": "copy"
     },
     "adev-writing-guide": {
       "source": "angular/angular",
       "commit": "8b15295e8c7f1543d41dadb5955279702be52c16",
       "sourceType": "github",
       "skillPath": ".agent/skills/adev-writing-guide/SKILL.md",
-      "computedHash": "3bdcc50de384c43183cb70b3d99839cf0f070bd0273ebce9824f1dad259b62b8"
+      "computedHash": "3bdcc50de384c43183cb70b3d99839cf0f070bd0273ebce9824f1dad259b62b8",
+      "installMode": "copy"
     },
     "angular-developer": {
       "source": "angular/skills",
       "commit": "97c663a02b376a19eccc60f75909f20f15a2c9c1",
       "sourceType": "github",
       "skillPath": "angular-developer/SKILL.md",
-      "computedHash": "05d5488f770874f6f12e6d365611a6eae449f29481a52cd8a89929e448426c54"
+      "computedHash": "05d5488f770874f6f12e6d365611a6eae449f29481a52cd8a89929e448426c54",
+      "installMode": "copy"
     },
     "frontend-design": {
       "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "sourceType": "github",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
       "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c",
       "sourceType": "github",
       "skillPath": ".claude/skills/impeccable/SKILL.md",
-      "computedHash": "fb14ee9d909ddbae3c2e865da6462e7cf45ca8560e7008c6d7cc4783972ee412"
+      "computedHash": "fb14ee9d909ddbae3c2e865da6462e7cf45ca8560e7008c6d7cc4783972ee412",
+      "installMode": "copy"
     },
     "ponytail": {
       "source": "DietrichGebert/ponytail",
@@ -97,21 +102,24 @@
       "commit": "8b15295e8c7f1543d41dadb5955279702be52c16",
       "sourceType": "github",
       "skillPath": ".agent/skills/reference-compiler-cli/SKILL.md",
-      "computedHash": "a3ece443e3247fc77a967da9e7edfb04013de4a8f3649b09d276ae12d2b92c4c"
+      "computedHash": "a3ece443e3247fc77a967da9e7edfb04013de4a8f3649b09d276ae12d2b92c4c",
+      "installMode": "copy"
     },
     "reference-core": {
       "source": "angular/angular",
       "commit": "8b15295e8c7f1543d41dadb5955279702be52c16",
       "sourceType": "github",
       "skillPath": ".agent/skills/reference-core/SKILL.md",
-      "computedHash": "102342740d6c16935f10b44fe88d7221b7a0785762fddd1a22fddbdf6c436a11"
+      "computedHash": "102342740d6c16935f10b44fe88d7221b7a0785762fddd1a22fddbdf6c436a11",
+      "installMode": "copy"
     },
     "reference-signal-forms": {
       "source": "angular/angular",
       "commit": "8b15295e8c7f1543d41dadb5955279702be52c16",
       "sourceType": "github",
       "skillPath": ".agent/skills/reference-signal-forms/SKILL.md",
-      "computedHash": "971e7c0b434b982e1fc5254c6e032d6e412ab69f9460a0d664df5ae8ff3c5063"
+      "computedHash": "971e7c0b434b982e1fc5254c6e032d6e412ab69f9460a0d664df5ae8ff3c5063",
+      "installMode": "copy"
     },
     "supabase": {
       "source": "supabase/agent-skills",
@@ -126,14 +134,16 @@
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "sourceType": "github",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505"
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "installMode": "copy"
     },
     "typescript-advanced-types": {
       "source": "wshobson/agents",
       "commit": "51b9ae3ac68d9c236549a9b57f5dca7e6c0c168c",
       "sourceType": "github",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
-      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24"
+      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24",
+      "installMode": "copy"
     },
     "using-superpowers": {
       "source": "obra/superpowers",
