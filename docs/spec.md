@@ -27,7 +27,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 ## Roles and audit
 
 - **Guest:** Supabase anonymous user, created only when a QR checkout starts (not on every visit).
-- **Customer with account:** order history and "Mis mascotas" (my pets) with saved measurements.
+- **Customer with account:** order history and "Mis mascotas" (my pets) with saved measurements. Guests see their own orders in `/mi-cuenta` too and can keep them by signing in with Google.
 - **Admin:** owner and helpers. The role travels in the JWT (`app_metadata.role`), set by a custom access token hook.
 - **Login:** customers are guests by default; an account is optional. **Google OAuth is the only login**, for customers and admins alike. On sign-in, the anonymous identity is linked to the Google account (`linkIdentity`, needs manual linking enabled) so the guest's orders stay with the customer.
 - No email/password and no magic link for now: Supabase's default SMTP only sends to project team members, so it cannot email customers.
@@ -141,19 +141,20 @@ Payment gateway, invoicing, WhatsApp Business API, AI payment check (until enabl
 5. ~~Admin panel: products, quick sale, orders, settings, audit log~~ (done)
 6. ~~Full QR checkout~~ (done)
 7. ~~Notifications: `notify` Edge Function + `notification_channels`~~ (done, Telegram only)
-8. Account, my pets, custom request page (WhatsApp only)
+8. ~~Account, my pets, custom request page (WhatsApp only)~~ (done)
 9. Home: featured products and categories
 10. Keep-alive job, domain and launch
 11. (Optional) AI proof check with OpenRouter
 
 ## Current status
 
-> Updated on 2026-11-23.
+> Updated on 2026-12-03.
 
-- Steps 1 to 7 are done and deployed to QA. Step 7 sends Telegram alerts only; email notifications (Resend, sending from an `avisos.<dominio>` subdomain) come later.
-- The QA project has every migration up to `20261122000300_notification_events`. No migrations are pending.
-- The remote QA setup for steps 6 and 7 is complete: the Turnstile widget, the Supabase captcha, anonymous sign-ins and the `TURNSTILE_SITE_KEY` variable in Coolify; the `TELEGRAM_BOT_TOKEN` secret, the `notify` function and the Vault values `notify_url` and `site_url` (`docs/deploy.md`).
-- Step 8 (account, my pets, custom requests) is next. It includes switching Supabase Auth to the PKCE flow (`flowType: 'pkce'`) together with the Google sign-in and `linkIdentity` work. Today's implicit flow returns the session tokens in the address, where they can stay in the browser history and, on pages that do not load the Supabase client, in the address bar. Test on real phones: admin sign-in, guest checkout, linking a guest to Google, and a Google account that already exists.
+- Steps 1 to 8 are done and deployed to QA. Step 7 sends Telegram alerts only; email notifications (Resend, sending from an `avisos.<dominio>` subdomain) come later.
+- The QA project has every migration up to `20261204000100_pickup_points`. No migrations are pending.
+- The remote QA setup is complete: the Turnstile widget, the Supabase captcha, anonymous sign-ins and the `TURNSTILE_SITE_KEY` variable in Coolify; the `TELEGRAM_BOT_TOKEN` secret, the `notify` function and the Vault values `notify_url` and `site_url`; the Google provider and manual linking (`docs/deploy.md`).
+- Step 8 was phone tested in Chrome on iPhone and Android: admin sign-in, guest QR checkout and coming back, linking a guest to a new and to an existing Google account, order links, my pets and the pickup points. iPhone Safari is still untested (step 10 checklist).
+- Step 9 (home, and the pickup points page) is next. See "Step 9: planned" below.
 
 ## Later refinements
 
@@ -166,6 +167,10 @@ Small items that do not block the next steps.
 - Initial bundle budget: the production build is about 600 bytes over its 620 kB warning (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
 - Drop the old pickup columns from settings (`pickup_address`, `pickup_hours`, `pickup_notice`, `pickup_fee`) in a separate migration once slice 4d is deployed. In the same migration make `pickup_point_id` required for pickup orders in `reserve_order` and `create_quick_sale`; today a missing point falls back to the first active one so the app deployed before 4d keeps working.
 - Package photo for pickup orders: let the owner attach the photo of the dropped package in the panel, reusing the shipping receipt upload (same column and bucket, the check relaxed to pickup orders, label "Foto del paquete"). It would show on the order link. WhatsApp links cannot attach images, so the owner still sends the photo by hand.
+- Desktop Chrome: Back right after signing in shows Google's account chooser again.
+- Remove "Revisar de nuevo" from the cart: the cart already checks when it opens and `reserve_order` checks again.
+- Audit page: translate the fixed reasons that still show as codes (`reservation_expired`, `cancelled_by_customer`, `guest_orders_transferred`).
+- Stock adjustment: suggest the reason "Reposición" when adding stock after a new production run.
 - Email notifications with Resend from an `avisos.<dominio>` subdomain. Its DNS records must work with the SPF and DMARC records of the domain (`docs/deploy.md`).
 
 ## QA environment
@@ -264,7 +269,7 @@ Small items that do not block the next steps.
 
 ### Scope and workflow of step 2
 
-- `pets`, `custom_requests` and `notification_channels` are left for their steps (7 and 8). The `settings` table is included now.
+- `pets` and `notification_channels` are left for their steps (8 and 7). `custom_requests` was dropped in step 8: custom requests go through WhatsApp. The `settings` table is included now.
 - Development uses the local Supabase stack (`supabase start` / `supabase db reset`) with pgTAP tests for RLS and every RPC rule (double-booking, restore conflicts, permissions).
 - The remote Supabase project is never touched without asking the owner first.
 
@@ -531,6 +536,29 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 
 **Admin page `/admin/notificaciones`.** Mobile first. A list of channels with name, chat ID, event badges, "Editar", "Enviar prueba", "Desactivar" or "Activar" (deactivating asks for confirmation; buttons like "Categorías y tallas" instead of a toggle, so a failed save never leaves the switch showing the wrong state) and "Último envío falló: …" when the latest delivery failed. Add and edit in a dialog. "Enviar prueba" goes through the real path (outbox row → `notify`), and the chat ID field explains the `/start` requirement.
 
+### Step 8: account, sign-in, order links and my pets
+
+> Recorded on 2026-12-03 when step 8 was closed.
+
+**Google sign-in (PKCE).** The Supabase client uses `flowType: 'pkce'` and `detectSessionInUrl: false`. Only `/ingresar/google` exchanges the code: it first cleans the address (`?volver=` only), then exchanges, so no code or token stays in the address or the history. A guard on home sends a stray `?code=` or `?error=` there. Return paths are limited to `/mi-cuenta/**` and `/admin/**`. Sign-out is local to the device. No flow id flag: with two tabs the newer sign-in wins and the older one says "Este ingreso empezó en otra pestaña…".
+
+**Keeping guest orders.** A guest on `/mi-cuenta` sees their orders and chooses "Ingresar y guardar estos pedidos" (`linkIdentity`) or "Estos pedidos no son míos" (confirm, sign out, plain sign-in). The tap is the consent; there is no second confirmation.
+
+- New Google account: the guest identity is linked and the orders stay.
+- Existing Google account: Auth refuses the link. Only for a guest who started linking, the app runs `start_guest_transfer()` and one automatic second sign-in (guarded against loops), then `/mi-cuenta` calls `transfer_guest_orders(token)` and shows a short "Listo" notice. Two pending payments in conflict tie the transfer to the account; a later visit finishes it.
+- When linking is unavailable (manual linking off), the page says so clearly. There is no plain sign-in fallback.
+- QR checkout stays open to guests; no login is required to buy.
+- `/mi-cuenta` says "dispositivo", not "celular". "¿Compraste en otro dispositivo? Escríbenos" opens WhatsApp with "¡Hola CutePet! Hice un pedido desde otro dispositivo con este número de teléfono y quiero saber cómo va." The owner finds the order by phone.
+- Deleting a user keeps their orders (`customer_id` null), proofs and audit rows. Their pets, transfers and role go with them.
+
+**Order links.** Every order (quick sales too) has a random `share_token`. `/mi-cuenta/pedido/:token` works without a session, never expires, is client rendered and `noindex`. It shows code, status, pieces, total and the pickup point or "envío por encomienda". No name, phone, city, proof, receipt, cancel reason or actions. Read through `order_by_share_token(token)`, which returns only those fields. Linked from the payment screen, the confirmation, `/mi-cuenta`, "Copiar enlace" in the panel, a "Sigue tu pedido: …" line in the confirmed, ready and shipped WhatsApp messages, and the transfer failure screen.
+
+**Private functions.** Execute on `private` functions is revoked from public; only the ones RLS policies need are granted to `authenticated` (`is_admin`, `held_quantity`, `can_upload_payment_proof`, `is_permanent_user`).
+
+**My pets.** Google accounts only (a restrictive `is_anonymous` policy); admins cannot read them. Name, pet type and back length are required, chest and neck optional, at most 10 per customer. Deleting is real and not audited. "Usar medidas de …" fills the size calculator in the size guide and on the product page (`core/pets`).
+
+**Multi-unit stock and pickup points.** Sizes with several units, the cart stepper and the pickup points are described in "Step 3", "Step 4" and "Delivery and pricing".
+
 ### Step 8: custom requests
 
 > Decided on 2026-12-03.
@@ -546,6 +574,14 @@ Custom requests vary too much (quantities, several sizes, different sizes per it
 
 My pets stay as they are: they only fill the size calculator.
 
+### Step 9: planned
+
+> Recorded on 2026-12-03. Not built.
+
+- **Home:** featured products and categories (build order).
+- **Pickup points page `/puntos-de-recojo`:** public, linked from the cart's pickup block with "Conoce nuestros puntos de recojo". Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (new columns on `pickup_points`), edited in the pickup point form. Links only, no embedded video.
+- **Pickup follow up migration:** drop the old pickup columns from settings and make `pickup_point_id` required (see Later refinements). Only after the slice 4d app is deployed everywhere.
+
 ### Step 10: launch checklist
 
 Commands and dashboard paths are in `docs/deploy.md`.
@@ -553,13 +589,14 @@ Commands and dashboard paths are in `docs/deploy.md`.
 1. Delete the QA Supabase project.
 2. Create the production project (free plan, region closest to Bolivia, e.g. São Paulo).
 3. Push the migrations to it (`supabase link`, then `supabase db push --remote --dry-run`, `supabase db push --remote` and `supabase migration list --remote`). Never with `--include-seed`.
-4. Google provider: in Google Cloud, add the redirect URI `https://<new-ref>.supabase.co/auth/v1/callback` to the OAuth client and remove the QA one. Publish the consent screen (Testing mode only lets listed test users sign in). Then enable Google in the Supabase dashboard with the client ID and secret.
+4. Google provider: in Google Cloud, add the redirect URI `https://<new-ref>.supabase.co/auth/v1/callback` to the OAuth client and remove the QA one. Publish the consent screen, which is the correct state for production. (In Testing mode any Google account can still sign in, because the app only asks for openid, email and profile.) Then enable Google in the Supabase dashboard with the client ID and secret.
 5. Authentication → Hooks: enable the custom access token hook with `public.custom_access_token_hook`.
 6. Turn on anonymous sign-ins together with Turnstile (Authentication → Attack Protection → CAPTCHA), as built in step 6. Turn on manual linking (Authentication → Sign In / Providers → **Allow manual linking**), which lets a guest keep their orders in a Google account.
 7. Notifications: set `TELEGRAM_BOT_TOKEN` with `supabase secrets set --env-file <file outside the repo>`, deploy with `supabase functions deploy notify --no-verify-jwt`, and in the SQL Editor create the Vault values `notify_url` (`https://<new-ref>.supabase.co/functions/v1/notify`) and `site_url` (`https://www.<domain>`). After item 10 (admin row), add the channels from `/admin/notificaciones` and send a test.
 8. Authentication → URL Configuration: Site URL `https://www.<domain>`, Redirect URLs `https://www.<domain>/**` only.
 9. Coolify: set the new `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (and `SITE_URL`, `https://www.<domain>`, and `NG_ALLOWED_HOSTS` if the domain changes), then redeploy. Check that the Cloudflare rule "Bare domain to www" still answers 301, and that the SPF (`v=spf1 -all`) and DMARC (`p=reject`) records are still there. If the domain changes, create them again.
 10. The owner signs in with Google once, then add the admin row (`insert into public.user_roles ...`, see "Local admin user") and sign out and in again.
-11. Turn noindex off: `NO_INDEX=false`, redeploy, and check that `/robots.txt` allows everything and responses have no `x-robots-tag`.
-12. Point the keep-alive job to the production project.
-13. Upload product photos from the owner's phone (gallery and camera) on the deployed site.
+11. On an iPhone with Safari, test sign-in, a guest QR checkout and linking a guest to Google before launch.
+12. Turn noindex off: `NO_INDEX=false`, redeploy, and check that `/robots.txt` allows everything and responses have no `x-robots-tag`.
+13. Point the keep-alive job to the production project.
+14. Upload product photos from the owner's phone (gallery and camera) on the deployed site.

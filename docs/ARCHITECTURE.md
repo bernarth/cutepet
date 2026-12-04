@@ -19,7 +19,7 @@ Rules (enforced by ESLint `no-restricted-imports`):
 | `core`     | `shared`                                |
 | `features` | `core`, `shared` and **its own folder** |
 
-A feature **never** imports another feature. If two features need the same thing, move it to `shared` (if generic) or `core` (if app-specific). Exception: the cart is used by several screens, so its state lives in `core/cart` once it is built.
+A feature **never** imports another feature. If two features need the same thing, move it to `shared` (if generic) or `core` (if app-specific). Exception: the cart is used by several screens, so its state lives in `core/cart` once it is built. The same goes for saved pets (`core/pets`, used by the size guide, the product page and the account) and order helpers shared by the cart, checkout, account and admin (`core/orders`).
 
 ## Feature structure
 
