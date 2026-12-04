@@ -15,14 +15,14 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 ## Stack
 
-| Layer         | Choice                                                                                                |
-| ------------- | ----------------------------------------------------------------------------------------------------- |
-| Frontend      | Angular 22 (signals, zoneless) + Angular Material 3, pnpm                                             |
-| Rendering     | Angular SSR (Node/Express). Hosting is handled by the owner                                           |
-| Backend       | Supabase free: Postgres + RLS, Auth (anonymous + Google), Storage, Edge Functions                     |
-| Notifications | Edge Function `notify` → Telegram and email (multiple recipients)                                     |
-| AI            | Out of the MVP. Later: OpenRouter vision model inside `notify`                                        |
-| Keep-alive    | To confirm in step 10: a free scheduled job (e.g. GitHub Action) that queries Supabase daily, or none |
+| Layer         | Choice                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Frontend      | Angular 22 (signals, zoneless) + Angular Material 3, pnpm                                  |
+| Rendering     | Angular SSR (Node/Express). Hosting is handled by the owner                                |
+| Backend       | Supabase free: Postgres + RLS, Auth (anonymous + Google), Storage, Edge Functions          |
+| Notifications | Edge Function `notify` → Telegram and email (multiple recipients)                          |
+| AI            | Out of the MVP. Later: OpenRouter vision model inside `notify`                             |
+| Keep-alive    | Not part of the launch. Optional step 11: a free scheduled job that queries Supabase daily |
 
 ## Roles and audit
 
@@ -45,6 +45,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 | `/guia-de-tallas`   | How to measure + size table + size calculator            | Server |
 | `/personalizado`    | Made to measure: WhatsApp link with photos and measures  | Server |
 | `/puntos-de-recojo` | Active pickup points with map and video links            | Server |
+| `/privacidad`       | Privacy policy, linked from the footer on every page     | Server |
 | `/mi-cuenta`        | Orders, order status by link, my pets                    | Client |
 | `/admin`            | Admin panel                                              | Client |
 
@@ -127,7 +128,7 @@ QR checkout on/off and alternative message · QR image + expiry date (warning "v
 
 ## Policies
 
-No returns · bus shipping is paid by the customer · pickup fee per point, with extra charge after 1 week · QR payments are validated within the published hours.
+No returns or exchanges; adjustments are possible at an extra cost, quoted by WhatsApp · bus shipping is paid by the customer · pickup fee per point, with extra charge after 1 week · QR payments are validated within the published hours.
 
 ## Out of the MVP
 
@@ -144,8 +145,9 @@ Payment gateway, invoicing, WhatsApp Business API, AI payment check (until enabl
 7. ~~Notifications: `notify` Edge Function + `notification_channels`~~ (done, Telegram only)
 8. ~~Account, my pets, custom request page (WhatsApp only)~~ (done)
 9. ~~Home: featured products and categories, pickup points page~~ (done)
-10. Domain and launch (keep-alive job to confirm)
-11. (Optional) AI proof check with OpenRouter
+10. Domain and launch
+11. (Optional) Keep-alive job
+12. (Optional) AI proof check with OpenRouter
 
 ## Current status
 
@@ -157,7 +159,7 @@ Payment gateway, invoicing, WhatsApp Business API, AI payment check (until enabl
 - Step 8 was phone tested in Chrome on iPhone and Android: admin sign-in, guest QR checkout and coming back, linking a guest to a new and to an existing Google account, order links, my pets and the pickup points. iPhone Safari is still untested (step 10 checklist).
 - Step 9 was phone tested on QA: a QR pickup order at each of the 3 points and a quick sale with pickup, the Google Maps and TikTok buttons on `/puntos-de-recojo` with the header and cart links, featured products on home and the newest products fallback, and the Perro, Gato and category buttons opening the filtered catalog.
 - The home hero still shows the placeholder photo until the owner sends a vertical one.
-- Step 10 (launch) is next. The keep-alive job is an open decision, see "Step 10: launch checklist".
+- Step 10 (launch) is next: first the privacy page and the measurement check ("Step 10: build before launch"), then the launch checklist. The keep-alive job is not part of the launch (optional step 11).
 
 ## Later refinements
 
@@ -174,6 +176,9 @@ Small items that do not block the next steps.
 - Audit page: translate the fixed reasons that still show as codes (`reservation_expired`, `cancelled_by_customer`, `guest_orders_transferred`).
 - Stock adjustment: suggest the reason "Reposición" when adding stock after a new production run.
 - Email notifications with Resend from an `avisos.<dominio>` subdomain. Its DNS records must work with the SPF and DMARC records of the domain (`docs/deploy.md`).
+- Store the measurement confirmation on QR orders as evidence.
+- Make the customer WhatsApp messages editable from the admin panel (today changing them needs a deploy).
+- Animated line-art SVG hero: a three-peak mountain that morphs into a running dog, then a cat, in a vintage cartoon style with original characters, and a still image under `prefers-reduced-motion`. The owner is prototyping it separately; the photo hero stays for now.
 
 ## QA environment
 
@@ -267,7 +272,7 @@ Small items that do not block the next steps.
 - Hosting the SSR app is handled by the owner: a Docker image on the owner's VPS with Coolify, behind Cloudflare (`docs/deploy.md`). Only the domain is paid.
 - Configuration is read from environment variables when the server starts (`SITE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TURNSTILE_SITE_KEY`, `NG_ALLOWED_HOSTS`, `NO_INDEX`), so one image serves QA and production. The browser gets them from `/runtime-config.js`, so they must never include a secret.
 - Angular SSR answers only the hosts in `NG_ALLOWED_HOSTS`, so that variable must list the production domain (and `www` if used).
-- The free Supabase project pauses after a week without activity. Whether to add a keep-alive job is decided in step 10.
+- The free Supabase project pauses after a week without activity. Decided on 2026-12-04: no keep-alive job at launch, because weekday live streams bring daily traffic and weekends are only 2 days. A paused project is restored by hand from the dashboard. The job stays as optional step 11, for a long break with no visits (holidays, a pause in live streams).
 
 ### Scope and workflow of step 2
 
@@ -584,6 +589,26 @@ My pets stay as they are: they only fill the size calculator.
 - **Pickup points page `/puntos-de-recojo`:** public, linked from the header ("Puntos de recojo", side menu on mobile) and from the cart's pickup block ("Conoce nuestros puntos de recojo"). Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (`maps_url`, `video_url` on `pickup_points`, empty or one `https://` link), edited in the pickup point form. Links only, no embedded video. A point without links shows no buttons.
 - **Pickup follow up migration** (`20261204015324_pickup_points_cleanup`): The old pickup columns of settings are gone, and a pickup order without a point is rejected with `PICKUP_POINT_UNAVAILABLE`.
 
+### Step 10: build before launch
+
+> Decided on 2026-12-04. Built before the launch checklist, each item in its own commit.
+
+**Privacy policy `/privacidad`** (Server rendered). Linked from the footer on every page, home included. Google's OAuth brand verification needs it on our domain and linked from the home page. The owner verified the domain in Google Search Console; the first verification request failed because the privacy URL pointed to `/catalogo`. The owner requests verification again after launch, when noindex is off.
+
+- The Spanish text is drafted for the owner's review before building. Plain and short, accurate to what the app does.
+- What we collect: name, phone, delivery data, the Google name and email when signing in, pet measurements in "Mis mascotas", payment proofs and shipping receipts.
+- Why we collect it, where it is stored (Supabase) and who can see it (the owner and helpers).
+- Google sign-in only identifies the customer (openid, email, profile).
+- How long we keep it, and how to ask for deletion (WhatsApp).
+
+**Measurement check in the purchase flow.** A customer's garment did not fit and had to be adjusted. No database change.
+
+- Product page: under the size measurements, "Compara estas medidas con las de tu mascota antes de comprar" with a link to the size calculator.
+- Cart: each line shows its exact measurements, or the reference ranges when it has none.
+- Cart: above the buttons, a required checkbox "Revisé que las medidas de cuello, pecho y largo de espalda de cada prenda le quedan a mi mascota." "Pagar con QR" and "Pedir por WhatsApp" stay disabled until it is checked. It is not remembered between visits. The WhatsApp link stays a plain link opened by the tap.
+- Cart: small text below the checkbox, "No aceptamos cambios ni devoluciones. Si la prenda necesita un ajuste, lo hacemos con un costo adicional."
+- WhatsApp order message: "✔ Revisé las medidas de cada prenda." before the closing question.
+
 ### Step 10: launch checklist
 
 Commands and dashboard paths are in `docs/deploy.md`.
@@ -600,5 +625,5 @@ Commands and dashboard paths are in `docs/deploy.md`.
 10. The owner signs in with Google once, then add the admin row (`insert into public.user_roles ...`, see "Local admin user") and sign out and in again.
 11. On an iPhone with Safari, test sign-in, a guest QR checkout and linking a guest to Google before launch.
 12. Turn noindex off: `NO_INDEX=false`, redeploy, and check that `/robots.txt` allows everything and responses have no `x-robots-tag`.
-13. Keep-alive (to confirm): the free project pauses after 7 days without activity, and restoring it is manual from the dashboard. The owner is considering no job, because weekday live streams bring daily traffic and weekends are only 2 days. Risk: a long break (holidays, a pause in live streams) with no visits. If a job is kept, it queries the production project daily.
+13. No keep-alive job at launch (optional step 11). If the production project pauses, restore it from the dashboard.
 14. Upload product photos from the owner's phone (gallery and camera) on the deployed site.
