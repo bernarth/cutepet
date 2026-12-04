@@ -54,6 +54,7 @@ export interface AdminProductRow {
   readonly category_id: number;
   readonly price: number;
   readonly is_active: boolean;
+  readonly is_featured: boolean;
   readonly catalog_variants: readonly AdminVariantRow[];
   readonly product_photos: readonly AdminPhotoRow[];
 }
@@ -110,6 +111,7 @@ export function toAdminProduct(row: AdminProductRow, photoUrl: PhotoUrl): AdminP
     categoryId: row.category_id,
     price: row.price,
     isActive: row.is_active,
+    isFeatured: row.is_featured,
     variants: row.catalog_variants
       .map(toAdminVariant)
       .sort((a, b) => a.sizeSortOrder - b.sizeSortOrder),

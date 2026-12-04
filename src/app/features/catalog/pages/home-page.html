@@ -1,0 +1,32 @@
+<section class="hero">
+  <div class="intro">
+    <h1>Ropa hecha a mano para tu mascota</h1>
+    <p>Hecha en La Paz. Pide por WhatsApp o paga con QR.</p>
+    <a mat-flat-button class="cp-cta" routerLink="/catalogo">Ver catálogo</a>
+  </div>
+  <img
+    class="photo"
+    ngSrc="/images/home-hero.svg"
+    width="800"
+    height="1000"
+    priority
+    alt="Mascota con ropa de CutePet"
+  />
+</section>
+
+@if (store.shopBy().length) {
+  <section aria-labelledby="home-shop-by">
+    <h2 id="home-shop-by">Busca por</h2>
+    <cp-shop-by-links [links]="store.shopBy()" />
+  </section>
+}
+
+@if (store.featured().length) {
+  <section aria-labelledby="home-featured">
+    <h2 id="home-featured">Destacadas</h2>
+    <cp-product-grid [products]="store.featured()" />
+    <a mat-button class="more" routerLink="/catalogo">Ver todo el catálogo</a>
+  </section>
+}
+
+<p class="custom">¿Buscas algo a medida? <a routerLink="/personalizado">Escríbenos</a></p>

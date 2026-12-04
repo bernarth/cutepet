@@ -53,6 +53,8 @@ export interface AdminProduct {
   readonly categoryId: number;
   readonly price: number;
   readonly isActive: boolean;
+  /** Shown on the home page while it has stock */
+  readonly isFeatured: boolean;
   readonly variants: readonly AdminVariant[];
   /** Ordered by position. The first one is the cover used in link previews */
   readonly photos: readonly AdminPhoto[];

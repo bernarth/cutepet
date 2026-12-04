@@ -28,6 +28,7 @@ const validProduct: ProductFormModel = {
   petTypeId: 1,
   categoryId: 2,
   price: 120,
+  isFeatured: false,
 };
 
 const variant: AdminVariant = {

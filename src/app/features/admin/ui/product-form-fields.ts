@@ -3,6 +3,7 @@ import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { LookupOption } from '../models/admin-product';
 import { DESCRIPTION_MAX_LENGTH, ProductFormModel } from '../models/product-form';
@@ -12,12 +13,23 @@ import { DESCRIPTION_MAX_LENGTH, ProductFormModel } from '../models/product-form
  */
 @Component({
   selector: 'cp-product-form-fields',
-  imports: [FormField, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormField, MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule],
   templateUrl: './product-form-fields.html',
   styles: `
     :host {
       display: grid;
       gap: var(--cp-space-xs) var(--cp-space-md);
+    }
+    .featured {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cp-space-xs);
+      margin-bottom: var(--cp-space-md);
+    }
+    .hint {
+      margin: 0;
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
     }
     @media (min-width: 600px) {
       :host {

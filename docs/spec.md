@@ -8,7 +8,7 @@
 Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy in two ways: paying with a bank QR code and uploading the payment proof, or sending the order through WhatsApp.
 
 - Informal, early-stage business (Bs 200 to Bs 2,000 per month). Payments go to a personal bank account through Bolivia's interoperable QR ("QR Simple"); there is no payment gateway.
-- CutePet sells ready-made items only (no made to order). Today every model is unique (stock 1), but the system tracks stock per size. Pieces made to measure are agreed by WhatsApp from `/personalizado` (custom requests).
+- CutePet sells ready-made items only (no made to order). Most models have one unit per size; about 10% have several units per size. The system tracks stock per size. Pieces made to measure are agreed by WhatsApp from `/personalizado` (custom requests).
 - Low volume. The owner validates payments manually.
 - **Zero cost:** only the domain is paid. Supabase free plan; the owner hosts the site on her own server.
 - Principle: minimal for the customer; nothing is deleted, everything can be corrected, everything is audited.
@@ -165,7 +165,7 @@ Small items that do not block the next steps.
 - Test "Descargar QR" on a real Android phone.
 - Extract the dialog opening helper (`DIALOG_CONFIG` and `open()`) repeated in four admin pages.
 - Replace the deprecated `auth.email.enable_signup` and `auth.sms.enable_signup` in `supabase/config.toml` with `auth.*.enabled`, checking that behaviour does not change.
-- Initial bundle budget: the production build is about 600 bytes over its 620 kB warning (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
+- Initial bundle budget: the production build is about 1.1 kB over its 620 kB warning (621.13 kB after step 9; the home page adds nothing to it) (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
 - Package photo for pickup orders: let the owner attach the photo of the dropped package in the panel, reusing the shipping receipt upload (same column and bucket, the check relaxed to pickup orders, label "Foto del paquete"). It would show on the order link. WhatsApp links cannot attach images, so the owner still sends the photo by hand.
 - Desktop Chrome: Back right after signing in shows Google's account chooser again.
 - Remove "Revisar de nuevo" from the cart: the cart already checks when it opens and `reserve_order` checks again.
@@ -394,7 +394,7 @@ A unique piece can only be removed. A size with several units gets a − / + ste
 - Exact measurements outside the size range [min, max] of the table show a warning, never a block.
 - Removing a photo deletes both the row and the file in storage.
 - Photos are compressed in the browser before upload (no dependency): longest side 1600px, JPEG, quality lowered until the file is about 550 KB or less, so link previews stay under WhatsApp's 600 KB limit. Re-encoding also drops EXIF data (phone location).
-- `is_featured` is edited in step 9.
+- `is_featured` is edited in the admin product form ("Destacar en el inicio") and drives the home page.
 
 **Quick sale.** Price is never editable; it always comes from the product.
 
@@ -576,9 +576,9 @@ My pets stay as they are: they only fill the size calculator.
 
 ### Step 9: planned
 
-> Recorded on 2026-12-03. Not built.
+> Recorded on 2026-12-03. Built on 2026-12-03, not yet in QA.
 
-- **Home:** featured products and categories (build order).
+- **Home:** done. It lives in the catalog feature (`features/catalog/pages/home-page.ts`) because it reuses the product grid. Hero with title "Ropa hecha a mano para tu mascota", subtitle "Hecha en La Paz. Pide por WhatsApp o paga con QR." and "Ver catálogo"; the photo is a placeholder (`public/images/home-hero.svg`) until the owner sends a vertical one. "Busca por": buttons for pet types, then categories, with the same rule as the catalog filters, linking to `/catalogo?mascota=` or `?categoria=`. "Destacadas": up to 6 products marked "Destacar en el inicio" in the admin product form (`is_featured`), newest first, sold out ones hidden, reserved ones last with the soft badge. With none featured in stock, the 6 newest products in stock are shown instead. Last, the line "¿Buscas algo a medida? Escríbenos" to `/personalizado`.
 - **Pickup points page `/puntos-de-recojo`:** done. Public, linked from the header ("Puntos de recojo", side menu on mobile) and from the cart's pickup block ("Conoce nuestros puntos de recojo"). Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (`maps_url`, `video_url` on `pickup_points`, empty or one `https://` link), edited in the pickup point form. Links only, no embedded video. A point without links shows no buttons.
 - **Pickup follow up migration:** done (`20261204015324_pickup_points_cleanup`). The old pickup columns of settings are gone, and a pickup order without a point is rejected with `PICKUP_POINT_UNAVAILABLE`.
 

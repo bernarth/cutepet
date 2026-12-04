@@ -10,6 +10,7 @@ export interface ProductFormModel {
   petTypeId: number | null;
   categoryId: number | null;
   price: number | null;
+  isFeatured: boolean;
 }
 
 export const NAME_MAX_LENGTH = 120;
@@ -21,6 +22,7 @@ export const EMPTY_PRODUCT_FORM: ProductFormModel = {
   petTypeId: null,
   categoryId: null,
   price: null,
+  isFeatured: false,
 };
 
 export const productFormSchema = schema<ProductFormModel>((path) => {
@@ -55,6 +57,7 @@ export function productFormFrom(product: AdminProduct): ProductFormModel {
     petTypeId: product.petTypeId,
     categoryId: product.categoryId,
     price: product.price,
+    isFeatured: product.isFeatured,
   };
 }
 
@@ -64,6 +67,7 @@ export interface ProductInput {
   readonly petTypeId: number;
   readonly categoryId: number;
   readonly price: number;
+  readonly isFeatured: boolean;
 }
 
 /**
@@ -82,5 +86,6 @@ export function toProductInput(model: ProductFormModel): ProductInput {
     petTypeId,
     categoryId,
     price,
+    isFeatured: model.isFeatured,
   };
 }

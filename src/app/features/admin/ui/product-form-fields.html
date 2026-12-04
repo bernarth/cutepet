@@ -39,3 +39,10 @@
   </mat-hint>
   <mat-error>{{ form().description().errors()[0]?.message }}</mat-error>
 </mat-form-field>
+
+<div class="wide featured">
+  <mat-slide-toggle [formField]="form().isFeatured">Destacar en el inicio</mat-slide-toggle>
+  <p class="hint">
+    Hasta 6 prendas destacadas, de la más nueva a la más antigua. Si se agota, se oculta sola.
+  </p>
+</div>

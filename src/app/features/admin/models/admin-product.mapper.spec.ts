@@ -56,6 +56,7 @@ describe('toAdminProduct', () => {
       category_id: 1,
       price: 120,
       is_active: true,
+      is_featured: false,
       catalog_variants: [],
       product_photos: [
         { id: 8, storage_path: 'b.jpg', alt_text: 'Abrigo foto 2', sort_order: 2 },
@@ -78,6 +79,7 @@ describe('toAdminProduct', () => {
       category_id: 1,
       price: 120,
       is_active: true,
+      is_featured: false,
       catalog_variants: [
         variantRow(2, '2', 5, [
           { quantity: 2, orders: { status: 'delivered' } },

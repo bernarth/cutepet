@@ -12,7 +12,7 @@ export const routes: Routes = [
         path: '',
         title: 'CutePet - Ropa para mascotas',
         canActivate: [signInLandingGuard],
-        loadComponent: () => import('@features/home/pages/home-page').then((m) => m.HomePage),
+        loadComponent: () => import('@features/catalog/pages/home-page').then((m) => m.HomePage),
       },
       {
         path: 'catalogo',

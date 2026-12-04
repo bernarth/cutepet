@@ -13,7 +13,8 @@ import { VariantFormModel } from '../models/variant-form';
 const SUMMARY_COLUMNS =
   'id, name, price, is_active, catalog_variants(stock, available_stock), product_photos(storage_path)';
 
-const DETAIL_COLUMNS = `id, name, slug, description, pet_type_id, category_id, price, is_active,
+const DETAIL_COLUMNS =
+  `id, name, slug, description, pet_type_id, category_id, price, is_active, is_featured,
   catalog_variants(id, size_id, stock, available_stock, neck_cm, chest_cm, back_length_cm, tolerance_cm,
     sizes(label, sort_order), order_items(quantity, orders(status))),
   product_photos(id, storage_path, alt_text, sort_order)` as const;
@@ -134,6 +135,7 @@ function toProductColumns(input: ProductInput): Omit<TablesInsert<'products'>, '
     pet_type_id: input.petTypeId,
     category_id: input.categoryId,
     price: input.price,
+    is_featured: input.isFeatured,
   };
 }
 

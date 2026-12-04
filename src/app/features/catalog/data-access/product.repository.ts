@@ -15,6 +15,8 @@ export interface ProductQuery {
 const SUMMARY_COLUMNS =
   'slug, name, price, catalog_status, product_photos(storage_path, alt_text, sort_order)';
 
+export const HOME_PRODUCT_COUNT = 6;
+
 const CATALOG_COLUMNS =
   `${SUMMARY_COLUMNS}, pet_types!inner(slug), categories!inner(slug)` as const;
 
@@ -55,6 +57,32 @@ export class ProductRepository {
         .order('created_at', { ascending: false })
         .order('sort_order', { referencedTable: 'product_photos' })
         .limit(1, { referencedTable: 'product_photos' }),
+    );
+
+    return rows.map((row) => toProductSummary(row, this.photoUrl));
+  }
+
+  /**
+   * @description Products for the home page, newest first. Sold out ones are hidden and reserved ones come last
+   * @param featuredOnly Only the ones the owner marked as featured
+   */
+  async listForHome(featuredOnly: boolean): Promise<ProductSummary[]> {
+    let request = this.supabase
+      .from('catalog_products')
+      .select(SUMMARY_COLUMNS)
+      .neq('catalog_status', 'sold_out');
+
+    if (featuredOnly) {
+      request = request.eq('is_featured', true);
+    }
+
+    const rows = unwrap(
+      await request
+        .order('catalog_status')
+        .order('created_at', { ascending: false })
+        .order('sort_order', { referencedTable: 'product_photos' })
+        .limit(1, { referencedTable: 'product_photos' })
+        .limit(HOME_PRODUCT_COUNT),
     );
 
     return rows.map((row) => toProductSummary(row, this.photoUrl));
