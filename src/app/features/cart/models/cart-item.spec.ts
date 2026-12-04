@@ -3,6 +3,7 @@ import { CartLine } from '@core/cart/cart-line';
 import {
   CartVariant,
   canChangeQuantity,
+  cartMeasurementsText,
   cartUnitsLeftText,
   reviewCart,
   toCartItems,
@@ -22,6 +23,11 @@ function variant(id: number, stock: number, availableStock: number): CartVariant
     unitPrice: 100,
     photo: null,
     measurements: { neck: null, chest: null, backLength: null },
+    sizeRanges: {
+      neck: { min: 24, max: 26 },
+      chest: { min: 35, max: 39 },
+      backLength: { min: 25, max: 29 },
+    },
   };
 }
 
@@ -91,5 +97,21 @@ describe('quantity of a cart line', () => {
     expect(canChangeQuantity(itemOf(1, 2))).toBe(true);
     expect(canChangeQuantity(itemOf(1, 1))).toBe(false);
     expect(canChangeQuantity(itemOf(1, 0))).toBe(false);
+  });
+});
+
+describe('cartMeasurementsText', () => {
+  it('shows the exact measurements of the piece', () => {
+    const piece = {
+      ...variant(1, 1, 1),
+      measurements: { neck: 25, chest: 38.5, backLength: null },
+    };
+    expect(cartMeasurementsText(piece)).toBe('Medidas de esta prenda: cuello 25 cm, pecho 38,5 cm');
+  });
+
+  it('falls back to the size ranges when the piece has no exact measurement', () => {
+    expect(cartMeasurementsText(variant(1, 1, 1))).toBe(
+      'Medidas de referencia: cuello 24 a 26 cm, pecho 35 a 39 cm, largo 25 a 29 cm',
+    );
   });
 });

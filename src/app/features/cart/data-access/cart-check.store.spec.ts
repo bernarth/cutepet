@@ -60,6 +60,11 @@ function variant(id: number, stock: number, availableStock: number): CartVariant
     unitPrice: 100,
     photo: null,
     measurements: { neck: null, chest: null, backLength: null },
+    sizeRanges: {
+      neck: { min: 24, max: 26 },
+      chest: { min: 35, max: 39 },
+      backLength: { min: 25, max: 29 },
+    },
   };
 }
 

@@ -169,7 +169,7 @@ Small items that do not block the next steps.
 - Test "Descargar QR" on a real Android phone.
 - Extract the dialog opening helper (`DIALOG_CONFIG` and `open()`) repeated in four admin pages.
 - Replace the deprecated `auth.email.enable_signup` and `auth.sms.enable_signup` in `supabase/config.toml` with `auth.*.enabled`, checking that behaviour does not change.
-- Initial bundle budget: the production build is about 1.5 kB over its 620 kB warning (621.51 kB after the privacy page footer link) (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
+- Initial bundle budget: the production build is about 1.5 kB over its 620 kB warning (621.54 kB after the measurement check) (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
 - Package photo for pickup orders: let the owner attach the photo of the dropped package in the panel, reusing the shipping receipt upload (same column and bucket, the check relaxed to pickup orders, label "Foto del paquete"). It would show on the order link. WhatsApp links cannot attach images, so the owner still sends the photo by hand.
 - Desktop Chrome: Back right after signing in shows Google's account chooser again.
 - Remove "Revisar de nuevo" from the cart: the cart already checks when it opens and `reserve_order` checks again.
@@ -610,6 +610,7 @@ My pets stay as they are: they only fill the size calculator.
 - Cart: above the buttons, a required checkbox "Revisé que las medidas de cuello, pecho y largo de espalda de cada prenda le quedan a mi mascota." "Pagar con QR" and "Pedir por WhatsApp" stay disabled until it is checked. It is not remembered between visits. The WhatsApp link stays a plain link opened by the tap.
 - Cart: small text below the checkbox, "No aceptamos cambios ni devoluciones. Si la prenda necesita un ajuste, lo hacemos con un costo adicional."
 - WhatsApp order message: "✔ Revisé las medidas de cada prenda." before the closing question.
+- Built on 2026-12-04. The product page sentence is itself the link, to `#calculadora` (router anchor scrolling is on). Cart lines read "Medidas de esta prenda: …" or "Medidas de referencia: …" from the size of the line (the cart query embeds `sizes`). The checkbox lives in the cart page store, so it survives opening and closing the QR form but not a new visit. The measurement and range text is shared from `core/catalog/measurements-summary.ts`.
 
 ### Step 10: launch checklist
 

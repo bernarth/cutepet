@@ -1,6 +1,7 @@
 import { Variant } from './product';
-import { MEASUREMENTS, MEASUREMENT_LABELS, Measurement, Size } from '@core/catalog/size';
-import { formatCm, formatCmRange } from '@shared/pipes/centimeters';
+import { exactMeasurementsText, sizeRangesText } from '@core/catalog/measurements-summary';
+import { Measurement, Size } from '@core/catalog/size';
+import { formatCm } from '@shared/pipes/centimeters';
 import { FitIssue } from './size-calculator';
 
 /**
@@ -9,14 +10,8 @@ import { FitIssue } from './size-calculator';
  * @returns string or null
  */
 export function measurementsText(variant: Variant): string | null {
-  const exact = variant.exactMeasurements;
-  if (!exact) {
-    return null;
-  }
-  const parts = MEASUREMENTS.filter((measurement) => exact[measurement] !== undefined).map(
-    (measurement) => `${MEASUREMENT_LABELS[measurement]} ${formatCm(exact[measurement] ?? 0)}`,
-  );
-  return `Talla ${variant.sizeLabel} · Medidas de esta prenda: ${parts.join(', ')}`;
+  const exact = variant.exactMeasurements && exactMeasurementsText(variant.exactMeasurements);
+  return exact ? `Talla ${variant.sizeLabel} · Medidas de esta prenda: ${exact}` : null;
 }
 
 /**
@@ -25,11 +20,7 @@ export function measurementsText(variant: Variant): string | null {
  * @returns
  */
 export function referenceMeasurementsText(size: Size): string {
-  const parts = MEASUREMENTS.map((measurement) => {
-    const { min, max } = size[measurement];
-    return `${MEASUREMENT_LABELS[measurement]} ${formatCmRange(min, max)}`;
-  });
-  return `Talla ${size.label} · Medidas de referencia: ${parts.join(', ')}`;
+  return `Talla ${size.label} · Medidas de referencia: ${sizeRangesText(size)}`;
 }
 
 /**

@@ -27,6 +27,8 @@ export interface WhatsappOrder {
 
 const centimeters = new Intl.NumberFormat('es-BO', { maximumFractionDigits: 1 });
 
+export const MEASUREMENTS_CHECKED_LINE = '✔ Revisé las medidas de cada prenda.';
+
 export function whatsappOrderMessage(order: WhatsappOrder): string {
   return [
     '¡Hola CutePet! Quiero hacer este pedido desde la web:',
@@ -36,6 +38,7 @@ export function whatsappOrderMessage(order: WhatsappOrder): string {
     `Total: ${formatPrice(order.total)} (${unitsText(order.units)})`,
     `Entrega: ${deliveryText(order)}`,
     '',
+    MEASUREMENTS_CHECKED_LINE,
     '¿Me confirmas para hacer el pago?',
   ].join('\n');
 }

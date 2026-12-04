@@ -1,4 +1,9 @@
 import { CartLine } from '@core/cart/cart-line';
+import {
+  SizeRanges,
+  exactMeasurementsText,
+  sizeRangesText,
+} from '@core/catalog/measurements-summary';
 
 export const RESERVED_NOTE =
   'Alguien está comprando esta prenda. Si no completa su compra, volverá a estar disponible en unos minutos.';
@@ -28,6 +33,7 @@ export interface CartVariant {
   readonly unitPrice: number;
   readonly photo: CartPhoto | null;
   readonly measurements: ItemMeasurements;
+  readonly sizeRanges: SizeRanges;
 }
 
 export interface CartItem {
@@ -107,6 +113,16 @@ export function cartUnitsLeftText(item: CartItem): string | null {
     return 'No hay más unidades de esta talla';
   }
   return left <= 2 ? `Puedes agregar ${left} más` : null;
+}
+
+/**
+ * @description The exact measurements of the piece, or the reference ranges of its size when it has none
+ */
+export function cartMeasurementsText({ measurements, sizeRanges }: CartVariant): string {
+  const exact = exactMeasurementsText(measurements);
+  return exact
+    ? `Medidas de esta prenda: ${exact}`
+    : `Medidas de referencia: ${sizeRangesText(sizeRanges)}`;
 }
 
 /** A size with more than one free unit gets the − / + stepper. Unique pieces are only removed */

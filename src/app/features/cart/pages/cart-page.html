@@ -89,6 +89,7 @@
         [shippingPromo]="check.shippingPromo()"
         [(delivery)]="check.delivery"
         [(pickupPointId)]="check.pickupPointId"
+        [(measurementsChecked)]="check.measurementsChecked"
         (ordered)="sent.set(true)"
         (recheck)="check.revalidate()"
         (payWithQr)="qr.open()"

@@ -12,6 +12,7 @@ import {
   OWN_RESERVED_NOTE,
   RESERVED_NOTE,
   canChangeQuantity,
+  cartMeasurementsText,
   cartUnitsLeftText,
 } from '../models/cart-item';
 
@@ -36,6 +37,7 @@ import {
         {{ item().variant.productName }}
       </a>
       <span class="detail">{{ sizeDetail() }}</span>
+      <span class="detail">{{ measurements() }}</span>
       <span class="price">{{ lineTotal() | price }}</span>
       @if (item().line.quantity > 1) {
         <span class="unit-price">{{ item().variant.unitPrice | price }} c/u</span>
@@ -128,6 +130,7 @@ export class CartItemRow {
     const units = quantity > 1 && !this.hasStepper() ? ` · ${quantity} unidades` : '';
     return `Talla ${sizeLabel}${units}`;
   });
+  protected readonly measurements = computed(() => cartMeasurementsText(this.item().variant));
   protected readonly unitsLeft = computed(() => cartUnitsLeftText(this.item()));
   protected readonly pieceName = computed(
     () => `${this.item().variant.productName} talla ${this.item().line.sizeLabel}`,

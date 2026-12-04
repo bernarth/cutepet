@@ -42,9 +42,18 @@ describe('whatsappOrderMessage', () => {
         'Total: Bs 120 (1 prenda)',
         'Entrega: recojo en El Alto · Paquetería Ceja (al recoger pago Bs 2)',
         '',
+        '✔ Revisé las medidas de cada prenda.',
         '¿Me confirmas para hacer el pago?',
       ].join('\n'),
     );
+  });
+
+  it('says the measurements were checked right before the closing question', () => {
+    const lines = whatsappOrderMessage(order({ delivery: 'bus_parcel' })).split('\n');
+    expect(lines.slice(-2)).toEqual([
+      '✔ Revisé las medidas de cada prenda.',
+      '¿Me confirmas para hacer el pago?',
+    ]);
   });
 
   it('shows the quantity, line subtotal and only the measurements present', () => {

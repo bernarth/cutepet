@@ -1,5 +1,6 @@
 import { Component, computed, input, model, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
 
 import { DeliveryMethod } from '@core/orders/customer-details';
@@ -11,7 +12,7 @@ import { PickupPointChoice } from './pickup-point-choice';
 
 @Component({
   selector: 'cp-cart-summary-panel',
-  imports: [MatButtonModule, MatRadioModule, CheckoutBar, PickupPointChoice],
+  imports: [MatButtonModule, MatCheckboxModule, MatRadioModule, CheckoutBar, PickupPointChoice],
   templateUrl: './cart-summary-panel.html',
   styles: `
     :host {
@@ -43,6 +44,14 @@ import { PickupPointChoice } from './pickup-point-choice';
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface-variant);
     }
+    mat-checkbox {
+      margin: calc(-1 * var(--cp-space-sm)) 0 0 calc(-1 * var(--cp-space-sm));
+    }
+    .policy {
+      margin-top: calc(-1 * var(--cp-space-sm));
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
     .note {
       margin-top: calc(-1 * var(--cp-space-sm));
       font: var(--mat-sys-body-medium);
@@ -65,10 +74,12 @@ export class CartSummaryPanel {
   readonly shippingPromo = input.required<ShippingPromoNotice | null>();
   readonly delivery = model.required<DeliveryMethod>();
   readonly pickupPointId = model.required<number | null>();
+  readonly measurementsChecked = model.required<boolean>();
   readonly ordered = output();
   readonly recheck = output();
   readonly payWithQr = output();
 
+  protected readonly canOrder = computed(() => this.units() > 0 && this.measurementsChecked());
   protected readonly pickupFeeText = computed(() =>
     pickupFeeText(this.pickupFee(), this.freePickupFromUnits()),
   );

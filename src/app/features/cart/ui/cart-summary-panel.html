@@ -25,13 +25,21 @@
   <p class="hint">{{ hint }}</p>
 }
 
+<mat-checkbox [checked]="measurementsChecked()" (change)="measurementsChecked.set($event.checked)">
+  Revisé que las medidas de cuello, pecho y largo de espalda de cada prenda le quedan a mi mascota.
+</mat-checkbox>
+<p class="policy">
+  No aceptamos cambios ni devoluciones. Si la prenda necesita un ajuste, lo hacemos con un costo
+  adicional.
+</p>
+
 <cp-checkout-bar [total]="total()" [units]="units()">
   @if (qrCheckoutAvailable()) {
     <button
       mat-flat-button
       class="cp-cta"
       type="button"
-      [disabled]="units() === 0"
+      [disabled]="!canOrder()"
       (click)="payWithQr.emit()"
     >
       Pagar con QR
@@ -43,7 +51,7 @@
       target="_blank"
       rel="noopener"
       [href]="url"
-      [disabled]="units() === 0"
+      [disabled]="!canOrder()"
       (click)="ordered.emit()"
     >
       Pedir por WhatsApp
@@ -57,7 +65,7 @@
     target="_blank"
     rel="noopener"
     [href]="url"
-    [disabled]="units() === 0"
+    [disabled]="!canOrder()"
     (click)="ordered.emit()"
   >
     Pedir por WhatsApp

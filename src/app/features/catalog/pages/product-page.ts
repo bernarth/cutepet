@@ -83,6 +83,9 @@ import { SizePicker } from '../ui/size-picker';
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface-variant);
     }
+    .hint a {
+      color: var(--mat-sys-primary);
+    }
     .calculator h2 {
       margin: 0 0 var(--cp-space-sm);
       font: var(--mat-sys-title-medium);

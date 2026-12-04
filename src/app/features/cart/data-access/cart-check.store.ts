@@ -49,6 +49,8 @@ export class CartCheckStore {
   readonly delivery = this.cart.delivery;
   readonly pickupPointId = this.cart.pickupPointId;
   readonly notices = this.reviewNotices.asReadonly();
+  /** Asked again on every visit, so it lives only as long as the cart page */
+  readonly measurementsChecked = signal(false);
 
   readonly settings = computed(() =>
     this.settingsResource.hasValue() ? this.settingsResource.value() : null,
