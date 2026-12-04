@@ -104,8 +104,14 @@ from (values
 -- A proof_uploaded order holds stock with no expiry, so the product stays reserved.
 with reserved as (
   insert into public.orders (
-    channel, status, customer_name, customer_phone, delivery_method, items_total
-  ) values ('web', 'proof_uploaded', 'Cliente de prueba', '71234567', 'pickup_point', 110)
+    channel, status, customer_name, customer_phone, delivery_method, items_total,
+    pickup_point_id, pickup_name, pickup_city, pickup_address, pickup_hours, pickup_notice
+  )
+  select 'web', 'proof_uploaded', 'Cliente de prueba', '71234567', 'pickup_point', 110,
+    p.id, p.name, p.city, p.address, p.hours, p.notice
+  from public.pickup_points p
+  order by p.sort_order, p.id
+  limit 1
   returning id
 )
 insert into public.order_items (order_id, variant_id, quantity, unit_price, product_name)

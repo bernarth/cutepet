@@ -44,7 +44,7 @@ export const routes: Routes = [
       },
       {
         path: 'personalizado',
-        title: 'Pedido personalizado - CutePet',
+        title: 'Prendas a medida - CutePet',
         loadComponent: () =>
           import('@features/custom-request/pages/custom-request-page').then(
             (m) => m.CustomRequestPage,

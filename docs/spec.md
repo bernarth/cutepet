@@ -8,7 +8,7 @@
 Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy in two ways: paying with a bank QR code and uploading the payment proof, or sending the order through WhatsApp.
 
 - Informal, early-stage business (Bs 200 to Bs 2,000 per month). Payments go to a personal bank account through Bolivia's interoperable QR ("QR Simple"); there is no payment gateway.
-- CutePet sells ready-made items only (no made to order). Today every model is unique (stock 1), but the system tracks stock per size. Pieces made to measure go through custom requests.
+- CutePet sells ready-made items only (no made to order). Today every model is unique (stock 1), but the system tracks stock per size. Pieces made to measure are agreed by WhatsApp from `/personalizado` (custom requests).
 - Low volume. The owner validates payments manually.
 - **Zero cost:** only the domain is paid. Supabase free plan; the owner hosts the site on her own server.
 - Principle: minimal for the customer; nothing is deleted, everything can be corrected, everything is audited.
@@ -35,17 +35,17 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 ## Pages
 
-| Route             | Page                                                     | Render    |
-| ----------------- | -------------------------------------------------------- | --------- |
-| `/`               | Home: hero photo, categories, featured products          | Server    |
-| `/catalogo`       | Grid with filters (pet type, category, size)             | Server    |
-| `/catalogo/:slug` | Product: photos, size, "¿Cuál es su talla?", add to cart | Server    |
-| `/carrito`        | Summary + "Pagar con QR" / "Pedir por WhatsApp"          | Client    |
-| `/pagar`          | QR, amount, order code, countdown, upload proof          | Client    |
-| `/guia-de-tallas` | How to measure + size table + size calculator            | Server    |
-| `/personalizado`  | Custom request form                                      | Prerender |
-| `/mi-cuenta`      | Orders, order status by link, my pets                    | Client    |
-| `/admin`          | Admin panel                                              | Client    |
+| Route             | Page                                                     | Render |
+| ----------------- | -------------------------------------------------------- | ------ |
+| `/`               | Home: hero photo, categories, featured products          | Server |
+| `/catalogo`       | Grid with filters (pet type, category, size)             | Server |
+| `/catalogo/:slug` | Product: photos, size, "¿Cuál es su talla?", add to cart | Server |
+| `/carrito`        | Summary + "Pagar con QR" / "Pedir por WhatsApp"          | Client |
+| `/pagar`          | QR, amount, order code, countdown, upload proof          | Client |
+| `/guia-de-tallas` | How to measure + size table + size calculator            | Server |
+| `/personalizado`  | Made to measure: WhatsApp link with photos and measures  | Server |
+| `/mi-cuenta`      | Orders, order status by link, my pets                    | Client |
+| `/admin`          | Admin panel                                              | Client |
 
 "Server" pages must set Open Graph tags (image, name, price) for WhatsApp link previews.
 
@@ -112,7 +112,7 @@ QR checkout on/off and alternative message · QR image + expiry date (warning "v
 ## Notifications
 
 - **Channels table** `notification_channels`: type (`telegram` | `email`), destination (chat ID or address), subscribed events, active. Adding a recipient is adding a row from the panel; no code change.
-- **Events:** proof uploaded, new custom request, QR about to expire.
+- **Events:** proof uploaded, QR about to expire.
 - **Flow:** the RPC that causes the event writes one row per subscribed channel to the `notifications` outbox → `pg_net` calls the Edge Function `notify` after commit → `notify` sends each row (details in "Step 7" below).
 - **To the customer:** buttons in the panel that open WhatsApp with prefilled messages (confirmed, ready for pickup, shipping receipt, proof rejected).
 - WhatsApp Business API is out of scope (paid).
@@ -141,7 +141,7 @@ Payment gateway, invoicing, WhatsApp Business API, AI payment check (until enabl
 5. ~~Admin panel: products, quick sale, orders, settings, audit log~~ (done)
 6. ~~Full QR checkout~~ (done)
 7. ~~Notifications: `notify` Edge Function + `notification_channels`~~ (done, Telegram only)
-8. Account, my pets, custom requests
+8. Account, my pets, custom request page (WhatsApp only)
 9. Home: featured products and categories
 10. Keep-alive job, domain and launch
 11. (Optional) AI proof check with OpenRouter
@@ -501,7 +501,6 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 - `submit_payment_proof` queues `proof_uploaded` (on time and late proofs).
 - The daily `close_expired_qr` job (00:05 La Paz) queues `qr_expiry`: a warning when the enabled QR expires in 7, 3 or 1 days, and "El QR venció y se desactivó el pago con QR" when it turns QR checkout off.
 - `send_test_notification` (admin only) queues `channel_test` for one channel, active or not.
-- Step 8 adds `custom_request_created` to the `notification_event` enum and queues it from its RPC. Nothing else changes.
 
 **Outbox.** `notifications` holds one row per event and channel: the final message, status (`pending`, `sending`, `sent`, `failed`), attempts and last error.
 
@@ -531,6 +530,21 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 - QR alerts are sent silently (Telegram `disable_notification`) because they go out at 00:05. Proof alerts are never silent, at any hour; there is no quiet hours logic.
 
 **Admin page `/admin/notificaciones`.** Mobile first. A list of channels with name, chat ID, event badges, "Editar", "Enviar prueba", "Desactivar" or "Activar" (deactivating asks for confirmation; buttons like "Categorías y tallas" instead of a toggle, so a failed save never leaves the switch showing the wrong state) and "Último envío falló: …" when the latest delivery failed. Add and edit in a dialog. "Enviar prueba" goes through the real path (outbox row → `notify`), and the chat ID field explains the `/start` requirement.
+
+### Step 8: custom requests
+
+> Decided on 2026-12-03.
+
+Custom requests vary too much (quantities, several sizes, different sizes per item) and are infrequent. For now they go only through WhatsApp; we watch real customer behaviour before automating anything. There is no form, no database table, no admin section and no Telegram alert for custom requests.
+
+**Page `/personalizado`** (Server rendered, because the store WhatsApp number comes from `settings` and one image serves QA and production). Linked from the header, the size calculator ("Pide una prenda personalizada" when no size fits) and the sold-out product page.
+
+- Title "¿Buscas algo a medida?" and the text "Hacemos prendas personalizadas. Escríbenos por WhatsApp con fotos de lo que te gusta y las medidas de tu mascota, y te enviamos una cotización."
+- Main button "Escríbenos por WhatsApp" to the store number, prefilled with "¡Hola CutePet! Quiero una prenda personalizada. Te envío fotos y las medidas de mi mascota."
+- Secondary link "¿Cómo medir a tu mascota?" to `/guia-de-tallas`.
+- Without a store WhatsApp number the button is hidden and the page says "Muy pronto podrás pedir tu prenda a medida aquí.", as the cart does.
+
+My pets stay as they are: they only fill the size calculator.
 
 ### Step 10: launch checklist
 

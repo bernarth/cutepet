@@ -81,6 +81,12 @@ Order statuses live in English in the database (`pending_payment`, `proof_upload
 12. Do not use `any`.
 13. If you will use comments make them simple. Use simple characters for comments do not use hyphens or semicolons.
 
+## Audit log
+
+- Never delete or edit audit log rows and never disable audit triggers, in any database (local, QA or production), including during test cleanup.
+- Test data is cleaned only through the app's normal flows or inside a test transaction that is rolled back.
+- If a cleanup seems to need anything else, stop and ask.
+
 ## Architecture (summary)
 
 - `core/` app singletons (Supabase, auth, layout) · `shared/` generic, no business logic · `features/` one folder per business feature.
