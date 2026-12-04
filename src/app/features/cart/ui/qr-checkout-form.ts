@@ -4,15 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
-import {
-  CustomerDetails,
-  DELIVERY_LABELS,
-  whatsappContactText,
-} from '@core/orders/customer-details';
+import { CustomerDetails, whatsappContactText } from '@core/orders/customer-details';
 import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
-import { formatPrice } from '@shared/pipes/price';
 import { Turnstile } from '@shared/ui/turnstile';
-import { busParcelPayerText } from '../models/delivery';
+import { pickupFeeText } from '../models/delivery';
+import { ShippingPromoNotice, busParcelNotes } from '../models/qr-checkout';
 import { CheckoutBar } from './checkout-bar';
 
 @Component({
@@ -49,7 +45,14 @@ import { CheckoutBar } from './checkout-bar';
       font: var(--mat-sys-label-large);
     }
     .delivery {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cp-space-xs);
       margin-bottom: var(--cp-space-sm);
+    }
+    .note {
+      font: var(--mat-sys-body-medium);
+      color: var(--mat-sys-on-surface-variant);
     }
     .error {
       color: var(--mat-sys-error);
@@ -64,9 +67,10 @@ export class QrCheckoutForm {
   readonly details = input.required<FieldTree<CustomerDetails>>();
   readonly total = input.required<number>();
   readonly units = input.required<number>();
-  readonly shippingPaidByStore = input.required<boolean>();
+  readonly shippingPromo = input.required<ShippingPromoNotice | null>();
   readonly pickupPoint = input.required<PickupPoint | null>();
   readonly pickupFee = input.required<number>();
+  readonly freePickupFromUnits = input.required<number>();
   readonly needsCaptcha = input.required<boolean>();
   readonly waitingForCaptcha = input.required<boolean>();
   readonly turnstileSiteKey = input.required<string>();
@@ -85,14 +89,18 @@ export class QrCheckoutForm {
   protected readonly contactText = computed(() =>
     whatsappContactText(this.details().customerPhone().value()),
   );
-  protected readonly deliveryLabel = computed(() => {
+  protected readonly delivery = computed(() => {
     const point = this.pickupPoint();
     if (this.isBusParcel() || !point) {
-      const label = DELIVERY_LABELS.bus_parcel;
-      return `${label}, ${busParcelPayerText(this.shippingPaidByStore())}`;
+      return {
+        label: 'Envío por encomienda a otro departamento',
+        notes: busParcelNotes(this.shippingPromo()),
+      };
     }
-    const fee = this.pickupFee() === 0 ? 'gratis' : `${formatPrice(this.pickupFee())} al recoger`;
-    return `Recojo en ${pickupPointTitle(point)}, ${fee}`;
+    return {
+      label: `Recojo en ${pickupPointTitle(point)}`,
+      notes: [pickupFeeText(this.pickupFee(), this.freePickupFromUnits())],
+    };
   });
 
   /** A Turnstile token works once, so a failed attempt needs a new check */

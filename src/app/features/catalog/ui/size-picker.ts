@@ -23,12 +23,10 @@ import { Variant } from '../models/product';
           [disabled]="variant.isReserved"
           [aria-label]="chipLabel(variant.sizeLabel, count)"
         >
-          <span class="size">
-            {{ variant.sizeLabel }}
-            @if (count > 0) {
-              <span class="count" aria-hidden="true">{{ count }}</span>
-            }
-          </span>
+          {{ variant.sizeLabel }}
+          @if (count > 0) {
+            <span class="count" aria-hidden="true">{{ count }}</span>
+          }
         </mat-button-toggle>
       }
     </mat-button-toggle-group>
@@ -49,27 +47,25 @@ import { Variant } from '../models/product';
       max-width: 100%;
     }
     mat-button-toggle {
-      min-width: 60px;
-    }
-    .size {
       position: relative;
-      display: inline-block;
+      min-width: 60px;
     }
     .count {
       position: absolute;
-      top: 4px;
-      left: calc(100% + 2px);
+      top: 3px;
+      right: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      min-width: 1rem;
-      height: 1rem;
-      padding: 0 3px;
+      min-width: 0.875rem;
+      height: 0.875rem;
+      padding: 0 2px;
       border-radius: 999px;
       background: var(--mat-sys-primary);
       color: var(--mat-sys-on-primary);
       font: var(--mat-sys-label-small);
+      font-size: 0.625rem;
       line-height: 1;
       pointer-events: none;
     }

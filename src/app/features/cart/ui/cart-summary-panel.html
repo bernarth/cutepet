@@ -9,18 +9,17 @@
   @if (pickupPoints().length) {
     <mat-radio-button value="pickup_point">Recojo en paquetería</mat-radio-button>
   }
-  <mat-radio-button value="bus_parcel">{{ busParcelText() }}</mat-radio-button>
+  <mat-radio-button value="bus_parcel">Envío por encomienda a otro departamento</mat-radio-button>
 </mat-radio-group>
+@for (note of busParcelNotes(); track note) {
+  <p class="note">{{ note }}</p>
+}
 <cp-pickup-point-choice
   [points]="shownPickupPoints()"
   [chosen]="pickupPoint()"
-  [isFree]="isPickupFree()"
-  [freeFromUnits]="freePickupFromUnits()"
+  [feeText]="pickupFeeText()"
   (choose)="pickupPointId.set($event)"
 />
-@if (shippingPromo(); as promo) {
-  <p class="promo">{{ promo.text }}</p>
-}
 
 @for (hint of hints(); track hint) {
   <p class="hint">{{ hint }}</p>

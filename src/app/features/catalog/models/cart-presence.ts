@@ -1,4 +1,3 @@
-import { CartLine, quantityInCart } from '@core/cart/cart-line';
 import { Variant } from './product';
 
 /**
@@ -29,20 +28,6 @@ export function unitsLeftText(availableStock: number, inCart: number): string | 
     return availableStock > 1 ? 'No hay más unidades de esta talla' : null;
   }
   return left === 1 ? 'Última unidad' : `Quedan ${left}`;
-}
-
-/**
- * @description "En tu carrito: Talla 2 × 1 · Talla 3 × 2" for the sizes of this product, or null
- */
-export function inCartText(
-  lines: readonly CartLine[],
-  variants: readonly Variant[],
-): string | null {
-  const parts = variants.flatMap((variant) => {
-    const quantity = quantityInCart(lines, variant.id);
-    return quantity > 0 ? [`Talla ${variant.sizeLabel} × ${quantity}`] : [];
-  });
-  return parts.length ? `En tu carrito: ${parts.join(' · ')}` : null;
 }
 
 export function addedMessage(sizeLabel: string, inCart: number): string {

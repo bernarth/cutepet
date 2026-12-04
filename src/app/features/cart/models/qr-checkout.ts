@@ -105,3 +105,13 @@ function hasSoldItems(error: Error): boolean {
     return false;
   }
 }
+
+/**
+ * @description Under the bus parcel option, only while it is chosen
+ */
+export function busParcelNotes(promo: ShippingPromoNotice | null): string[] {
+  if (promo?.paidByStore) {
+    return [promo.text];
+  }
+  return ['Lo pagas al recoger en la terminal.', ...(promo ? [promo.text] : [])];
+}

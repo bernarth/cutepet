@@ -1,12 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatRadioModule } from '@angular/material/radio';
 
-import { PickupPoint } from '@core/orders/pickup-point';
-import { pickupOptionText, pickupRuleText } from '../models/delivery';
+import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 
 /**
- * @description The active pickup points with their fee. A single point is shown as text, not as a
- * choice of one. Nothing is shown without points
+ * @description The active pickup points and one line with what the chosen one costs. A single point
+ * is shown as text, not as a choice of one. Nothing is shown without points
  */
 @Component({
   selector: 'cp-pickup-point-choice',
@@ -27,10 +26,7 @@ import { pickupOptionText, pickupRuleText } from '../models/delivery';
     } @else if (options()[0]; as option) {
       <p>{{ option.text }}</p>
     }
-    @if (chosen()?.address; as address) {
-      <p class="hint">Dirección: {{ address }}</p>
-    }
-    <p class="hint">{{ ruleText() }}</p>
+    <p class="hint">{{ feeText() }}</p>
   `,
   styles: `
     :host {
@@ -59,15 +55,10 @@ import { pickupOptionText, pickupRuleText } from '../models/delivery';
 export class PickupPointChoice {
   readonly points = input.required<readonly PickupPoint[]>();
   readonly chosen = input.required<PickupPoint | null>();
-  readonly isFree = input.required<boolean>();
-  readonly freeFromUnits = input.required<number>();
+  readonly feeText = input.required<string>();
   readonly choose = output<number>();
 
   protected readonly options = computed(() =>
-    this.points().map((point) => ({
-      id: point.id,
-      text: pickupOptionText(point, this.isFree()),
-    })),
+    this.points().map((point) => ({ id: point.id, text: pickupPointTitle(point) })),
   );
-  protected readonly ruleText = computed(() => pickupRuleText(this.freeFromUnits(), this.isFree()));
 }

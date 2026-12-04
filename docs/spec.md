@@ -328,7 +328,7 @@ Small items that do not block the next steps.
 
 > Recorded on 2026-10-28 while planning step 4.
 
-**Product page.** "Agregar al carrito" is the only `.cp-cta` on the page and acts on the selected size. After adding, a snackbar "Agregado al carrito" offers "Ver carrito". When the selected size is already in the cart with no more units available, the button becomes a link "Ya está en tu carrito · Ver carrito". When every size is reserved it is disabled. Adding the same size again adds one unit, up to its available stock.
+**Product page.** "Agregar al carrito" is the only `.cp-cta` on the page and acts on the selected size. After adding, a snackbar "Agregado al carrito" offers "Ver carrito". When the selected size is already in the cart with no more units available, the button becomes a link "Ya está en tu carrito · Ver carrito". When every size is reserved it is disabled. Adding the same size again adds one unit, up to its available stock. A size chip already in the cart shows a small count badge in its corner. Once a size with several units is in the cart, a − / + stepper replaces the button, with a primary "Ver carrito" button beside it (stacked when they do not fit). "Quedan N" or "Última unidad" sits right under them.
 
 **One variant per size.** A product has at most one variant per size (unique product and size in the database). Identical pieces of the same model and size are one variant with stock above 1. If the owner makes the same model in the same size with different measurements, it is created as a separate product.
 
@@ -340,9 +340,9 @@ Small items that do not block the next steps.
 - Stock left but every unit held by an order → stays in the cart, faded, with "Alguien está comprando esta prenda. Si no completa su compra, volverá a estar disponible en unos minutos." It is left out of the totals and the WhatsApp message.
 - Fewer units available than in the cart → the quantity is lowered, with "Solo queda N".
 
-There is no quantity stepper while every piece is unique; a line can only be removed.
+A unique piece can only be removed. A size with several units gets a − / + stepper on its line. With more than one unit the line shows its subtotal and the unit price below ("Bs 55 c/u"). "Puedes agregar N más" appears only when 2 or fewer can still be added, and "No hay más unidades de esta talla" at the cap.
 
-**Cart page.** Items, a delivery choice ("Recojo en paquetería" by default, or "Envío por encomienda a otro departamento") and a summary. The total is the items only. Pickup lists the active points as "La Paz · Paquetería Central · Bs 2" ("· gratis" once the cart reaches the threshold, counted in units), with the chosen point's address and the rule "Pagas al recoger. Gratis desde 3 prendas en cualquier punto." or "Recojo gratis: tu pedido tiene 3 prendas o más." A single active point is shown as text. Bus parcel shipping says the customer pays it at the terminal, unless the shipping promotion applies (step 6). Only the delivery method is asked here; no name, phone or city.
+**Cart page.** Items, a delivery choice ("Recojo en paquetería" by default, or "Envío por encomienda a otro departamento") and a summary. The total is the items only. Pickup lists the active points as "La Paz · Paquetería Central", with one line under the chosen point: "Al recoger pagas Bs 2. Gratis desde 3 prendas." or, once the cart reaches the threshold (counted in units), "¡El recojo corre por nuestra cuenta!". A single active point is shown as text. The address and hours are not shown in the cart; they appear on the confirmation, the order link and the "Listo para recoger" message. Only while bus parcel shipping is selected, a line under it says "Lo pagas al recoger en la terminal." with the shipping promotion line when there is one (step 6), or only "¡Tu envío por encomienda lo paga CutePet!" once it applies. The QR checkout form repeats the same lines. Only the delivery method is asked here; no name, phone or city.
 
 **WhatsApp order.**
 
@@ -364,7 +364,7 @@ There is no quantity stepper while every piece is unique; a line can only be rem
   ```
 
   - Each line identifies the exact piece: name, size, exact measurements (only those present; omitted when the variant has none), price and product link. "2 x" and the line subtotal only when the quantity is above 1.
-  - Delivery line: "recojo en El Alto · Paquetería Ceja (Bs 3 al recoger)", "recojo en La Paz · Paquetería Central (gratis)" or "envío por encomienda a otro departamento (el envío lo pago en la terminal)".
+  - Delivery line: "recojo en El Alto · Paquetería Ceja (al recoger pago Bs 3)", "recojo en La Paz · Paquetería Central (recojo gratis)", "envío por encomienda a otro departamento (lo pago al recoger en la terminal)" or "(el envío lo paga CutePet)".
 
 - After the tap the cart shows "Te abrimos WhatsApp con tu pedido. Cuando lo envíes, te responderemos para coordinar el pago y la entrega." with "Ya lo envié, vaciar carrito" and "Volver al carrito". The cart is never emptied automatically.
 
@@ -480,7 +480,7 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 - **One settings reader:** `core/settings` reads the public columns once and maps them to `StoreSettings`, including `qrCheckoutAvailable` (on, with an image, and not past its expiry date in La Paz time). The cart, the catalog tolerance, quick sale, the admin order page and checkout all use it. The settings form keeps its own full read because it edits the row.
 - **Shared customer rules:** `core/orders/customer-details` has the delivery type and labels, the phone pattern and the Signal Forms schema used by quick sale and QR checkout.
 - **Expired QR:** a daily pg_cron job (00:05 La Paz) turns QR checkout off with the audit reason `qr_expired`, and `reserve_order` also refuses an expired QR or a missing image.
-- **Cart:** with QR available, "Pagar con QR" is the `.cp-cta` and WhatsApp is secondary. Below 768px the total and the main button sit in a fixed bottom bar. The delivery choice is kept in memory for the visit, never stored. "El costo de la entrega no está incluido en el total." appears only when delivery costs the customer something.
+- **Cart:** with QR available, "Pagar con QR" is the `.cp-cta` and WhatsApp is secondary. Below 768px the total and the main button sit in a fixed bottom bar. The delivery choice is kept in memory for the visit, never stored. What delivery costs is said in the one line under the chosen option; the total never includes it.
 - **Shipping promotion:** shown only when it is on. The cart, the form, the confirmation and the WhatsApp message say when CutePet pays the bus parcel.
 - **Form inside `/carrito`:** name, phone and the bus parcel fields. Name and phone are not remembered. The guest session is created only when the customer reserves, after the Turnstile check, and only if there is no session yet.
 - **Conflicts:** a reserved piece is explained in its own row; the page scrolls to it and announces it through a polite live region.

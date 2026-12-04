@@ -11,7 +11,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PricePipe } from '@shared/pipes/price';
 import { LoadingBar } from '@shared/ui/loading-bar';
 import { ProductStore } from '../data-access/product.store';
-import { addedMessage, cartAction, inCartText, unitsLeftText } from '../models/cart-presence';
+import { addedMessage, cartAction, unitsLeftText } from '../models/cart-presence';
 import { measurementsText, referenceMeasurementsText } from '../models/measurements-text';
 import { productMetaDescription } from '../models/product-meta';
 import { AddToCart } from '../ui/add-to-cart';
@@ -153,10 +153,6 @@ export class ProductPage {
       ? unitsLeftText(variant.availableStock, this.selectedInCart())
       : null;
   });
-
-  protected readonly inCart = computed(() =>
-    inCartText(this.cart.lines(), this.store.product()?.variants ?? []),
-  );
 
   protected addToCart(): void {
     const product = this.store.product();

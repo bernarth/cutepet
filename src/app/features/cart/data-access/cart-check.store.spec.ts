@@ -162,7 +162,9 @@ describe('CartCheckStore', () => {
 
     expect(check.pickupFee()).toBe(3);
     const message = decodeURIComponent(check.whatsappUrl()?.split('text=')[1] ?? '');
-    expect(message).toContain('Entrega: recojo en El Alto · Paquetería Ceja (Bs 3 al recoger)');
+    expect(message).toContain(
+      'Entrega: recojo en El Alto · Paquetería Ceja (al recoger pago Bs 3)',
+    );
   });
 
   it('offers only bus parcel shipping when no pickup point is active', async () => {

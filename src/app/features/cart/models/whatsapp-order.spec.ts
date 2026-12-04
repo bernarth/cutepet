@@ -40,7 +40,7 @@ describe('whatsappOrderMessage', () => {
         '• Abrigo Osito Rosa · Talla 1 · cuello 28, pecho 42, largo 32 cm · Bs 120 · https://cutepet.test/catalogo/abrigo-osito-rosa',
         '',
         'Total: Bs 120 (1 prenda)',
-        'Entrega: recojo en El Alto · Paquetería Ceja (Bs 2 al recoger)',
+        'Entrega: recojo en El Alto · Paquetería Ceja (al recoger pago Bs 2)',
         '',
         '¿Me confirmas para hacer el pago?',
       ].join('\n'),
@@ -64,10 +64,10 @@ describe('whatsappOrderMessage', () => {
 
   it('describes free pickup and bus parcel shipping', () => {
     expect(whatsappOrderMessage(order({ pickupFee: 0 }))).toContain(
-      'Entrega: recojo en El Alto · Paquetería Ceja (gratis)',
+      'Entrega: recojo en El Alto · Paquetería Ceja (recojo gratis)',
     );
     expect(whatsappOrderMessage(order({ delivery: 'bus_parcel' }))).toContain(
-      'Entrega: envío por encomienda a otro departamento (el envío lo pago en la terminal)',
+      'Entrega: envío por encomienda a otro departamento (lo pago al recoger en la terminal)',
     );
   });
 

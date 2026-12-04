@@ -99,14 +99,14 @@ export function toCartItems(
 }
 
 /**
- * @description Under a cart line that can change quantity: what can still be added
+ * @description Under a cart line that can change quantity, only when few units can still be added
  */
-export function cartUnitsLeftText(item: CartItem): string {
+export function cartUnitsLeftText(item: CartItem): string | null {
   const left = item.variant.availableStock - item.line.quantity;
   if (left <= 0) {
     return 'No hay más unidades de esta talla';
   }
-  return `Puedes agregar ${left} más`;
+  return left <= 2 ? `Puedes agregar ${left} más` : null;
 }
 
 /** A size with more than one free unit gets the − / + stepper. Unique pieces are only removed */

@@ -4,8 +4,8 @@ import { MatRadioModule } from '@angular/material/radio';
 
 import { DeliveryMethod } from '@core/orders/customer-details';
 import { PickupPoint } from '@core/orders/pickup-point';
-import { busParcelPayerText } from '../models/delivery';
-import { ShippingPromoNotice } from '../models/qr-checkout';
+import { pickupFeeText } from '../models/delivery';
+import { ShippingPromoNotice, busParcelNotes } from '../models/qr-checkout';
 import { CheckoutBar } from './checkout-bar';
 import { PickupPointChoice } from './pickup-point-choice';
 
@@ -43,7 +43,7 @@ import { PickupPointChoice } from './pickup-point-choice';
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface-variant);
     }
-    .promo {
+    .note {
       margin-top: calc(-1 * var(--cp-space-sm));
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface);
@@ -55,6 +55,7 @@ export class CartSummaryPanel {
   readonly units = input.required<number>();
   readonly pickupPoints = input.required<readonly PickupPoint[]>();
   readonly pickupPoint = input.required<PickupPoint | null>();
+  readonly pickupFee = input.required<number>();
   readonly freePickupFromUnits = input.required<number>();
   readonly whatsappUrl = input.required<string | null>();
   readonly hasReserved = input.required<boolean>();
@@ -62,22 +63,23 @@ export class CartSummaryPanel {
   readonly qrCheckoutAvailable = input.required<boolean>();
   readonly qrDisabledMessage = input.required<string>();
   readonly shippingPromo = input.required<ShippingPromoNotice | null>();
-  readonly hasDeliveryCost = input.required<boolean>();
   readonly delivery = model.required<DeliveryMethod>();
   readonly pickupPointId = model.required<number | null>();
   readonly ordered = output();
   readonly recheck = output();
   readonly payWithQr = output();
 
-  protected readonly isPickupFree = computed(() => this.units() >= this.freePickupFromUnits());
+  protected readonly pickupFeeText = computed(() =>
+    pickupFeeText(this.pickupFee(), this.freePickupFromUnits()),
+  );
+  protected readonly busParcelNotes = computed(() =>
+    this.delivery() === 'bus_parcel' ? busParcelNotes(this.shippingPromo()) : [],
+  );
   protected readonly shownPickupPoints = computed(() =>
     this.delivery() === 'pickup_point' ? this.pickupPoints() : [],
   );
   protected readonly hints = computed(() => {
     const hints: string[] = [];
-    if (this.hasDeliveryCost()) {
-      hints.push('El costo de la entrega no está incluido en el total.');
-    }
     if (!this.qrCheckoutAvailable()) {
       hints.push(
         this.whatsappUrl() ? this.qrDisabledMessage() : 'Muy pronto podrás hacer tu pedido aquí.',
@@ -94,10 +96,5 @@ export class CartSummaryPanel {
   });
   protected readonly secondaryWhatsappUrl = computed(() =>
     this.qrCheckoutAvailable() ? this.whatsappUrl() : null,
-  );
-  protected readonly busParcelText = computed(() =>
-    this.shippingPromo()?.paidByStore
-      ? 'Envío por encomienda a otro departamento'
-      : `Envío por encomienda a otro departamento: ${busParcelPayerText(false)}`,
   );
 }

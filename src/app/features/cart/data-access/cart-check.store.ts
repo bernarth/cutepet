@@ -8,7 +8,7 @@ import { RUNTIME_CONFIG } from '@core/config/runtime-config';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { whatsappLink } from '@shared/whatsapp/whatsapp-link';
 import { CartVariant, reviewCart, toCartItems } from '../models/cart-item';
-import { chosenPickupPoint, hasDeliveryCost } from '../models/delivery';
+import { chosenPickupPoint } from '../models/delivery';
 import { shippingPromoNotice } from '../models/qr-checkout';
 import { whatsappOrderMessage } from '../models/whatsapp-order';
 import { CartRepository, OrderItemRequest } from './cart.repository';
@@ -98,9 +98,6 @@ export class CartCheckStore {
       : 0;
   });
   readonly shippingPaidByStore = computed(() => this.shippingPromo()?.paidByStore ?? false);
-  readonly hasDeliveryCost = computed(() =>
-    hasDeliveryCost(this.delivery(), this.pickupFee(), this.shippingPaidByStore()),
-  );
 
   readonly whatsappUrl = computed(() => {
     const storeNumber = this.settings()?.storeWhatsapp;

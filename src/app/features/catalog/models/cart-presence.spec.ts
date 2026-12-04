@@ -1,11 +1,4 @@
-import { CartLine } from '@core/cart/cart-line';
-import {
-  addedMessage,
-  cartAction,
-  inCartText,
-  sizeChipLabel,
-  unitsLeftText,
-} from './cart-presence';
+import { addedMessage, cartAction, sizeChipLabel, unitsLeftText } from './cart-presence';
 import { Variant } from './product';
 
 function variant(id: number, sizeLabel: string): Variant {
@@ -19,13 +12,6 @@ function variant(id: number, sizeLabel: string): Variant {
     toleranceCm: null,
   };
 }
-
-const line = (variantId: number, quantity: number): CartLine => ({
-  variantId,
-  quantity,
-  productName: 'Abrigo',
-  sizeLabel: String(variantId),
-});
 
 describe('cartAction', () => {
   it('offers the stepper only for a size with several units already in the cart', () => {
@@ -50,16 +36,6 @@ describe('unitsLeftText', () => {
   it('says when a size is all in the cart, but not for a unique piece', () => {
     expect(unitsLeftText(2, 2)).toBe('No hay más unidades de esta talla');
     expect(unitsLeftText(1, 1)).toBeNull();
-  });
-});
-
-describe('inCartText', () => {
-  it('lists the sizes of this product in the cart, in size order', () => {
-    const variants = [variant(2, '2'), variant(3, '3'), variant(4, '4')];
-    expect(inCartText([line(3, 2), line(9, 1), line(2, 1)], variants)).toBe(
-      'En tu carrito: Talla 2 × 1 · Talla 3 × 2',
-    );
-    expect(inCartText([line(9, 1)], variants)).toBeNull();
   });
 });
 

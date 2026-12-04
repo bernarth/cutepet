@@ -65,11 +65,14 @@ function measurementsText({ neck, chest, backLength }: ItemMeasurements): string
 
 function deliveryText(order: WhatsappOrder): string {
   if (order.delivery === 'bus_parcel') {
-    const payer = order.shippingPaidByStore ? 'lo paga CutePet' : 'lo pago en la terminal';
-    return `envío por encomienda a otro departamento (el envío ${payer})`;
+    const payer = order.shippingPaidByStore
+      ? 'el envío lo paga CutePet'
+      : 'lo pago al recoger en la terminal';
+    return `envío por encomienda a otro departamento (${payer})`;
   }
 
   const point = order.pickupPoint ? pickupPointTitle(order.pickupPoint) : 'paquetería';
-  const fee = order.pickupFee === 0 ? 'gratis' : `${formatPrice(order.pickupFee)} al recoger`;
+  const fee =
+    order.pickupFee === 0 ? 'recojo gratis' : `al recoger pago ${formatPrice(order.pickupFee)}`;
   return `recojo en ${point} (${fee})`;
 }

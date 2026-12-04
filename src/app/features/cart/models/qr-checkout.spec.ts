@@ -1,7 +1,22 @@
 import { AuthError } from '@supabase/supabase-js';
 
 import { AppError } from '@shared/data-access/supabase-result';
-import { reserveFailure, shippingPromoNotice } from './qr-checkout';
+import { busParcelNotes, reserveFailure, shippingPromoNotice } from './qr-checkout';
+
+describe('busParcelNotes', () => {
+  it('says the customer pays at the terminal, with the promotion when there is one', () => {
+    expect(busParcelNotes(null)).toEqual(['Lo pagas al recoger en la terminal.']);
+    expect(busParcelNotes({ paidByStore: false, text: 'CutePet paga desde 4 prendas.' })).toEqual([
+      'Lo pagas al recoger en la terminal.',
+      'CutePet paga desde 4 prendas.',
+    ]);
+  });
+
+  it('shows only the promotion once CutePet pays', () => {
+    const paid = { paidByStore: true, text: '¡Tu envío por encomienda lo paga CutePet!' };
+    expect(busParcelNotes(paid)).toEqual([paid.text]);
+  });
+});
 
 describe('shippingPromoNotice', () => {
   const promo = { minItems: 3, minTotal: 300 };

@@ -81,7 +81,8 @@ describe('quantity of a cart line', () => {
     toCartItems([line(7, quantity)], new Map([[7, variant(7, 5, availableStock)]]))[0];
 
   it('counts what can still be added, down to the cap', () => {
-    expect(cartUnitsLeftText(itemOf(1, 4))).toBe('Puedes agregar 3 más');
+    expect(cartUnitsLeftText(itemOf(1, 4))).toBeNull();
+    expect(cartUnitsLeftText(itemOf(2, 4))).toBe('Puedes agregar 2 más');
     expect(cartUnitsLeftText(itemOf(3, 4))).toBe('Puedes agregar 1 más');
     expect(cartUnitsLeftText(itemOf(4, 4))).toBe('No hay más unidades de esta talla');
   });

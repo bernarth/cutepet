@@ -21,7 +21,12 @@
     <mat-error>{{ details().customerPhone().errors()[0]?.message }}</mat-error>
   </mat-form-field>
 
-  <p class="delivery"><span class="label">Entrega:</span> {{ deliveryLabel() }}</p>
+  <div class="delivery">
+    <p><span class="label">Entrega:</span> {{ delivery().label }}</p>
+    @for (note of delivery().notes; track note) {
+      <p class="note">{{ note }}</p>
+    }
+  </div>
 
   @if (isBusParcel()) {
     <mat-form-field appearance="outline">

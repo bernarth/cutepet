@@ -35,13 +35,11 @@ import {
       <a class="name" [routerLink]="['/catalogo', item().variant.slug]">
         {{ item().variant.productName }}
       </a>
-      <span class="detail">
-        Talla {{ item().line.sizeLabel }}
-        @if (item().line.quantity > 1 && !hasStepper()) {
-          · {{ item().line.quantity }} unidades
-        }
-      </span>
+      <span class="detail">{{ sizeDetail() }}</span>
       <span class="price">{{ lineTotal() | price }}</span>
+      @if (item().line.quantity > 1) {
+        <span class="unit-price">{{ item().variant.unitPrice | price }} c/u</span>
+      }
       @if (hasStepper()) {
         <cp-quantity-stepper
           [quantity]="item().line.quantity"
@@ -50,7 +48,9 @@ import {
           (setQuantity)="quantityChange.emit($event)"
           (remove)="remove.emit()"
         />
-        <span class="detail" aria-live="polite">{{ unitsLeft() }}</span>
+        @if (unitsLeft(); as text) {
+          <span class="detail" aria-live="polite">{{ text }}</span>
+        }
       }
       @if (item().isReserved) {
         <span class="reserved-note">{{ reservedNote() }}</span>
@@ -110,6 +110,11 @@ import {
     .price {
       font-weight: 700;
     }
+    .unit-price {
+      margin-top: calc(-1 * var(--cp-space-xs));
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
   `,
 })
 export class CartItemRow {
@@ -118,6 +123,11 @@ export class CartItemRow {
   readonly quantityChange = output<number>();
 
   protected readonly hasStepper = computed(() => canChangeQuantity(this.item()));
+  protected readonly sizeDetail = computed(() => {
+    const { sizeLabel, quantity } = this.item().line;
+    const units = quantity > 1 && !this.hasStepper() ? ` · ${quantity} unidades` : '';
+    return `Talla ${sizeLabel}${units}`;
+  });
   protected readonly unitsLeft = computed(() => cartUnitsLeftText(this.item()));
   protected readonly pieceName = computed(
     () => `${this.item().variant.productName} talla ${this.item().line.sizeLabel}`,

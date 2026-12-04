@@ -6,7 +6,8 @@ import { QuantityStepper } from '@shared/ui/quantity-stepper';
 import { CartAction } from '../models/cart-presence';
 
 /**
- * @description The buy area of the product page and what of this product is already in the cart
+ * @description The buy area of the product page. Once a size with several units is in the cart, its
+ * quantity changes here and the main action becomes going to the cart
  */
 @Component({
   selector: 'cp-add-to-cart',
@@ -19,13 +20,16 @@ import { CartAction } from '../models/cart-presence';
         </a>
       }
       @case ('stepper') {
-        <cp-quantity-stepper
-          [quantity]="quantity()"
-          [max]="max()"
-          [label]="label()"
-          (setQuantity)="setQuantity.emit($event)"
-          (remove)="remove.emit()"
-        />
+        <div class="stepper-row">
+          <cp-quantity-stepper
+            [quantity]="quantity()"
+            [max]="max()"
+            [label]="label()"
+            (setQuantity)="setQuantity.emit($event)"
+            (remove)="remove.emit()"
+          />
+          <a mat-flat-button class="cp-cta cart-link" routerLink="/carrito">Ver carrito</a>
+        </div>
       }
       @default {
         <button
@@ -39,14 +43,6 @@ import { CartAction } from '../models/cart-presence';
         </button>
       }
     }
-    @if (inCart(); as text) {
-      <p>
-        {{ text }}
-        @if (action() !== 'in_cart') {
-          · <a routerLink="/carrito">Ver carrito</a>
-        }
-      </p>
-    }
   `,
   styles: `
     :host {
@@ -57,22 +53,29 @@ import { CartAction } from '../models/cart-presence';
     .button {
       width: 100%;
     }
+    .stepper-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--cp-space-sm);
+    }
+    .cart-link {
+      flex: 1 1 10rem;
+    }
     @media (min-width: 768px) {
       .button {
         width: fit-content;
         min-width: 16rem;
       }
-    }
-    p {
-      margin: 0;
-      font: var(--mat-sys-body-medium);
-      color: var(--mat-sys-on-surface-variant);
+      .cart-link {
+        flex: 0 0 auto;
+        min-width: 12rem;
+      }
     }
   `,
 })
 export class AddToCart {
   readonly action = input.required<CartAction>();
-  readonly inCart = input.required<string | null>();
   readonly quantity = input.required<number>();
   readonly max = input.required<number>();
   /** For screen readers, "Cantidad de Poncho talla 3" */
