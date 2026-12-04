@@ -15,7 +15,7 @@ insert into public.audit_log (table_name, record_id, action, created_at)
 values ('time_zone_check', 'evening', 'update', '2026-11-19 01:00:00+00');
 
 select tests.authenticate_as(:'admin_id', as_admin => true);
-select (public.create_quick_sale(tests.items(:pickup_variant), 'Eva', '71234567', 'pickup_point')).id as pickup_order \gset
+select (public.create_quick_sale(tests.items(:pickup_variant), 'Eva', '71234567', 'pickup_point', pickup_point_id => tests.pickup_point_id())).id as pickup_order \gset
 select (public.create_quick_sale(tests.items(:bus_variant), 'Luis', '61234567', 'bus_parcel', 'Oruro', 'Luis Rojas')).id as bus_order \gset
 select public.cancel_order(:'web_order', 'Pidió cancelar por WhatsApp');
 

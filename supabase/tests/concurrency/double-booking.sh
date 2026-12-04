@@ -61,7 +61,8 @@ reserve_as() {
 begin;
 select set_config('request.jwt.claims', '{"sub":"$user_id","role":"authenticated"}', true);
 set local role authenticated;
-select 'reserved ' || (public.reserve_order('[{"variant_id": $variant_id, "quantity": 1}]', 'Cliente', '71234567', 'pickup_point')).code;
+select 'reserved ' || (public.reserve_order('[{"variant_id": $variant_id, "quantity": 1}]', 'Cliente', '71234567', 'pickup_point',
+  pickup_point_id => (select id from public.pickup_points where active order by sort_order, id limit 1))).code;
 select pg_sleep($hold_seconds);
 commit;
 SQL

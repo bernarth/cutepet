@@ -165,7 +165,6 @@ Small items that do not block the next steps.
 - Extract the dialog opening helper (`DIALOG_CONFIG` and `open()`) repeated in four admin pages.
 - Replace the deprecated `auth.email.enable_signup` and `auth.sms.enable_signup` in `supabase/config.toml` with `auth.*.enabled`, checking that behaviour does not change.
 - Initial bundle budget: the production build is about 600 bytes over its 620 kB warning (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
-- Drop the old pickup columns from settings (`pickup_address`, `pickup_hours`, `pickup_notice`, `pickup_fee`) in a separate migration once slice 4d is deployed. In the same migration make `pickup_point_id` required for pickup orders in `reserve_order` and `create_quick_sale`; today a missing point falls back to the first active one so the app deployed before 4d keeps working.
 - Package photo for pickup orders: let the owner attach the photo of the dropped package in the panel, reusing the shipping receipt upload (same column and bucket, the check relaxed to pickup orders, label "Foto del paquete"). It would show on the order link. WhatsApp links cannot attach images, so the owner still sends the photo by hand.
 - Desktop Chrome: Back right after signing in shows Google's account chooser again.
 - Remove "Revisar de nuevo" from the cart: the cart already checks when it opens and `reserve_order` checks again.
@@ -252,7 +251,7 @@ Small items that do not block the next steps.
 ### Delivery and pricing
 
 - The pickup fee is **not** in the QR total (paid at pickup). "Free from 3 items" counts the total quantity in the order and is the same for every point. The fee comes from the chosen point, the threshold from settings.
-- **Pickup points** (step 8, slice 4d): table `pickup_points`, edited in `/admin/configuracion`, never deleted, only deactivated, audited. Every order keeps a copy of its point (`pickup_point_id`, `pickup_name`, `pickup_city`, `pickup_address`, `pickup_hours`, `pickup_notice`; `pickup_fee` is what it pays), so later edits never change past orders. Confirmation, order link, "Listo para recoger", the Telegram alert and the admin order page read that copy. A deactivated point keeps showing on the orders that use it; new orders cannot choose it (`PICKUP_POINT_UNAVAILABLE`). With no active point the store offers only bus parcel shipping.
+- **Pickup points** (step 8, slice 4d): table `pickup_points`, edited in `/admin/configuracion`, never deleted, only deactivated, audited. Every order keeps a copy of its point (`pickup_point_id`, `pickup_name`, `pickup_city`, `pickup_address`, `pickup_hours`, `pickup_notice`; `pickup_fee` is what it pays), so later edits never change past orders. Confirmation, order link, "Listo para recoger", the Telegram alert and the admin order page read that copy. A deactivated point keeps showing on the orders that use it; new orders cannot choose it, and a pickup order must name its point (`PICKUP_POINT_UNAVAILABLE`). With no active point the store offers only bus parcel shipping.
 - **Shipping promotion:** when on, if the order reaches X items **or** Bs X total (both in settings), CutePet pays the bus parcel fee. The order stores a snapshot (`shipping_paid_by_store`) so later setting changes do not alter past orders.
 
 ### Security
@@ -580,7 +579,7 @@ My pets stay as they are: they only fill the size calculator.
 
 - **Home:** featured products and categories (build order).
 - **Pickup points page `/puntos-de-recojo`:** public, linked from the cart's pickup block with "Conoce nuestros puntos de recojo". Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (new columns on `pickup_points`), edited in the pickup point form. Links only, no embedded video.
-- **Pickup follow up migration:** drop the old pickup columns from settings and make `pickup_point_id` required (see Later refinements). Only after the slice 4d app is deployed everywhere.
+- **Pickup follow up migration:** done (`20261204015324_pickup_points_cleanup`). The old pickup columns of settings are gone, and a pickup order without a point is rejected with `PICKUP_POINT_UNAVAILABLE`.
 
 ### Step 10: launch checklist
 

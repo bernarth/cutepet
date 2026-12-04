@@ -149,6 +149,17 @@ begin
 end;
 $$;
 
+-- Pickup orders must name their point. Tests that do not care take the first active one
+create or replace function tests.pickup_point_id()
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select id from public.pickup_points where active order by sort_order, id limit 1;
+$$;
+
 create or replace function tests.reserve(customer uuid, items jsonb)
 returns uuid
 language plpgsql
@@ -159,7 +170,7 @@ declare
 begin
   perform tests.authenticate_as(customer);
   select o.id into order_id
-  from public.reserve_order(items, 'Ana Pérez', '71234567', 'pickup_point') o;
+  from public.reserve_order(items, 'Ana Pérez', '71234567', 'pickup_point', pickup_point_id => tests.pickup_point_id()) o;
   perform tests.clear_authentication();
   return order_id;
 end;

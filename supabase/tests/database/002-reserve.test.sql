@@ -21,33 +21,33 @@ select matches((tests.order_row(:'order_a')).code, '^CP[0-9]+$', 'the order gets
 
 select tests.authenticate_as(:'customer_b');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)', tests.items(:unique_variant), 'Eva', '71234567', 'pickup_point'),
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:unique_variant), 'Eva', '71234567', 'pickup_point'),
   'P0001', 'ITEMS_UNAVAILABLE', 'a second customer cannot take a reserved unique item');
 select is(
-  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L)',
+  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:unique_variant), 'Eva', '71234567', 'pickup_point')),
   jsonb_build_object('sold', '[]'::jsonb, 'reserved', jsonb_build_array(:unique_variant)),
   'the error lists the reserved item');
 select is(
-  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L)',
+  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:sold_variant), 'Eva', '71234567', 'pickup_point')),
   jsonb_build_object('sold', jsonb_build_array(:sold_variant), 'reserved', '[]'::jsonb),
   'the error lists the sold item');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)', tests.items(:inactive_variant), 'Eva', '71234567', 'pickup_point'),
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:inactive_variant), 'Eva', '71234567', 'pickup_point'),
   'P0001', 'VARIANT_NOT_FOUND', 'inactive products cannot be reserved');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)', '[]', 'Eva', '71234567', 'pickup_point'),
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', '[]', 'Eva', '71234567', 'pickup_point'),
   'P0001', 'INVALID_ITEMS', 'an empty cart is rejected');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)',
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     jsonb_build_array(jsonb_build_object('variant_id', :second_variant, 'quantity', 0)), 'Eva', '71234567', 'pickup_point'),
   'P0001', 'INVALID_ITEMS', 'a zero quantity is rejected');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)', tests.items(:second_variant), 'Eva', '51234567', 'pickup_point'),
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:second_variant), 'Eva', '51234567', 'pickup_point'),
   '23514', null, 'the phone must have 8 digits and start with 6 or 7');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)', tests.items(:second_variant), 'Eva', '71234567', 'bus_parcel'),
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:second_variant), 'Eva', '71234567', 'bus_parcel'),
   '23514', null, 'bus parcel shipping needs a destination and a recipient');
 select tests.clear_authentication();
 
@@ -88,7 +88,7 @@ select is((tests.order_row(:'bus_order')).pickup_fee, 0.00::numeric, 'bus parcel
 select tests.set_settings('{"qr_checkout_enabled": false}');
 select tests.authenticate_as(:'customer_a');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)', tests.items(:second_variant), 'Eva', '71234567', 'pickup_point'),
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:second_variant), 'Eva', '71234567', 'pickup_point'),
   'P0001', 'QR_CHECKOUT_DISABLED', 'QR checkout can be switched off');
 select tests.clear_authentication();
 

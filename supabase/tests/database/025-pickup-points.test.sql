@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(20);
 
 select tests.set_settings('{"qr_checkout_enabled": true, "qr_image_path": "qr/test.png", "qr_expires_on": null, "free_pickup_min_items": 3}');
 
@@ -92,10 +92,14 @@ select is(
    from public.orders o where o.id = :'parcel_order'),
   6, 'bus parcel orders ignore the point');
 
-select (public.reserve_order(tests.items(:variant), 'Ana Pérez', '71234567', 'pickup_point')).id as fallback_order \gset
+select throws_ok(
+  format($$select public.reserve_order(%L::jsonb, 'Ana Pérez', '71234567', 'pickup_point')$$, tests.items(:variant)),
+  'P0001', 'PICKUP_POINT_UNAVAILABLE', 'a pickup order must name its point');
 select tests.clear_authentication();
-select is((tests.order_row(:'fallback_order')).pickup_point_id, :el_alto::bigint,
-  'without a point, the first active one is used, so the app deployed before 4d keeps working');
+select is(
+  (select count(*)::integer from information_schema.columns
+   where table_schema = 'public' and table_name = 'settings' and column_name like 'pickup\_%'),
+  0, 'the old single pickup point is gone from settings');
 
 select tests.authenticate_as(:'admin_id', true);
 select (public.create_quick_sale(tests.items(:variant), 'Bea Rojas', '76543210', 'pickup_point',

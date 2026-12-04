@@ -15,7 +15,7 @@ select (tests.order_row(:'web_order')).share_token as web_token \gset
 select (tests.order_row(:'late_order')).share_token as late_token \gset
 
 select tests.authenticate_as(:'admin_id', true);
-select (public.create_quick_sale(tests.items(:sale_variant), 'Bea Rojas', '76543210', 'pickup_point')).id as sale_order \gset
+select (public.create_quick_sale(tests.items(:sale_variant), 'Bea Rojas', '76543210', 'pickup_point', pickup_point_id => tests.pickup_point_id())).id as sale_order \gset
 select tests.clear_authentication();
 select (tests.order_row(:'sale_order')).share_token as sale_token \gset
 

@@ -16,12 +16,12 @@ select is((select available_stock from public.catalog_variants where id = :varia
 
 select tests.authenticate_as(:'customer_b');
 select is(
-  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L)',
+  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     jsonb_build_array(jsonb_build_object('variant_id', :variant, 'quantity', 2)), 'Eva', '71234567', 'pickup_point')),
   jsonb_build_object('sold', '[]'::jsonb, 'reserved', jsonb_build_array(:variant)),
   'another customer cannot take more units than are free');
 select is(
-  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L)',
+  tests.error_detail(format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     jsonb_build_array(jsonb_build_object('variant_id', :variant, 'quantity', 4)), 'Eva', '71234567', 'pickup_point')),
   jsonb_build_object('sold', jsonb_build_array(:variant), 'reserved', '[]'::jsonb),
   'more units than in stock count as sold');

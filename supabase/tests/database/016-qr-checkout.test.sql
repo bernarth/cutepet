@@ -15,7 +15,7 @@ select tests.create_user('admin@test.bo') as admin_id \gset
 -- Guests (anonymous users) can do the whole QR checkout on their own orders
 
 select tests.authenticate_as_guest(:'guest');
-select (public.reserve_order(tests.items(:guest_variant), 'Ana Pérez', '71234567', 'pickup_point')).id
+select (public.reserve_order(tests.items(:guest_variant), 'Ana Pérez', '71234567', 'pickup_point', pickup_point_id => tests.pickup_point_id())).id
   as guest_order \gset
 select is(
   (select o.status from public.orders o where o.id = :'guest_order'), 'pending_payment',
@@ -114,21 +114,21 @@ select tests.create_user('qr@test.bo') as qr_customer \gset
 select tests.set_settings('{"qr_image_path": null}');
 select tests.authenticate_as(:'qr_customer');
 select throws_ok(
-  format($$select public.reserve_order(%L, 'Ana Pérez', '71234567', 'pickup_point')$$, tests.items(:qr_variant)),
+  format($$select public.reserve_order(%L, 'Ana Pérez', '71234567', 'pickup_point', pickup_point_id => tests.pickup_point_id())$$, tests.items(:qr_variant)),
   'P0001', 'QR_CHECKOUT_DISABLED', 'QR checkout needs a QR image');
 select tests.clear_authentication();
 
 select tests.set_settings(jsonb_build_object('qr_image_path', 'qr/test.png', 'qr_expires_on', private.store_today() - 1));
 select tests.authenticate_as(:'qr_customer');
 select throws_ok(
-  format($$select public.reserve_order(%L, 'Ana Pérez', '71234567', 'pickup_point')$$, tests.items(:qr_variant)),
+  format($$select public.reserve_order(%L, 'Ana Pérez', '71234567', 'pickup_point', pickup_point_id => tests.pickup_point_id())$$, tests.items(:qr_variant)),
   'P0001', 'QR_CHECKOUT_DISABLED', 'an expired QR refuses new orders before the daily job runs');
 select tests.clear_authentication();
 
 select tests.set_settings(jsonb_build_object('qr_expires_on', private.store_today()));
 select tests.authenticate_as(:'qr_customer');
 select lives_ok(
-  format($$select public.reserve_order(%L, 'Ana Pérez', '71234567', 'pickup_point')$$, tests.items(:qr_variant)),
+  format($$select public.reserve_order(%L, 'Ana Pérez', '71234567', 'pickup_point', pickup_point_id => tests.pickup_point_id())$$, tests.items(:qr_variant)),
   'the QR still works on its expiry date in La Paz');
 select tests.clear_authentication();
 

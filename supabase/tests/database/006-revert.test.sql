@@ -66,7 +66,7 @@ select is((public.revert_order_status(:'bus_order', 'Sigue en la terminal')).sta
 select is((public.revert_order_status(:'bus_order', 'No salió la flota')).status, 'confirmed',
   'shipped goes back to confirmed');
 
-select (public.create_quick_sale(tests.items(:quick_variant), 'Rosa', '71112222', 'pickup_point')).id as quick_order \gset
+select (public.create_quick_sale(tests.items(:quick_variant), 'Rosa', '71112222', 'pickup_point', pickup_point_id => tests.pickup_point_id())).id as quick_order \gset
 select throws_ok(format('select public.revert_order_status(%L, %L)', :'quick_order', 'x'), 'P0001', 'INVALID_STATUS',
   'quick sales cannot be reverted below confirmed');
 select public.advance_order(:'quick_order');

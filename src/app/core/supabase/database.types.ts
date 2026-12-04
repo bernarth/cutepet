@@ -227,14 +227,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "free_pickup_min_items": number,"id": boolean,"pickup_address": string,"pickup_fee": number,"pickup_hours": string,"pickup_notice": string,"qr_checkout_enabled": boolean,"qr_disabled_message": string,"qr_expires_on": string | null,"qr_image_path": string | null,"reservation_minutes": number,"shipping_promo_enabled": boolean,"shipping_promo_min_items": number | null,"shipping_promo_min_total": number | null,"size_tolerance_cm": number,"store_whatsapp": string | null,"validation_hours": string
+                    "free_pickup_min_items": number,"id": boolean,"qr_checkout_enabled": boolean,"qr_disabled_message": string,"qr_expires_on": string | null,"qr_image_path": string | null,"reservation_minutes": number,"shipping_promo_enabled": boolean,"shipping_promo_min_items": number | null,"shipping_promo_min_total": number | null,"size_tolerance_cm": number,"store_whatsapp": string | null,"validation_hours": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "free_pickup_min_items"?: number,"id"?: boolean,"pickup_address"?: string,"pickup_fee"?: number,"pickup_hours"?: string,"pickup_notice"?: string,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"size_tolerance_cm"?: number,"store_whatsapp"?: string | null,"validation_hours"?: string
+                    "free_pickup_min_items"?: number,"id"?: boolean,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"size_tolerance_cm"?: number,"store_whatsapp"?: string | null,"validation_hours"?: string
                   }
                   Update: {
-                    "free_pickup_min_items"?: number,"id"?: boolean,"pickup_address"?: string,"pickup_fee"?: number,"pickup_hours"?: string,"pickup_notice"?: string,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"size_tolerance_cm"?: number,"store_whatsapp"?: string | null,"validation_hours"?: string
+                    "free_pickup_min_items"?: number,"id"?: boolean,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"size_tolerance_cm"?: number,"store_whatsapp"?: string | null,"validation_hours"?: string
                   }
                   Relationships: [
                     

@@ -10,14 +10,14 @@ select tests.create_user('admin@test.bo') as admin_id \gset
 
 select tests.authenticate_as(:'customer_a');
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)', tests.items(:quick_variant), 'Rosa', '71112222', 'pickup_point'),
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:quick_variant), 'Rosa', '71112222', 'pickup_point'),
   'P0001', 'FORBIDDEN', 'customers cannot create quick sales');
 select throws_ok(format('select public.adjust_stock(%s, 5, %L)', :adjusted_variant, 'x'), 'P0001', 'FORBIDDEN',
   'customers cannot adjust stock');
 select tests.clear_authentication();
 
 select tests.authenticate_as(:'admin_id', true);
-select (public.create_quick_sale(tests.items(:quick_variant), 'Rosa', '71112222', 'pickup_point')).id as quick_order \gset
+select (public.create_quick_sale(tests.items(:quick_variant), 'Rosa', '71112222', 'pickup_point', pickup_point_id => tests.pickup_point_id())).id as quick_order \gset
 select tests.clear_authentication();
 
 select is((tests.order_row(:'quick_order')).channel, 'whatsapp', 'a quick sale is an order with channel whatsapp');
@@ -29,7 +29,7 @@ select tests.reserve(:'customer_a', tests.items(:reserved_variant)) as web_order
 
 select tests.authenticate_as(:'admin_id', true);
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)', tests.items(:reserved_variant), 'Rosa', '71112222', 'pickup_point'),
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())', tests.items(:reserved_variant), 'Rosa', '71112222', 'pickup_point'),
   'P0001', 'ITEMS_UNAVAILABLE', 'a quick sale cannot take an item reserved on the web');
 select throws_ok(format('select public.adjust_stock(%s, 0, %L)', :reserved_variant, 'Prenda dañada'), 'P0001', 'STOCK_BELOW_HELD',
   'stock cannot go below what active orders hold');
@@ -52,7 +52,7 @@ select is(
 
 select tests.authenticate_as(:'admin_id', true);
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)',
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     jsonb_build_array(jsonb_build_object('variant_id', :quick_variant, 'quantity', 2)), 'Rosa', '71112222', 'pickup_point'),
   'P0001', 'ITEMS_UNAVAILABLE', 'a quick sale cannot sell more units than the stock');
 select tests.clear_authentication();

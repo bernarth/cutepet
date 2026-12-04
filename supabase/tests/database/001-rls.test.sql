@@ -20,7 +20,7 @@ select is((select available_stock from public.catalog_variants where id = :visib
   'anon sees a reserved unique item as unavailable');
 select throws_ok('select * from public.orders', '42501', null, 'anon cannot read orders');
 select throws_ok(
-  format('select public.reserve_order(%L::jsonb, %L, %L, %L)',
+  format('select public.reserve_order(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:visible_variant), 'Eva', '71234567', 'pickup_point'),
   '42501', null, 'anon cannot call reserve_order');
 

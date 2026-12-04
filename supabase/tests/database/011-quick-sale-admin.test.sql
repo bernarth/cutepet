@@ -8,17 +8,17 @@ select tests.create_variant(is_active => false) as archived_variant \gset
 select tests.authenticate_as(:'admin_id', as_admin => true);
 
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)',
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:archived_variant), 'Eva', '71234567', 'pickup_point'),
   'P0001', 'VARIANT_NOT_FOUND', 'an archived product cannot be sold');
 
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)',
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:coat_variant), 'Eva', '71234567', 'bus_parcel'),
   '23514', null, 'a bus parcel quick sale needs the destination city and recipient');
 
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)',
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:coat_variant), 'Eva', '22123456', 'pickup_point'),
   '23514', null, 'the customer phone must be a Bolivian mobile');
 
@@ -32,7 +32,7 @@ select is(
   'a bus parcel quick sale keeps the shipping data and has no pickup fee');
 
 select throws_ok(
-  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L)',
+  format('select public.create_quick_sale(%L::jsonb, %L, %L, %L, pickup_point_id => tests.pickup_point_id())',
     tests.items(:coat_variant), 'Eva', '71234567', 'pickup_point'),
   'P0001', 'ITEMS_UNAVAILABLE', 'a unique item sold by quick sale cannot be sold again');
 

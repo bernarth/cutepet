@@ -96,13 +96,13 @@ select is(tests.stock_of(:variant_a), 0, 'and takes the stock again');
 
 select tests.authenticate_as(:'admin_id', true);
 select public.cancel_order(:'pending_order', 'Otra vez no');
-select public.create_quick_sale(tests.items(:variant_a), 'Rosa', '71112222', 'pickup_point');
+select public.create_quick_sale(tests.items(:variant_a), 'Rosa', '71112222', 'pickup_point', pickup_point_id => tests.pickup_point_id());
 select is(
   tests.error_detail(format('select public.restore_order(%L, %L)', :'pending_order', 'Intento')),
   jsonb_build_object('sold', jsonb_build_array(:variant_a), 'reserved', '[]'::jsonb),
   'restore fails listing the items that were sold meanwhile');
 select is((tests.order_row(:'pending_order')).status, 'cancelled', 'a failed restore changes nothing');
-select public.advance_order((public.create_quick_sale(tests.items(:variant_b), 'Rosa', '71112222', 'pickup_point')).id);
+select public.advance_order((public.create_quick_sale(tests.items(:variant_b), 'Rosa', '71112222', 'pickup_point', pickup_point_id => tests.pickup_point_id())).id);
 select tests.clear_authentication();
 
 select (o.id) as delivered_order from public.orders o
