@@ -1,4 +1,3 @@
-import { PickupInfo } from '@core/settings/store-settings';
 import {
   OrderTrackingRow,
   isShareToken,
@@ -19,9 +18,20 @@ const row: OrderTrackingRow = {
     { product_name: 'Abrigo Osito', quantity: 1 },
     { product_name: 'Vestido Floral', quantity: 2 },
   ],
+  pickup_name: 'Paquetería Central',
+  pickup_city: 'La Paz',
+  pickup_address: 'Calle 21 de Calacoto',
+  pickup_hours: '15:00 a 19:00',
+  pickup_notice: '',
 };
 
-const pickup: PickupInfo = { address: 'Calle 21 de Calacoto', hours: '15:00 a 19:00', notice: '' };
+const noPickup = {
+  pickup_name: null,
+  pickup_city: null,
+  pickup_address: null,
+  pickup_hours: null,
+  pickup_notice: null,
+};
 
 describe('isShareToken', () => {
   it('accepts a full link token and nothing else', () => {
@@ -55,9 +65,9 @@ describe('statusNote', () => {
 });
 
 describe('trackedDelivery', () => {
-  it('gives the pickup point and the fee', () => {
-    expect(trackedDelivery(toTrackedOrder(row), pickup)).toEqual({
-      title: 'Recojo en La Paz',
+  it('gives the pickup point saved on the order and the fee', () => {
+    expect(trackedDelivery(toTrackedOrder(row))).toEqual({
+      title: 'Recojo en La Paz · Paquetería Central',
       lines: [
         'Dirección: Calle 21 de Calacoto',
         'Horario: 15:00 a 19:00',
@@ -67,15 +77,20 @@ describe('trackedDelivery', () => {
   });
 
   it('says bus parcel without the city', () => {
-    const order = toTrackedOrder({ ...row, delivery_method: 'bus_parcel', status: 'shipped' });
+    const order = toTrackedOrder({
+      ...row,
+      ...noPickup,
+      delivery_method: 'bus_parcel',
+      status: 'shipped',
+    });
 
-    expect(trackedDelivery(order, pickup)?.lines[0]).toBe(
-      'Enviamos tu pedido por flota. Te mandaremos la guía de envío por WhatsApp.',
+    expect(trackedDelivery(order)?.lines[0]).toBe(
+      'Enviamos tu pedido por encomienda. Te mandaremos la guía de envío por WhatsApp.',
     );
   });
 
   it('shows nothing once the order is delivered or cancelled', () => {
-    expect(trackedDelivery(toTrackedOrder({ ...row, status: 'delivered' }), pickup)).toBeNull();
-    expect(trackedDelivery(toTrackedOrder({ ...row, status: 'cancelled' }), pickup)).toBeNull();
+    expect(trackedDelivery(toTrackedOrder({ ...row, status: 'delivered' }))).toBeNull();
+    expect(trackedDelivery(toTrackedOrder({ ...row, status: 'cancelled' }))).toBeNull();
   });
 });

@@ -25,10 +25,6 @@ export interface SettingsFormModel {
   reservationMinutes: number | null;
   validationHours: string;
   storeWhatsapp: string;
-  pickupAddress: string;
-  pickupHours: string;
-  pickupNotice: string;
-  pickupFee: number | null;
   freePickupMinItems: number | null;
   shippingPromoEnabled: boolean;
   shippingPromoMinItems: number | null;
@@ -45,10 +41,6 @@ export const EMPTY_SETTINGS: SettingsFormModel = {
   reservationMinutes: null,
   validationHours: '',
   storeWhatsapp: '',
-  pickupAddress: '',
-  pickupHours: '',
-  pickupNotice: '',
-  pickupFee: null,
   freePickupMinItems: null,
   shippingPromoEnabled: false,
   shippingPromoMinItems: null,
@@ -85,13 +77,6 @@ export function settingsSchema(today: string) {
       message: 'Usa 8 dígitos que empiecen con 6 o 7, sin 591',
     });
 
-    maxLength(path.pickupAddress, 300, { message: 'Máximo 300 caracteres' });
-    maxLength(path.pickupHours, 200, { message: 'Máximo 200 caracteres' });
-    maxLength(path.pickupNotice, 300, { message: 'Máximo 300 caracteres' });
-    required(path.pickupFee, { message: 'Escribe el costo del recojo' });
-    min(path.pickupFee, 0, { message: 'No puede ser negativo' });
-    max(path.pickupFee, 100, { message: 'Máximo Bs 100' });
-    maxDecimals(path.pickupFee, 2);
     required(path.freePickupMinItems, { message: 'Escribe la cantidad de prendas' });
     min(path.freePickupMinItems, 1, { message: 'Mínimo 1 prenda' });
     maxDecimals(path.freePickupMinItems, 0);

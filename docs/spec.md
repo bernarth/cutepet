@@ -96,16 +96,18 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 ## Delivery
 
-| Method                | Data requested                                   | Cost                                                             |
-| --------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
-| Pickup point (La Paz) | Name, phone                                      | Bs 2 paid at pickup; free from 3 items (configurable)            |
-| Bus parcel shipping   | Destination city, recipient name, ID if required | Paid by the customer at the bus terminal; not added to the total |
+| Method                                       | Data requested                                   | Cost                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Pickup point ("Recojo en paquetería")        | Name, phone, chosen point                        | Fee of the point paid at pickup (Bs 2 La Paz, Bs 3 El Alto); free from 3 items at every point (configurable) |
+| Bus parcel shipping ("Envío por encomienda") | Destination city, recipient name, ID if required | Paid by the customer at the bus terminal; not added to the total                                             |
 
-After purchase: pickup point directions, opening hours and a notice about an extra charge after 1 week. For shipping, the admin attaches the shipping receipt and sends it through WhatsApp.
+Pickup points are parcel offices: the customer gives name and phone, the owner drops the package and sends a photo by WhatsApp. There can be several points (La Paz, El Alto and more), managed in the panel (step 8, slice 4d).
+
+After purchase: the chosen point's directions, opening hours and notice (for example an extra charge after 1 week). For shipping, the admin attaches the shipping receipt and sends it through WhatsApp.
 
 ## Settings (admin panel)
 
-QR checkout on/off and alternative message · QR image + expiry date (warning "vence en X días") · reservation minutes · validation hours · store WhatsApp number · pickup point (address, hours, notice) · items for free pickup · shipping promotion (off).
+QR checkout on/off and alternative message · QR image + expiry date (warning "vence en X días") · reservation minutes · validation hours · store WhatsApp number · pickup points (name, city, address, hours, notice, fee, order, active) · items for free pickup (one rule for every point) · shipping promotion (off).
 
 ## Notifications
 
@@ -124,7 +126,7 @@ QR checkout on/off and alternative message · QR image + expiry date (warning "v
 
 ## Policies
 
-No returns · bus shipping is paid by the customer · pickup Bs 2 with extra charge after 1 week · QR payments are validated within the published hours.
+No returns · bus shipping is paid by the customer · pickup fee per point, with extra charge after 1 week · QR payments are validated within the published hours.
 
 ## Out of the MVP
 
@@ -162,6 +164,8 @@ Small items that do not block the next steps.
 - Extract the dialog opening helper (`DIALOG_CONFIG` and `open()`) repeated in four admin pages.
 - Replace the deprecated `auth.email.enable_signup` and `auth.sms.enable_signup` in `supabase/config.toml` with `auth.*.enabled`, checking that behaviour does not change.
 - Initial bundle budget: the production build is about 600 bytes over its 620 kB warning (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
+- Drop the old pickup columns from settings (`pickup_address`, `pickup_hours`, `pickup_notice`, `pickup_fee`) in a separate migration once slice 4d is deployed. In the same migration make `pickup_point_id` required for pickup orders in `reserve_order` and `create_quick_sale`; today a missing point falls back to the first active one so the app deployed before 4d keeps working.
+- Package photo for pickup orders: let the owner attach the photo of the dropped package in the panel, reusing the shipping receipt upload (same column and bucket, the check relaxed to pickup orders, label "Foto del paquete"). It would show on the order link. WhatsApp links cannot attach images, so the owner still sends the photo by hand.
 - Email notifications with Resend from an `avisos.<dominio>` subdomain. Its DNS records must work with the SPF and DMARC records of the domain (`docs/deploy.md`).
 
 ## QA environment
@@ -242,7 +246,8 @@ Small items that do not block the next steps.
 
 ### Delivery and pricing
 
-- The Bs 2 pickup fee is **not** in the QR total (paid at pickup). "Free from 3 items" counts the total quantity in the order. Both values come from settings.
+- The pickup fee is **not** in the QR total (paid at pickup). "Free from 3 items" counts the total quantity in the order and is the same for every point. The fee comes from the chosen point, the threshold from settings.
+- **Pickup points** (step 8, slice 4d): table `pickup_points`, edited in `/admin/configuracion`, never deleted, only deactivated, audited. Every order keeps a copy of its point (`pickup_point_id`, `pickup_name`, `pickup_city`, `pickup_address`, `pickup_hours`, `pickup_notice`; `pickup_fee` is what it pays), so later edits never change past orders. Confirmation, order link, "Listo para recoger", the Telegram alert and the admin order page read that copy. A deactivated point keeps showing on the orders that use it; new orders cannot choose it (`PICKUP_POINT_UNAVAILABLE`). With no active point the store offers only bus parcel shipping.
 - **Shipping promotion:** when on, if the order reaches X items **or** Bs X total (both in settings), CutePet pays the bus parcel fee. The order stores a snapshot (`shipping_paid_by_store`) so later setting changes do not alter past orders.
 
 ### Security
@@ -337,7 +342,7 @@ Small items that do not block the next steps.
 
 There is no quantity stepper while every piece is unique; a line can only be removed.
 
-**Cart page.** Items, a delivery choice (pickup point in La Paz by default, or bus parcel shipping) and a summary. The total is the items only. The pickup rule comes from settings and is always shown: "Recojo en La Paz: Bs 2, gratis desde 3 prendas", or "Recojo en La Paz: gratis" once the cart reaches the threshold (counted in units). Bus parcel shipping says the customer pays it at the terminal, unless the shipping promotion applies (step 6). Only the delivery method is asked here; no name, phone or city.
+**Cart page.** Items, a delivery choice ("Recojo en paquetería" by default, or "Envío por encomienda a otro departamento") and a summary. The total is the items only. Pickup lists the active points as "La Paz · Paquetería Central · Bs 2" ("· gratis" once the cart reaches the threshold, counted in units), with the chosen point's address and the rule "Pagas al recoger. Gratis desde 3 prendas en cualquier punto." or "Recojo gratis: tu pedido tiene 3 prendas o más." A single active point is shown as text. Bus parcel shipping says the customer pays it at the terminal, unless the shipping promotion applies (step 6). Only the delivery method is asked here; no name, phone or city.
 
 **WhatsApp order.**
 
@@ -353,13 +358,13 @@ There is no quantity stepper while every piece is unique; a line can only be rem
   • 2 x Vestido Floral · Talla 0 · Bs 190 · <product link>
 
   Total: Bs 310 (3 prendas)
-  Entrega: recojo en La Paz (gratis)
+  Entrega: recojo en La Paz · Paquetería Central (gratis)
 
   ¿Me confirmas para hacer el pago?
   ```
 
   - Each line identifies the exact piece: name, size, exact measurements (only those present; omitted when the variant has none), price and product link. "2 x" and the line subtotal only when the quantity is above 1.
-  - Delivery line: "recojo en La Paz (Bs 2 al recoger)", "recojo en La Paz (gratis)" or "envío por flota a otro departamento (el envío lo pago en la terminal)".
+  - Delivery line: "recojo en El Alto · Paquetería Ceja (Bs 3 al recoger)", "recojo en La Paz · Paquetería Central (gratis)" or "envío por encomienda a otro departamento (el envío lo pago en la terminal)".
 
 - After the tap the cart shows "Te abrimos WhatsApp con tu pedido. Cuando lo envíes, te responderemos para coordinar el pago y la entrega." with "Ya lo envié, vaciar carrito" and "Volver al carrito". The cart is never emptied automatically.
 
@@ -413,23 +418,23 @@ There is no quantity stepper while every piece is unique; a line can only be rem
   ```
   ¡Hola {nombre}! Recibimos tu pago del pedido {código} por Bs {total}. ¡Gracias por tu compra! 🐾
   [recojo] Te avisamos cuando esté listo para recoger.
-  [flota] Te enviaremos la guía cuando lo despachemos.
+  [encomienda] Te enviaremos la guía cuando lo despachemos.
   ```
 
 - Listo para recoger:
 
   ```
-  ¡Hola {nombre}! Tu pedido {código} ya está listo para recoger.
+  ¡Hola {nombre}! Tu pedido {código} ya está listo para recoger en {punto} ({ciudad}).
   📍 {dirección}
   🕒 {horario}
-  Recojo: {Bs 2 al recoger | gratis}
+  Recojo: {Bs N al recoger | gratis}
   {aviso del punto de recojo}
   ```
 
 - Guía de envío:
 
   ```
-  ¡Hola {nombre}! Tu pedido {código} ya fue enviado por flota a {ciudad}. Te mando la foto de la guía.
+  ¡Hola {nombre}! Tu pedido {código} ya fue enviado por encomienda a {ciudad}. Te mando la foto de la guía.
   [no pagado por la tienda] Recuerda que el envío se paga al recoger en la terminal.
   [pagado por la tienda] El envío ya está pagado por CutePet.
   ```
@@ -482,7 +487,7 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 - **Payment screen `/pagar/:code`:** exact amount, the code suggested as an optional glosa with a copy button, the QR with "Descargar QR" as the `.cp-cta`, the countdown, validation hours, proof upload and "Cancelar pedido". The countdown starts from the `seconds_left` the server sends and asks the server again at 0 and when the tab becomes visible. `/pagar` without a code opens the latest pending or expired order.
 - **Proof files:** images over 5 MB are compressed in the browser; PDFs over 5 MB and other types are rejected with a message.
 - **Expired reservation:** "Tu reserva venció" offers "Ya pagué, subir comprobante" (a late proof, always accepted for the latest expired order) and "Volver a intentarlo".
-- **Confirmation:** the pickup address, hours, `pickup_notice` and fee, or the bus parcel destination, the promise of the shipping receipt by WhatsApp and who pays it. A `needs_attention` order only says: "Recibimos tu comprobante 🐾. Una de las prendas ya no estaba disponible, así que te escribiremos por WhatsApp para resolverlo." After the proof, the ordered pieces are removed from the cart.
+- **Confirmation:** the order's pickup point (city and name, address, hours, notice) and fee, or the bus parcel destination, the promise of the shipping receipt by WhatsApp and who pays it. A `needs_attention` order only says: "Recibimos tu comprobante 🐾. Una de las prendas ya no estaba disponible, así que te escribiremos por WhatsApp para resolverlo." After the proof, the ordered pieces are removed from the cart.
 - **Coming back:** when a session already exists, the cart asks `my_checkout_order()` and shows "Tienes un pago pendiente: CODE · Continuar" for an order still on time. Pieces held by that order read "Está reservada en tu pago pendiente." instead of the note about someone else. Another device or cleared browser data means contacting the store by WhatsApp; finding orders by link is step 8.
 - **Admins buying in the store** cancel their own order without a reason, like any customer. The admin panel always sends a reason, so it keeps the admin rules.
 - **Anonymous users** have the `authenticated` role. Nothing in step 6 needs to block them; pgTAP tests show they reach only their own orders and proofs. `is_anonymous` restrictions belong to step 8.
@@ -519,7 +524,7 @@ Apply new migrations with `supabase migration up`, which keeps `auth.users` and 
 
 **Messages to the owner** (Spanish, Telegram HTML). Every customer-provided value (name, city, reason) is HTML-escaped. The phone is a `wa.me/591<number>` link. Dates and times use America/La_Paz.
 
-- Proof uploaded: order code, total, customer name, phone, delivery line ("Recojo en La Paz" or "Envío por flota a {ciudad}"), time, and a link to `/admin/pedidos/:code`. No piece list.
+- Proof uploaded: order code, total, customer name, phone, delivery line ("Recojo en {ciudad} · {punto}" or "Envío por encomienda a {ciudad}"), time, and a link to `/admin/pedidos/:code`. No piece list.
 - Late proof with `needs_attention`: a ⚠️ header saying a piece is no longer free and must be resolved by WhatsApp before confirming.
 - Late proof with every piece still free: the normal alert plus "Llegó después de que venció la reserva; las prendas seguían libres."
 - QR alerts link to `/admin/configuracion`.

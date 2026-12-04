@@ -40,6 +40,8 @@ const FIELDS: Readonly<Record<string, FieldInfo>> = {
   delivery_method: { label: 'Entrega', format: 'delivery' },
   destination_city: { label: 'Ciudad de destino', format: 'text' },
   recipient_name: { label: 'Recibe', format: 'text' },
+  pickup_name: { label: 'Punto de recojo', format: 'text' },
+  pickup_city: { label: 'Ciudad de recojo', format: 'text' },
   items_total: { label: 'Total', format: 'price' },
   payment_proof_path: { label: 'Comprobante', format: 'file' },
   shipping_receipt_path: { label: 'Guía de envío', format: 'file' },
@@ -87,6 +89,11 @@ const FIELDS: Readonly<Record<string, FieldInfo>> = {
   shipping_promo_min_items: { label: 'Promoción desde (prendas)', format: 'number' },
   shipping_promo_min_total: { label: 'Promoción desde (total)', format: 'price' },
   size_tolerance_cm: { label: 'Tolerancia general', format: 'cm' },
+  city: { label: 'Ciudad', format: 'text' },
+  address: { label: 'Dirección', format: 'text' },
+  hours: { label: 'Horario', format: 'text' },
+  notice: { label: 'Aviso', format: 'text' },
+  fee: { label: 'Costo al recoger', format: 'price' },
 };
 
 const TEXT_LIMIT = 60;

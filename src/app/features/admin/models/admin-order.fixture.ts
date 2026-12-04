@@ -22,6 +22,13 @@ export function orderWith(overrides: Partial<AdminOrder>): AdminOrder {
     recipientName: null,
     recipientIdNumber: null,
     pickupFee: 2,
+    pickupPoint: {
+      name: 'Paquetería Ceja',
+      city: 'El Alto',
+      address: 'Calle 21 de Calacoto',
+      hours: 'Lun a sáb, 10:00 a 19:00',
+      notice: '',
+    },
     shippingPaidByStore: false,
     reservedUntil: null,
     paymentProofPath: null,

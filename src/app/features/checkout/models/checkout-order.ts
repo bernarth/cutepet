@@ -1,14 +1,15 @@
 import { DeliveryMethod } from '@core/orders/customer-details';
+import { OrderPickupPoint, OrderPickupRow, toOrderPickupPoint } from '@core/orders/pickup-point';
 import { Database } from '@core/supabase/database.types';
 
 type OrderStatus = Database['public']['Enums']['order_status'];
 
 /**
  * @description Row of `my_checkout_order`. The generated types mark every column as set, but
- * cancel_reason, status_before_cancel, destination_city and seconds_left can be null, so this shape
- * says so
+ * cancel_reason, status_before_cancel, destination_city, seconds_left and the pickup columns can be
+ * null, so this shape says so
  */
-export interface CheckoutOrderRow {
+export interface CheckoutOrderRow extends OrderPickupRow {
   readonly id: string;
   readonly code: string;
   readonly status: OrderStatus;
@@ -41,6 +42,7 @@ export interface CheckoutOrder {
   /** Seconds the reservation had left when the server answered. Null when the order is not pending */
   readonly secondsLeft: number | null;
   readonly shareToken: string;
+  readonly pickupPoint: OrderPickupPoint | null;
 }
 
 export function toCheckoutOrder(row: CheckoutOrderRow): CheckoutOrder {
@@ -59,6 +61,7 @@ export function toCheckoutOrder(row: CheckoutOrderRow): CheckoutOrder {
     customerPhone: row.customer_phone,
     secondsLeft: row.seconds_left,
     shareToken: row.share_token,
+    pickupPoint: toOrderPickupPoint(row),
   };
 }
 

@@ -1,15 +1,12 @@
 import { Service, computed, inject, resource, signal } from '@angular/core';
 
-import { PickupRule } from '@core/cart/cart-summary';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { normalizeText } from '../models/admin-product.mapper';
 import { QuickSaleRequest, SaleOption } from '../models/quick-sale';
 import { QuickSaleRepository, RecordedSale } from './quick-sale.repository';
 
-const NO_PICKUP_RULE: PickupRule = { fee: 0, freeFromUnits: 1 };
-
 /**
- * @description What can be sold right now and the pickup rule for the summary. The order itself is checked again in the database
+ * @description What can be sold right now, the active pickup points and the free pickup rule. The order itself is checked again in the database
  */
 @Service()
 export class QuickSaleStore {
@@ -17,18 +14,23 @@ export class QuickSaleStore {
   private readonly settings = inject(SettingsRepository);
 
   private readonly products = resource({ loader: () => this.repository.listSaleProducts() });
-  private readonly pickupRuleResource = resource({
-    loader: async () => (await this.settings.getStoreSettings()).pickupRule,
+  private readonly pickupResource = resource({
+    loader: async () => {
+      const [settings, points] = await Promise.all([
+        this.settings.getStoreSettings(),
+        this.settings.getPickupPoints(),
+      ]);
+      return { points, freeFromUnits: settings.freePickupFromUnits };
+    },
   });
 
   readonly search = signal('');
-  readonly isLoading = computed(
-    () => this.products.isLoading() || this.pickupRuleResource.isLoading(),
-  );
+  readonly isLoading = computed(() => this.products.isLoading() || this.pickupResource.isLoading());
   readonly hasError = computed(
-    () => this.products.error() !== undefined || this.pickupRuleResource.error() !== undefined,
+    () => this.products.error() !== undefined || this.pickupResource.error() !== undefined,
   );
-  readonly pickupRule = computed(() => this.pickupRuleResource.value() ?? NO_PICKUP_RULE);
+  readonly pickupPoints = computed(() => this.pickupResource.value()?.points ?? []);
+  readonly freePickupFromUnits = computed(() => this.pickupResource.value()?.freeFromUnits ?? 1);
 
   readonly visibleProducts = computed(() => {
     const search = normalizeText(this.search().trim());
@@ -48,7 +50,7 @@ export class QuickSaleStore {
 
   reload(): void {
     this.products.reload();
-    this.pickupRuleResource.reload();
+    this.pickupResource.reload();
   }
 
   /**
@@ -59,6 +61,7 @@ export class QuickSaleStore {
       return await this.repository.createQuickSale(request);
     } finally {
       this.products.reload();
+      this.pickupResource.reload();
     }
   }
 }

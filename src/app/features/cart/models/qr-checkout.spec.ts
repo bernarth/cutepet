@@ -5,7 +5,7 @@ import { reserveFailure, shippingPromoNotice } from './qr-checkout';
 
 describe('shippingPromoNotice', () => {
   const promo = { minItems: 3, minTotal: 300 };
-  const paid = { paidByStore: true, text: '¡Tu envío por flota lo paga CutePet!' };
+  const paid = { paidByStore: true, text: '¡Tu envío por encomienda lo paga CutePet!' };
 
   it('says nothing when the promotion is off or has no threshold', () => {
     expect(shippingPromoNotice(null, 5, 500)).toBeNull();
@@ -15,10 +15,10 @@ describe('shippingPromoNotice', () => {
   it('explains the thresholds until the order reaches one', () => {
     expect(shippingPromoNotice(promo, 2, 299)).toEqual({
       paidByStore: false,
-      text: 'CutePet paga tu envío por flota desde 3 prendas o Bs 300.',
+      text: 'CutePet paga tu envío por encomienda desde 3 prendas o Bs 300.',
     });
     expect(shippingPromoNotice({ minItems: null, minTotal: 250.5 }, 1, 100)?.text).toBe(
-      'CutePet paga tu envío por flota desde Bs 250,50.',
+      'CutePet paga tu envío por encomienda desde Bs 250,50.',
     );
   });
 
@@ -47,6 +47,9 @@ describe('reserveFailure', () => {
 
   it('recognizes QR checkout turned off and a failed captcha', () => {
     expect(reserveFailure(new AppError('QR_CHECKOUT_DISABLED', 'P0001')).kind).toBe('qr_disabled');
+    expect(reserveFailure(new AppError('PICKUP_POINT_UNAVAILABLE', 'P0001')).kind).toBe(
+      'pickup_unavailable',
+    );
     expect(
       reserveFailure(
         new AuthError('captcha protection: request disallowed (captcha verification failed)'),

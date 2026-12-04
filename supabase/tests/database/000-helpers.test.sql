@@ -135,13 +135,17 @@ begin
   update public.settings s
   set qr_checkout_enabled = coalesce((changes ->> 'qr_checkout_enabled')::boolean, s.qr_checkout_enabled),
       free_pickup_min_items = coalesce((changes ->> 'free_pickup_min_items')::integer, s.free_pickup_min_items),
-      pickup_fee = coalesce((changes ->> 'pickup_fee')::numeric, s.pickup_fee),
       reservation_minutes = coalesce((changes ->> 'reservation_minutes')::integer, s.reservation_minutes),
       shipping_promo_enabled = coalesce((changes ->> 'shipping_promo_enabled')::boolean, s.shipping_promo_enabled),
       shipping_promo_min_items = coalesce((changes ->> 'shipping_promo_min_items')::integer, s.shipping_promo_min_items),
       shipping_promo_min_total = coalesce((changes ->> 'shipping_promo_min_total')::numeric, s.shipping_promo_min_total),
       qr_image_path = case when changes ? 'qr_image_path' then changes ->> 'qr_image_path' else s.qr_image_path end,
       qr_expires_on = case when changes ? 'qr_expires_on' then (changes ->> 'qr_expires_on')::date else s.qr_expires_on end;
+
+  -- The fee lives on each pickup point since slice 4d
+  if changes ? 'pickup_fee' then
+    update public.pickup_points set fee = (changes ->> 'pickup_fee')::numeric;
+  end if;
 end;
 $$;
 

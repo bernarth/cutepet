@@ -25,6 +25,7 @@ function order(overrides: Partial<WhatsappOrder>): WhatsappOrder {
     units: 1,
     delivery: 'pickup_point',
     pickupFee: 2,
+    pickupPoint: { city: 'El Alto', name: 'Paquetería Ceja' },
     shippingPaidByStore: false,
     ...overrides,
   };
@@ -39,7 +40,7 @@ describe('whatsappOrderMessage', () => {
         '• Abrigo Osito Rosa · Talla 1 · cuello 28, pecho 42, largo 32 cm · Bs 120 · https://cutepet.test/catalogo/abrigo-osito-rosa',
         '',
         'Total: Bs 120 (1 prenda)',
-        'Entrega: recojo en La Paz (Bs 2 al recoger)',
+        'Entrega: recojo en El Alto · Paquetería Ceja (Bs 2 al recoger)',
         '',
         '¿Me confirmas para hacer el pago?',
       ].join('\n'),
@@ -63,16 +64,16 @@ describe('whatsappOrderMessage', () => {
 
   it('describes free pickup and bus parcel shipping', () => {
     expect(whatsappOrderMessage(order({ pickupFee: 0 }))).toContain(
-      'Entrega: recojo en La Paz (gratis)',
+      'Entrega: recojo en El Alto · Paquetería Ceja (gratis)',
     );
     expect(whatsappOrderMessage(order({ delivery: 'bus_parcel' }))).toContain(
-      'Entrega: envío por flota a otro departamento (el envío lo pago en la terminal)',
+      'Entrega: envío por encomienda a otro departamento (el envío lo pago en la terminal)',
     );
   });
 
   it('says CutePet pays the bus parcel when the shipping promotion applies', () => {
     expect(
       whatsappOrderMessage(order({ delivery: 'bus_parcel', shippingPaidByStore: true })),
-    ).toContain('Entrega: envío por flota a otro departamento (el envío lo paga CutePet)');
+    ).toContain('Entrega: envío por encomienda a otro departamento (el envío lo paga CutePet)');
   });
 });

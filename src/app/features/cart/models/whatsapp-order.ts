@@ -1,5 +1,6 @@
 import { itemsTotal } from '@core/cart/cart-summary';
 import { DeliveryMethod } from '@core/orders/customer-details';
+import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 import { formatPrice } from '@shared/pipes/price';
 
 import { ItemMeasurements } from './cart-item';
@@ -20,6 +21,7 @@ export interface WhatsappOrder {
   readonly units: number;
   readonly delivery: DeliveryMethod;
   readonly pickupFee: number;
+  readonly pickupPoint: Pick<PickupPoint, 'city' | 'name'> | null;
   readonly shippingPaidByStore: boolean;
 }
 
@@ -61,11 +63,13 @@ function measurementsText({ neck, chest, backLength }: ItemMeasurements): string
   return parts.length ? `${parts.join(', ')} cm` : '';
 }
 
-function deliveryText({ delivery, pickupFee, shippingPaidByStore }: WhatsappOrder): string {
-  if (delivery === 'bus_parcel') {
-    const payer = shippingPaidByStore ? 'lo paga CutePet' : 'lo pago en la terminal';
-    return `envío por flota a otro departamento (el envío ${payer})`;
+function deliveryText(order: WhatsappOrder): string {
+  if (order.delivery === 'bus_parcel') {
+    const payer = order.shippingPaidByStore ? 'lo paga CutePet' : 'lo pago en la terminal';
+    return `envío por encomienda a otro departamento (el envío ${payer})`;
   }
 
-  return `recojo en La Paz (${pickupFee === 0 ? 'gratis' : `${formatPrice(pickupFee)} al recoger`})`;
+  const point = order.pickupPoint ? pickupPointTitle(order.pickupPoint) : 'paquetería';
+  const fee = order.pickupFee === 0 ? 'gratis' : `${formatPrice(order.pickupFee)} al recoger`;
+  return `recojo en ${point} (${fee})`;
 }

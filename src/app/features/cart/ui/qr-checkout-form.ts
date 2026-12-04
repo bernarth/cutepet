@@ -9,6 +9,8 @@ import {
   DELIVERY_LABELS,
   whatsappContactText,
 } from '@core/orders/customer-details';
+import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
+import { formatPrice } from '@shared/pipes/price';
 import { Turnstile } from '@shared/ui/turnstile';
 import { busParcelPayerText } from '../models/delivery';
 import { CheckoutBar } from './checkout-bar';
@@ -63,6 +65,8 @@ export class QrCheckoutForm {
   readonly total = input.required<number>();
   readonly units = input.required<number>();
   readonly shippingPaidByStore = input.required<boolean>();
+  readonly pickupPoint = input.required<PickupPoint | null>();
+  readonly pickupFee = input.required<number>();
   readonly needsCaptcha = input.required<boolean>();
   readonly waitingForCaptcha = input.required<boolean>();
   readonly turnstileSiteKey = input.required<string>();
@@ -82,10 +86,13 @@ export class QrCheckoutForm {
     whatsappContactText(this.details().customerPhone().value()),
   );
   protected readonly deliveryLabel = computed(() => {
-    const label = DELIVERY_LABELS[this.details().deliveryMethod().value()];
-    return this.isBusParcel()
-      ? `${label}, ${busParcelPayerText(this.shippingPaidByStore())}`
-      : label;
+    const point = this.pickupPoint();
+    if (this.isBusParcel() || !point) {
+      const label = DELIVERY_LABELS.bus_parcel;
+      return `${label}, ${busParcelPayerText(this.shippingPaidByStore())}`;
+    }
+    const fee = this.pickupFee() === 0 ? 'gratis' : `${formatPrice(this.pickupFee())} al recoger`;
+    return `Recojo en ${pickupPointTitle(point)}, ${fee}`;
   });
 
   /** A Turnstile token works once, so a failed attempt needs a new check */

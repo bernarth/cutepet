@@ -90,10 +90,7 @@ export class CheckoutStore {
   });
   readonly received = computed(() => {
     const order = this.order();
-    const settings = this.settings();
-    return order && settings && this.view() === 'proof_received'
-      ? orderReceived(order, settings.pickup)
-      : null;
+    return order && this.view() === 'proof_received' ? orderReceived(order) : null;
   });
   readonly isUploading = this.uploading.asReadonly();
   readonly uploadError = this.uploadFailure.asReadonly();

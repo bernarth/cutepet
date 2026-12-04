@@ -30,7 +30,7 @@ describe('toAuditRow', () => {
       entry({
         oldData: { code: 'CP10456', status: 'confirmed', reserved_until: 'a' },
         newData: { code: 'CP10456', status: 'shipped', reserved_until: 'b' },
-        reason: 'Salió en la flota de la tarde',
+        reason: 'Salió en la encomienda de la tarde',
       }),
       lookups,
     );
@@ -38,7 +38,7 @@ describe('toAuditRow', () => {
     expect(row.title).toBe('Pedido CP10456');
     expect(row.link).toEqual(['/admin/pedidos', 'CP10456']);
     expect(row.changes).toEqual([{ label: 'Estado', before: 'Confirmado', after: 'Enviado' }]);
-    expect(row.reason).toBe('Salió en la flota de la tarde');
+    expect(row.reason).toBe('Salió en la encomienda de la tarde');
   });
 
   it('shows a stock adjustment and links a size to its product', () => {
@@ -113,6 +113,23 @@ describe('toAuditRow', () => {
 
     expect(row.changes).toEqual([
       { label: 'Guía de envío', before: 'sin archivo', after: 'adjuntado' },
+    ]);
+  });
+
+  it('names a pickup point change and reads its fee as money', () => {
+    const row = toAuditRow(
+      entry({
+        tableName: 'pickup_points',
+        oldData: { name: 'Paquetería Ceja', city: 'El Alto', fee: 3, active: true },
+        newData: { name: 'Paquetería Ceja', city: 'El Alto', fee: 3.5, active: false },
+      }),
+      lookups,
+    );
+
+    expect(row.title).toBe('Puntos de recojo: Paquetería Ceja');
+    expect(row.changes).toEqual([
+      { label: 'Activa', before: 'sí', after: 'no' },
+      { label: 'Costo al recoger', before: 'Bs 3', after: 'Bs 3,50' },
     ]);
   });
 });

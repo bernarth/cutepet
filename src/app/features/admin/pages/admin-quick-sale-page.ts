@@ -1,16 +1,18 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormField, form, submit } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
 
 import { itemsTotal, pickupFee } from '@core/cart/cart-summary';
 import { RUNTIME_CONFIG } from '@core/config/runtime-config';
 import { orderLinkUrl } from '@core/orders/order-link';
 import { OrderLinkActions } from '@core/orders/order-link-actions';
 import { DELIVERY_LABELS } from '@core/orders/customer-details';
+import { pickupPointTitle } from '@core/orders/pickup-point';
 import { PricePipe, formatPrice } from '@shared/pipes/price';
 import { EmptyState } from '@shared/ui/empty-state';
 import { LoadingBar } from '@shared/ui/loading-bar';
@@ -46,6 +48,7 @@ interface RecordedSaleView {
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatRadioModule,
     PricePipe,
     EmptyState,
     LoadingBar,
@@ -70,15 +73,30 @@ export class AdminQuickSalePage {
   protected readonly units = computed(() =>
     this.model().lines.reduce((sum, line) => sum + line.quantity, 0),
   );
+  protected readonly pointOptions = computed(() =>
+    this.store.pickupPoints().map((point) => ({
+      id: point.id,
+      text: `${pickupPointTitle(point)} · ${formatPrice(point.fee)}`,
+    })),
+  );
   protected readonly pickupText = computed(() => {
-    const fee = pickupFee(this.model().lines, this.store.pickupRule());
-    return fee === 0
-      ? 'Recojo en La Paz: gratis'
-      : `Recojo en La Paz: ${formatPrice(fee)} al recoger`;
+    const point = this.store.pickupPoints().find(({ id }) => id === this.model().pickupPointId);
+    if (!point) {
+      return 'Elige el punto de recojo.';
+    }
+    const fee = pickupFee(this.model().lines, point.fee, this.store.freePickupFromUnits());
+    const payment = fee === 0 ? 'gratis' : `${formatPrice(fee)} al recoger`;
+    return `Recojo en ${pickupPointTitle(point)}: ${payment}`;
   });
 
   constructor() {
     this.store.reload();
+    effect(() => {
+      const [first] = this.store.pickupPoints();
+      if (first && this.model().pickupPointId === null) {
+        this.form.pickupPointId().value.set(first.id);
+      }
+    });
   }
 
   protected onSearch(event: Event): void {

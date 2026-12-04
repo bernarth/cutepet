@@ -31,6 +31,8 @@ export class CartStore {
   readonly unitCount = computed(() => countUnits(this.storedLines()));
   /** Kept in memory only, so it lasts for the visit and is never stored */
   readonly delivery = signal<DeliveryMethod>('pickup_point');
+  /** Null until the customer picks one, then the first offered point is used */
+  readonly pickupPointId = signal<number | null>(null);
 
   constructor() {
     afterNextRender(() => {

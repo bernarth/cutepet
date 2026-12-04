@@ -1,5 +1,6 @@
 import { Service, computed, inject, resource } from '@angular/core';
 
+import { PickupPointFormModel, toPickupPointColumns } from '../models/pickup-point-form';
 import { SettingsFormModel } from '../models/settings-form';
 import { toSettingsForm, toSettingsUpdate } from '../models/settings';
 import { AdminSettingsRepository } from './admin-settings.repository';
@@ -8,16 +9,35 @@ import { AdminSettingsRepository } from './admin-settings.repository';
 export class AdminSettingsStore {
   private readonly repository = inject(AdminSettingsRepository);
   private readonly settings = resource({ loader: () => this.repository.getSettings() });
+  private readonly pickupPointsResource = resource({
+    loader: () => this.repository.listPickupPoints(),
+  });
 
   readonly form = computed(() => {
     const settings = this.settings.value();
     return settings ? toSettingsForm(settings) : null;
   });
-  readonly isLoading = this.settings.isLoading;
-  readonly hasError = computed(() => this.settings.error() !== undefined);
+  readonly pickupPoints = computed(() => this.pickupPointsResource.value() ?? []);
+  readonly isLoading = computed(
+    () => this.settings.isLoading() || this.pickupPointsResource.isLoading(),
+  );
+  readonly hasError = computed(
+    () => this.settings.error() !== undefined || this.pickupPointsResource.error() !== undefined,
+  );
 
   reload(): void {
     this.settings.reload();
+    this.pickupPointsResource.reload();
+  }
+
+  async savePickupPoint(id: number | null, model: PickupPointFormModel): Promise<void> {
+    await this.repository.savePickupPoint(id, toPickupPointColumns(model));
+    this.pickupPointsResource.reload();
+  }
+
+  async setPickupPointActive(id: number, active: boolean): Promise<void> {
+    await this.repository.setPickupPointActive(id, active);
+    this.pickupPointsResource.reload();
   }
 
   /**

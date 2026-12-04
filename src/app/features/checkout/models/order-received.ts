@@ -1,6 +1,5 @@
 import { whatsappContactText } from '@core/orders/customer-details';
 import { DeliveryDetails, deliveryDetails } from '@core/orders/delivery-details';
-import { PickupInfo } from '@core/settings/store-settings';
 
 import { CheckoutOrder } from './checkout-order';
 
@@ -18,7 +17,7 @@ export interface OrderReceived {
 /**
  * @description What the customer reads once the proof is uploaded or the order moved on
  */
-export function orderReceived(order: CheckoutOrder, pickup: PickupInfo): OrderReceived {
+export function orderReceived(order: CheckoutOrder): OrderReceived {
   if (order.needsAttention) {
     return { message: NEEDS_ATTENTION_MESSAGE, contact: contactText(order), delivery: null };
   }
@@ -28,7 +27,7 @@ export function orderReceived(order: CheckoutOrder, pickup: PickupInfo): OrderRe
       ? 'Recibimos tu comprobante 🐾 Te escribiremos por WhatsApp cuando confirmemos tu pago.'
       : 'Tu pago está confirmado 🐾 ¡Gracias por tu compra!';
 
-  return { message, contact: contactText(order), delivery: deliveryDetails(order, pickup) };
+  return { message, contact: contactText(order), delivery: deliveryDetails(order) };
 }
 
 function contactText(order: CheckoutOrder): string | null {

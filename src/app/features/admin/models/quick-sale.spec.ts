@@ -28,6 +28,7 @@ const sale: QuickSaleModel = {
   ],
   customerName: '  Eva Mamani ',
   customerPhone: '71234567',
+  pickupPointId: 2,
 };
 
 function errorsOf(model: QuickSaleModel) {
@@ -90,6 +91,7 @@ describe('toQuickSaleRequest', () => {
       customer_name: 'Eva Mamani',
       customer_phone: '71234567',
       delivery_method: 'pickup_point',
+      pickup_point_id: 2,
     });
   });
 });

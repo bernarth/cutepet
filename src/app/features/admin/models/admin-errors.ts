@@ -18,6 +18,7 @@ const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
   PENDING_ORDER_EXISTS: 'Ese cliente ya tiene otro pedido pendiente de pago.',
   ORDER_NOT_FOUND: 'No encontramos ese pedido. Recarga la página.',
   CHANNEL_NOT_FOUND: 'No encontramos ese canal. Recarga la página.',
+  PICKUP_POINT_UNAVAILABLE: 'Ese punto de recojo ya no está activo. Elige otro.',
   FORBIDDEN: 'Tu cuenta no tiene permiso para hacer esto. Vuelve a ingresar.',
 };
 

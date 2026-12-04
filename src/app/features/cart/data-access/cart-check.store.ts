@@ -8,7 +8,7 @@ import { RUNTIME_CONFIG } from '@core/config/runtime-config';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { whatsappLink } from '@shared/whatsapp/whatsapp-link';
 import { CartVariant, reviewCart, toCartItems } from '../models/cart-item';
-import { hasDeliveryCost } from '../models/delivery';
+import { chosenPickupPoint, hasDeliveryCost } from '../models/delivery';
 import { shippingPromoNotice } from '../models/qr-checkout';
 import { whatsappOrderMessage } from '../models/whatsapp-order';
 import { CartRepository, OrderItemRequest } from './cart.repository';
@@ -29,6 +29,9 @@ export class CartCheckStore {
   private readonly settingsResource = resource({
     loader: () => this.settingsRepository.getStoreSettings(),
   });
+  private readonly pickupPointsResource = resource({
+    loader: () => this.settingsRepository.getPickupPoints(),
+  });
   /** Never creates a session: only a customer who already started a QR checkout has one */
   private readonly pendingPaymentResource = resource({
     params: () => this.auth.user()?.id,
@@ -44,10 +47,17 @@ export class CartCheckStore {
   private latestCheck = 0;
 
   readonly delivery = this.cart.delivery;
+  readonly pickupPointId = this.cart.pickupPointId;
   readonly notices = this.reviewNotices.asReadonly();
 
   readonly settings = computed(() =>
     this.settingsResource.hasValue() ? this.settingsResource.value() : null,
+  );
+  readonly pickupPoints = computed(() =>
+    this.pickupPointsResource.hasValue() ? this.pickupPointsResource.value() : [],
+  );
+  readonly pickupPoint = computed(() =>
+    chosenPickupPoint(this.pickupPoints(), this.cart.pickupPointId()),
   );
   readonly items = computed(() => {
     const variants = this.variants();
@@ -82,7 +92,10 @@ export class CartCheckStore {
   );
   readonly pickupFee = computed(() => {
     const settings = this.settings();
-    return settings ? pickupFee(this.orderItems(), settings.pickupRule) : 0;
+    const point = this.pickupPoint();
+    return settings && point
+      ? pickupFee(this.orderItems(), point.fee, settings.freePickupFromUnits)
+      : 0;
   });
   readonly shippingPaidByStore = computed(() => this.shippingPromo()?.paidByStore ?? false);
   readonly hasDeliveryCost = computed(() =>
@@ -108,6 +121,7 @@ export class CartCheckStore {
       units: this.units(),
       delivery: this.delivery(),
       pickupFee: this.pickupFee(),
+      pickupPoint: this.pickupPoint(),
       shippingPaidByStore: this.shippingPaidByStore(),
     });
 
@@ -115,16 +129,29 @@ export class CartCheckStore {
   });
 
   readonly isLoading = computed(
-    () => this.checking() || !this.cart.restored() || this.settingsResource.isLoading(),
+    () =>
+      this.checking() ||
+      !this.cart.restored() ||
+      this.settingsResource.isLoading() ||
+      this.pickupPointsResource.isLoading(),
   );
   readonly hasError = computed(
-    () => this.checkFailed() || this.settingsResource.status() === 'error',
+    () =>
+      this.checkFailed() ||
+      this.settingsResource.status() === 'error' ||
+      this.pickupPointsResource.status() === 'error',
   );
 
   constructor() {
     effect(() => {
       if (this.cart.restored()) {
         untracked(() => void this.revalidate());
+      }
+    });
+    effect(() => {
+      const noPickup = this.pickupPointsResource.hasValue() && this.pickupPoints().length === 0;
+      if (noPickup && this.cart.delivery() === 'pickup_point') {
+        this.cart.delivery.set('bus_parcel');
       }
     });
   }
@@ -165,9 +192,16 @@ export class CartCheckStore {
     this.settingsResource.reload();
   }
 
+  reloadPickupPoints(): void {
+    this.pickupPointsResource.reload();
+  }
+
   retry(): void {
     if (this.settingsResource.status() === 'error') {
       this.settingsResource.reload();
+    }
+    if (this.pickupPointsResource.status() === 'error') {
+      this.pickupPointsResource.reload();
     }
     void this.revalidate();
   }

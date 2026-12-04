@@ -55,7 +55,7 @@ select is(
   concat_ws(E'\n',
     '🧾 <b>Comprobante subido · ' || (tests.order_row(:'on_time_order')).code || '</b>',
     'Bs 310 · Ana Pérez · <a href="https://wa.me/59171234567">71234567</a>',
-    'Recojo en La Paz',
+    'Recojo en La Paz · Punto de recojo La Paz',
     'Subido el ' || private.store_time_label(now()),
     'https://cutepet.test/admin/pedidos/' || (tests.order_row(:'on_time_order')).code),
   'the proof alert has the code, total, name, WhatsApp link, delivery, time and order link');
@@ -81,7 +81,7 @@ select matches(
   (select n.message from public.notifications n),
   'Bea &lt;b&gt;&amp;&quot; · <a href="https://wa.me/59161234567">61234567</a>',
   'the customer name is escaped');
-select matches((select n.message from public.notifications n), E'\nEnvío por flota a Oruro &lt;i&gt;\n',
+select matches((select n.message from public.notifications n), E'\nEnvío por encomienda a Oruro &lt;i&gt;\n',
   'bus parcel orders show the escaped city');
 
 -- Late proofs

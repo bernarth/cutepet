@@ -38,7 +38,7 @@
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Carnet de quien recibe (opcional)</mat-label>
       <input matInput autocomplete="off" [formField]="details().recipientIdNumber" />
-      <mat-hint>Solo si la flota lo pide</mat-hint>
+      <mat-hint>Solo si la empresa de encomiendas lo pide</mat-hint>
       <mat-error>{{ details().recipientIdNumber().errors()[0]?.message }}</mat-error>
     </mat-form-field>
   }

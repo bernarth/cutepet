@@ -53,6 +53,7 @@ export class QrCheckoutStore {
   /** Delivery is chosen in the cart summary, so the form starts with that choice */
   open(): void {
     this.form.deliveryMethod().value.set(this.check.delivery());
+    this.form.pickupPointId().value.set(this.check.pickupPoint()?.id ?? null);
     this.failure.set(null);
     this.isOpen.set(true);
   }
@@ -91,6 +92,10 @@ export class QrCheckoutStore {
     if (failure.kind === 'qr_disabled') {
       this.close();
       this.check.reloadSettings();
+    }
+    if (failure.kind === 'pickup_unavailable') {
+      this.close();
+      this.check.reloadPickupPoints();
     }
     if (failure.kind === 'items_changed' || failure.kind === 'reserved') {
       this.close();

@@ -107,17 +107,23 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "cancel_reason": string | null,"channel": Database["public"]['Enums']["order_channel"],"code": string,"created_at": string,"customer_id": string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string | null,"id": string,"items_total": number,"needs_attention": boolean,"payment_proof_path": string | null,"pickup_fee": number,"recipient_id_number": string | null,"recipient_name": string | null,"reserved_until": string | null,"share_token": string,"shipping_paid_by_store": boolean,"shipping_receipt_path": string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"] | null
+                    "cancel_reason": string | null,"channel": Database["public"]['Enums']["order_channel"],"code": string,"created_at": string,"customer_id": string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string | null,"id": string,"items_total": number,"needs_attention": boolean,"payment_proof_path": string | null,"pickup_address": string | null,"pickup_city": string | null,"pickup_fee": number,"pickup_hours": string | null,"pickup_name": string | null,"pickup_notice": string | null,"pickup_point_id": number | null,"recipient_id_number": string | null,"recipient_name": string | null,"reserved_until": string | null,"share_token": string,"shipping_paid_by_store": boolean,"shipping_receipt_path": string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"channel": Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total": number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_fee"?: number,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"share_token"?: string,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
+                    "cancel_reason"?: string | null,"channel": Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total": number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_address"?: string | null,"pickup_city"?: string | null,"pickup_fee"?: number,"pickup_hours"?: string | null,"pickup_name"?: string | null,"pickup_notice"?: string | null,"pickup_point_id"?: number | null,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"share_token"?: string,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status": Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"channel"?: Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total"?: number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_fee"?: number,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"share_token"?: string,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
+                    "cancel_reason"?: string | null,"channel"?: Database["public"]['Enums']["order_channel"],"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"destination_city"?: string | null,"id"?: string,"items_total"?: number,"needs_attention"?: boolean,"payment_proof_path"?: string | null,"pickup_address"?: string | null,"pickup_city"?: string | null,"pickup_fee"?: number,"pickup_hours"?: string | null,"pickup_name"?: string | null,"pickup_notice"?: string | null,"pickup_point_id"?: number | null,"recipient_id_number"?: string | null,"recipient_name"?: string | null,"reserved_until"?: string | null,"share_token"?: string,"shipping_paid_by_store"?: boolean,"shipping_receipt_path"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"status_before_cancel"?: Database["public"]['Enums']["order_status"] | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "orders_pickup_point_id_fkey"
+      columns: ["pickup_point_id"]
+isOneToOne: false
+      referencedRelation: "pickup_points"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"pet_types": {
                   Row: {
@@ -152,6 +158,20 @@ isOneToOne: false
       referencedRelation: "pet_types"
       referencedColumns: ["id"]
     }
+                  ]
+                },"pickup_points": {
+                  Row: {
+                    "active": boolean,"address": string,"city": string,"created_at": string,"fee": number,"hours": string,"id": number,"name": string,"notice": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"address"?: string,"city": string,"created_at"?: string,"fee": number,"hours"?: string,"id"?: never,"name": string,"notice"?: string,"sort_order"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"address"?: string,"city"?: string,"created_at"?: string,"fee"?: number,"hours"?: string,"id"?: never,"name"?: string,"notice"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"product_photos": {
                   Row: {
@@ -377,7 +397,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -408,7 +434,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -444,7 +476,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -461,7 +499,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "create_quick_sale":
-{ Args: { "customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string,"items": Json,"recipient_id_number"?: string,"recipient_name"?: string }; Returns: {
+{ Args: { "customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string,"items": Json,"pickup_point_id"?: number,"recipient_id_number"?: string,"recipient_name"?: string }; Returns: {
               "cancel_reason": string | null,
 "channel": Database["public"]['Enums']["order_channel"],
 "code": string,
@@ -475,7 +513,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -504,16 +548,16 @@ isOneToOne: false
                            },
 "my_checkout_order":
 { Args: { "order_code"?: string }; Returns: {
-              "cancel_reason": string,"code": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string,"id": string,"items_total": number,"needs_attention": boolean,"pickup_fee": number,"seconds_left": number,"share_token": string,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"]
+              "cancel_reason": string,"code": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city": string,"id": string,"items_total": number,"needs_attention": boolean,"pickup_address": string,"pickup_city": string,"pickup_fee": number,"pickup_hours": string,"pickup_name": string,"pickup_notice": string,"seconds_left": number,"share_token": string,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"],"status_before_cancel": Database["public"]['Enums']["order_status"]
             }[]
                            },
 "order_by_share_token":
 { Args: { "token": string }; Returns: {
-              "code": string,"created_at": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"items": Json,"items_total": number,"pickup_fee": number,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"]
+              "code": string,"created_at": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"items": Json,"items_total": number,"pickup_address": string,"pickup_city": string,"pickup_fee": number,"pickup_hours": string,"pickup_name": string,"pickup_notice": string,"shipping_paid_by_store": boolean,"status": Database["public"]['Enums']["order_status"]
             }[]
                            },
 "reserve_order":
-{ Args: { "customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string,"items": Json,"recipient_id_number"?: string,"recipient_name"?: string }; Returns: {
+{ Args: { "customer_name": string,"customer_phone": string,"delivery_method": Database["public"]['Enums']["delivery_method"],"destination_city"?: string,"items": Json,"pickup_point_id"?: number,"recipient_id_number"?: string,"recipient_name"?: string }; Returns: {
               "cancel_reason": string | null,
 "channel": Database["public"]['Enums']["order_channel"],
 "code": string,
@@ -527,7 +571,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -558,7 +608,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -589,7 +645,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,
@@ -626,7 +688,13 @@ isOneToOne: false
 "items_total": number,
 "needs_attention": boolean,
 "payment_proof_path": string | null,
+"pickup_address": string | null,
+"pickup_city": string | null,
 "pickup_fee": number,
+"pickup_hours": string | null,
+"pickup_name": string | null,
+"pickup_notice": string | null,
+"pickup_point_id": number | null,
 "recipient_id_number": string | null,
 "recipient_name": string | null,
 "reserved_until": string | null,

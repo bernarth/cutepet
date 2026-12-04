@@ -1,6 +1,6 @@
 import { DeliveryMethod } from '@core/orders/customer-details';
-import { PickupInfo } from '@core/settings/store-settings';
 import { formatPrice } from '@shared/pipes/price';
+import { OrderPickupPoint, pickupPointTitle } from './pickup-point';
 
 export interface DeliveryDetails {
   readonly title: string;
@@ -13,18 +13,20 @@ export interface OrderDelivery {
   readonly destinationCity: string | null;
   readonly pickupFee: number;
   readonly shippingPaidByStore: boolean;
+  /** The order's own copy of the point. Null for bus parcel orders */
+  readonly pickupPoint: OrderPickupPoint | null;
 }
 
 /**
  * @description How the customer gets the order. Shared by the confirmation and the order link
  */
-export function deliveryDetails(order: OrderDelivery, pickup: PickupInfo): DeliveryDetails {
+export function deliveryDetails(order: OrderDelivery): DeliveryDetails {
   if (order.deliveryMethod === 'bus_parcel') {
     const destination = order.destinationCity ? ` a ${order.destinationCity}` : '';
     return {
-      title: 'Envío por flota',
+      title: 'Envío por encomienda',
       lines: [
-        `Enviamos tu pedido por flota${destination}. Te mandaremos la guía de envío por WhatsApp.`,
+        `Enviamos tu pedido por encomienda${destination}. Te mandaremos la guía de envío por WhatsApp.`,
         order.shippingPaidByStore
           ? 'El envío lo paga CutePet.'
           : 'El envío lo pagas en la terminal al recoger tu encomienda.',
@@ -32,17 +34,22 @@ export function deliveryDetails(order: OrderDelivery, pickup: PickupInfo): Deliv
     };
   }
 
+  return pickupDetails(order);
+}
+
+function pickupDetails(order: OrderDelivery): DeliveryDetails {
   const fee =
     order.pickupFee > 0
       ? `Pagas ${formatPrice(order.pickupFee)} al recoger.`
       : 'El recojo es gratis.';
+  const point = order.pickupPoint;
   return {
-    title: 'Recojo en La Paz',
+    title: point ? `Recojo en ${pickupPointTitle(point)}` : 'Recojo en paquetería',
     lines: [
-      pickup.address && `Dirección: ${pickup.address}`,
-      pickup.hours && `Horario: ${pickup.hours}`,
-      pickup.notice,
+      point?.address && `Dirección: ${point.address}`,
+      point?.hours && `Horario: ${point.hours}`,
+      point?.notice,
       fee,
-    ].filter(Boolean),
+    ].filter((line): line is string => Boolean(line)),
   };
 }

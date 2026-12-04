@@ -1,3 +1,4 @@
+import { toOrderPickupPoint } from '@core/orders/pickup-point';
 import { Tables } from '@core/supabase/database.types';
 import { AdminOrder, AdminOrderItem, AdminOrderSummary } from './admin-order';
 
@@ -51,6 +52,7 @@ export function toAdminOrder(row: OrderDetailRow): AdminOrder {
     recipientName: row.recipient_name,
     recipientIdNumber: row.recipient_id_number,
     pickupFee: row.pickup_fee,
+    pickupPoint: toOrderPickupPoint(row),
     shippingPaidByStore: row.shipping_paid_by_store,
     reservedUntil: row.reserved_until,
     paymentProofPath: row.payment_proof_path,

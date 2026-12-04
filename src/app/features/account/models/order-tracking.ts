@@ -1,13 +1,13 @@
 import { DeliveryDetails, deliveryDetails } from '@core/orders/delivery-details';
 import { DeliveryMethod } from '@core/orders/customer-details';
 import { OrderStatus } from '@core/orders/order-status';
-import { PickupInfo } from '@core/settings/store-settings';
+import { OrderPickupPoint, OrderPickupRow, toOrderPickupPoint } from '@core/orders/pickup-point';
 import { OrderPieceRow, orderPiece } from './account-order';
 
 /**
  * @description Row of `order_by_share_token`. Items come as JSON, so they are checked before use
  */
-export interface OrderTrackingRow {
+export interface OrderTrackingRow extends OrderPickupRow {
   readonly code: string;
   readonly status: OrderStatus;
   readonly created_at: string;
@@ -28,6 +28,7 @@ export interface TrackedOrder {
   readonly pickupFee: number;
   readonly deliveryMethod: DeliveryMethod;
   readonly shippingPaidByStore: boolean;
+  readonly pickupPoint: OrderPickupPoint | null;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,6 +48,7 @@ export function toTrackedOrder(row: OrderTrackingRow): TrackedOrder {
     pickupFee: Number(row.pickup_fee),
     deliveryMethod: row.delivery_method,
     shippingPaidByStore: row.shipping_paid_by_store,
+    pickupPoint: toOrderPickupPoint(row),
   };
 }
 
@@ -56,7 +58,7 @@ const STATUS_NOTES: Readonly<Record<OrderStatus, string>> = {
     'Recibimos tu comprobante. Te escribiremos por WhatsApp cuando confirmemos tu pago.',
   confirmed: 'Tu pago está confirmado. Estamos preparando tu pedido.',
   ready_for_pickup: 'Tu pedido está listo para recoger.',
-  shipped: 'Tu pedido ya salió por flota. Te mandamos la guía de envío por WhatsApp.',
+  shipped: 'Tu pedido ya salió por encomienda. Te mandamos la guía de envío por WhatsApp.',
   delivered: 'Tu pedido fue entregado. ¡Gracias por tu compra! 🐾',
   cancelled: 'Este pedido fue cancelado. Si tienes dudas, escríbenos por WhatsApp.',
 };
@@ -69,10 +71,10 @@ export function statusNote(status: OrderStatus): string {
 /**
  * @description Pickup point or bus parcel, without the city. Null once there is nothing left to collect
  */
-export function trackedDelivery(order: TrackedOrder, pickup: PickupInfo): DeliveryDetails | null {
+export function trackedDelivery(order: TrackedOrder): DeliveryDetails | null {
   return order.status === 'cancelled' || order.status === 'delivered'
     ? null
-    : deliveryDetails({ ...order, destinationCity: null }, pickup);
+    : deliveryDetails({ ...order, destinationCity: null });
 }
 
 function pieceRows(items: unknown): OrderPieceRow[] {

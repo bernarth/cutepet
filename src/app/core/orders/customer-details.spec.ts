@@ -14,6 +14,7 @@ const customer: CustomerDetails = {
   ...EMPTY_CUSTOMER_DETAILS,
   customerName: '  Eva Mamani ',
   customerPhone: '71234567',
+  pickupPointId: 4,
 };
 
 function errorsOf(details: CustomerDetails) {
@@ -30,6 +31,7 @@ function errorsOf(details: CustomerDetails) {
     name: messages('customerName'),
     phone: messages('customerPhone'),
     city: messages('destinationCity'),
+    pickupPoint: messages('pickupPointId'),
   };
 }
 
@@ -52,6 +54,20 @@ describe('customer details form', () => {
     expect(errorsOf({ ...customer, customerName: 'E' }).name).toEqual(['Mínimo 2 letras']);
   });
 
+  it('asks for the pickup point only for pickup orders', () => {
+    expect(errorsOf({ ...customer, pickupPointId: null }).pickupPoint).toEqual([
+      'Elige el punto de recojo',
+    ]);
+    expect(
+      errorsOf({
+        ...customer,
+        pickupPointId: null,
+        deliveryMethod: 'bus_parcel',
+        destinationCity: 'Oruro',
+      }).valid,
+    ).toBe(true);
+  });
+
   it('asks for the city only for bus parcel shipping', () => {
     expect(errorsOf(customer).city).toEqual([]);
     expect(errorsOf({ ...customer, deliveryMethod: 'bus_parcel' }).city).toEqual([
@@ -66,7 +82,18 @@ describe('toCustomerDetailsRequest', () => {
       customer_name: 'Eva Mamani',
       customer_phone: '71234567',
       delivery_method: 'pickup_point',
+      pickup_point_id: 4,
     });
+  });
+
+  it('never sends the pickup point for bus parcel shipping', () => {
+    const request = toCustomerDetailsRequest({
+      ...customer,
+      deliveryMethod: 'bus_parcel',
+      destinationCity: 'Oruro',
+    });
+
+    expect(request.pickup_point_id).toBeUndefined();
   });
 
   it('uses the customer as recipient when none is given', () => {

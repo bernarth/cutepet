@@ -1,5 +1,5 @@
-import { PickupRule } from '@core/cart/cart-summary';
 import { DeliveryMethod } from '@core/orders/customer-details';
+import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 import { formatPrice } from '@shared/pipes/price';
 
 export function unitsText(units: number): string {
@@ -7,12 +7,30 @@ export function unitsText(units: number): string {
 }
 
 /**
- * @description "Recojo en La Paz: Bs 2, gratis desde 3 prendas" or "Recojo en La Paz: gratis"
+ * @description "El Alto · Paquetería Ceja · Bs 3", or "· gratis" once the cart reaches the free threshold
  */
-export function pickupRuleText(rule: PickupRule, fee: number): string {
-  return fee === 0
-    ? 'Recojo en La Paz: gratis'
-    : `Recojo en La Paz: ${formatPrice(rule.fee)}, gratis desde ${unitsText(rule.freeFromUnits)}`;
+export function pickupOptionText(point: PickupPoint, isFree: boolean): string {
+  const fee = isFree || point.fee === 0 ? 'gratis' : formatPrice(point.fee);
+  return `${pickupPointTitle(point)} · ${fee}`;
+}
+
+/**
+ * @description The rule is the same at every point, so it is shown once under the points
+ */
+export function pickupRuleText(freeFromUnits: number, isFree: boolean): string {
+  return isFree
+    ? `Recojo gratis: tu pedido tiene ${unitsText(freeFromUnits)} o más.`
+    : `Pagas al recoger. Gratis desde ${unitsText(freeFromUnits)} en cualquier punto.`;
+}
+
+/**
+ * @description The point the customer chose, or the first one when the choice is gone or was never made
+ */
+export function chosenPickupPoint(
+  points: readonly PickupPoint[],
+  chosenId: number | null,
+): PickupPoint | null {
+  return points.find((point) => point.id === chosenId) ?? points[0] ?? null;
 }
 
 /**

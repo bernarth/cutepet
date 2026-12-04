@@ -1,19 +1,15 @@
 import { Service, computed, inject, resource, signal } from '@angular/core';
 
-import { SettingsRepository } from '@core/settings/settings.repository';
 import { AdminOrder } from '../models/admin-order';
 import { compressPhoto } from '@shared/images/photo-compression';
 import { toTimeline } from '../models/order-timeline';
 import { AdminAuditRepository } from './admin-audit.repository';
 import { AdminOrderRepository, PrivateBucket } from './admin-order.repository';
 
-const NO_PICKUP_INFO = { address: '', hours: '', notice: '' };
-
 @Service()
 export class AdminOrderStore {
   private readonly repository = inject(AdminOrderRepository);
   private readonly auditRepository = inject(AdminAuditRepository);
-  private readonly settings = inject(SettingsRepository);
   private readonly code = signal<string | null>(null);
 
   private readonly orderResource = resource({
@@ -25,13 +21,9 @@ export class AdminOrderStore {
     loader: ({ params: orderId }) =>
       this.auditRepository.list({ table: 'orders', recordId: orderId, pageSize: 100 }),
   });
-  private readonly pickupResource = resource({
-    loader: async () => (await this.settings.getStoreSettings()).pickup,
-  });
 
   readonly order = computed(() => this.orderResource.value() ?? null);
   readonly timeline = computed(() => toTimeline(this.timelineResource.value() ?? []));
-  readonly pickupInfo = computed(() => this.pickupResource.value() ?? NO_PICKUP_INFO);
   readonly isLoading = computed(
     () => this.orderResource.isLoading() || this.timelineResource.isLoading(),
   );

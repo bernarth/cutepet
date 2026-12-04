@@ -37,8 +37,8 @@ export function shippingPromoNotice(
   return {
     paidByStore,
     text: paidByStore
-      ? '¡Tu envío por flota lo paga CutePet!'
-      : `CutePet paga tu envío por flota desde ${thresholds.join(' o ')}.`,
+      ? '¡Tu envío por encomienda lo paga CutePet!'
+      : `CutePet paga tu envío por encomienda desde ${thresholds.join(' o ')}.`,
   };
 }
 
@@ -46,9 +46,11 @@ export function shippingPromoNotice(
  * - items_changed: some piece was sold or is no longer on sale. The cart check removes it and says which
  * - reserved: someone else is paying for a piece right now
  * - qr_disabled: QR checkout was turned off meanwhile
+ * - pickup_unavailable: the chosen pickup point was turned off meanwhile
  * - captcha: the Turnstile check failed and must be done again
  */
-export type ReserveFailureKind = 'items_changed' | 'reserved' | 'qr_disabled' | 'captcha' | 'other';
+export type ReserveFailureKind =
+  'items_changed' | 'reserved' | 'qr_disabled' | 'pickup_unavailable' | 'captcha' | 'other';
 
 export interface ReserveFailure {
   readonly kind: ReserveFailureKind;
@@ -59,6 +61,7 @@ const MESSAGES: Readonly<Record<ReserveFailureKind, string>> = {
   items_changed: 'Esta prenda ya fue vendida. La quitamos de tu carrito.',
   reserved: 'Alguien está pagando esta prenda, vuelve a intentarlo en unos minutos.',
   qr_disabled: 'El pago con QR ya no está disponible.',
+  pickup_unavailable: 'Ese punto de recojo ya no está disponible. Elige otro.',
   captcha: 'No pudimos verificar tu conexión. Intenta de nuevo.',
   other: 'No pudimos reservar tu pedido. Intenta de nuevo en unos minutos.',
 };
@@ -81,6 +84,8 @@ function failureKind(error: unknown): ReserveFailureKind {
       return 'items_changed';
     case 'QR_CHECKOUT_DISABLED':
       return 'qr_disabled';
+    case 'PICKUP_POINT_UNAVAILABLE':
+      return 'pickup_unavailable';
     case 'ITEMS_UNAVAILABLE':
       return hasSoldItems(error) ? 'items_changed' : 'reserved';
     default:

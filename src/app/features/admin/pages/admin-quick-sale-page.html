@@ -81,7 +81,18 @@
           <mat-button-toggle value="bus_parcel">{{ deliveryLabels.bus_parcel }}</mat-button-toggle>
         </mat-button-toggle-group>
 
-        @if (form.deliveryMethod().value() === 'bus_parcel') {
+        @if (form.deliveryMethod().value() === 'pickup_point') {
+          <div class="pickup-points">
+            <span class="label" id="sale-pickup-point">Punto de recojo</span>
+            <mat-radio-group aria-labelledby="sale-pickup-point" [formField]="form.pickupPointId">
+              @for (option of pointOptions(); track option.id) {
+                <mat-radio-button [value]="option.id">{{ option.text }}</mat-radio-button>
+              } @empty {
+                <p class="error">No hay puntos de recojo activos. Actívalos en Configuración.</p>
+              }
+            </mat-radio-group>
+          </div>
+        } @else {
           <div class="bus-parcel">
             <mat-form-field appearance="outline">
               <mat-label>Ciudad de destino</mat-label>
@@ -112,7 +123,7 @@
           {{
             form.deliveryMethod().value() === 'pickup_point'
               ? pickupText()
-              : 'El envío por flota lo paga el cliente en la terminal.'
+              : 'El envío por encomienda lo paga el cliente en la terminal.'
           }}
         </p>
         @if (saving.errorMessage(); as message) {

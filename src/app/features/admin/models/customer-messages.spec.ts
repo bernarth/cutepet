@@ -35,13 +35,11 @@ describe('confirmedMessage', () => {
 });
 
 describe('messagesFor', () => {
-  const pickup = { address: 'Calle 21 de Calacoto', hours: 'Lun a sáb, 10:00 a 19:00', notice: '' };
-
-  it('offers the ready for pickup message with the pickup point and fee', () => {
-    const [message] = messagesFor(orderWith({ status: 'ready_for_pickup' }), pickup, orderUrl);
+  it('offers the ready for pickup message with the point saved on the order and its fee', () => {
+    const [message] = messagesFor(orderWith({ status: 'ready_for_pickup' }), orderUrl);
 
     expect(message.text).toBe(
-      '¡Hola Eva! Tu pedido CP10001 ya está listo para recoger.\n' +
+      '¡Hola Eva! Tu pedido CP10001 ya está listo para recoger en Paquetería Ceja (El Alto).\n' +
         '📍 Calle 21 de Calacoto\n' +
         '🕒 Lun a sáb, 10:00 a 19:00\n' +
         'Recojo: Bs 2 al recoger\n' +
@@ -56,15 +54,14 @@ describe('messagesFor', () => {
       destinationCity: 'Oruro',
     });
 
-    expect(messagesFor(shipped, pickup, orderUrl)).toEqual([]);
+    expect(messagesFor(shipped, orderUrl)).toEqual([]);
     expect(
       messagesFor(
         { ...shipped, shippingReceiptPath: 'x/guia.jpg', shippingPaidByStore: true },
-        pickup,
         orderUrl,
       )[0].text,
     ).toBe(
-      '¡Hola Eva! Tu pedido CP10001 ya fue enviado por flota a Oruro. Te mando la foto de la guía.\n' +
+      '¡Hola Eva! Tu pedido CP10001 ya fue enviado por encomienda a Oruro. Te mando la foto de la guía.\n' +
         'El envío ya está pagado por CutePet.\n' +
         'Sigue tu pedido: https://www.cutepet.bo/mi-cuenta/pedido/5f0c2a4e',
     );
@@ -77,15 +74,13 @@ describe('messagesFor', () => {
       cancelReason: 'El monto no coincide.',
     });
 
-    expect(messagesFor(rejected, pickup, orderUrl)[0].text).not.toContain('Sigue tu pedido');
-    expect(messagesFor(rejected, pickup, orderUrl)[0].text).toContain(
+    expect(messagesFor(rejected, orderUrl)[0].text).not.toContain('Sigue tu pedido');
+    expect(messagesFor(rejected, orderUrl)[0].text).toContain(
       'no pudimos confirmar el pago: el monto no coincide. ¿Nos ayudas a revisarlo?',
     );
-    expect(messagesFor({ ...rejected, statusBeforeCancel: 'confirmed' }, pickup, orderUrl)).toEqual(
-      [],
+    expect(messagesFor({ ...rejected, statusBeforeCancel: 'confirmed' }, orderUrl)).toEqual([]);
+    expect(messagesFor({ ...rejected, cancelReason: 'QR vencido' }, orderUrl)[0].text).toContain(
+      'el pago: QR vencido.',
     );
-    expect(
-      messagesFor({ ...rejected, cancelReason: 'QR vencido' }, pickup, orderUrl)[0].text,
-    ).toContain('el pago: QR vencido.');
   });
 });

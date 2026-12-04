@@ -16,6 +16,11 @@ const row: CheckoutOrderRow = {
   customer_phone: '71234567',
   seconds_left: 840,
   share_token: '5f0c2a4e-8d3b-4c7a-9e21-6b8f1d2c3a4b',
+  pickup_name: 'Paquetería Central',
+  pickup_city: 'La Paz',
+  pickup_address: 'Calle 21 de Calacoto',
+  pickup_hours: null,
+  pickup_notice: '',
 };
 
 const order = (changes: Partial<CheckoutOrder>): CheckoutOrder => ({
@@ -31,6 +36,24 @@ describe('toCheckoutOrder', () => {
     expect(mapped.destinationCity).toBeNull();
     expect(mapped.secondsLeft).toBeNull();
     expect(mapped.itemsTotal).toBe(350);
+  });
+
+  it('keeps the pickup point saved on the order, or none for bus parcels', () => {
+    expect(toCheckoutOrder(row).pickupPoint).toEqual({
+      name: 'Paquetería Central',
+      city: 'La Paz',
+      address: 'Calle 21 de Calacoto',
+      hours: '',
+      notice: '',
+    });
+    expect(
+      toCheckoutOrder({
+        ...row,
+        delivery_method: 'bus_parcel',
+        pickup_name: null,
+        pickup_city: null,
+      }).pickupPoint,
+    ).toBeNull();
   });
 });
 

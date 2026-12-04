@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<form novalidate (submit)="save($event)">
+  <mat-dialog-content>
+    <p class="note">Los pedidos ya hechos guardan los datos del punto que eligieron.</p>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Nombre</mat-label>
+      <input matInput autocomplete="off" [formField]="form.name" />
+      <mat-hint>Por ejemplo, Paquetería Central</mat-hint>
+      <mat-error>{{ form.name().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Ciudad</mat-label>
+      <input matInput autocomplete="off" [formField]="form.city" />
+      <mat-error>{{ form.city().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Dirección</mat-label>
+      <textarea matInput rows="2" [formField]="form.address"></textarea>
+      <mat-error>{{ form.address().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Horario</mat-label>
+      <input matInput autocomplete="off" [formField]="form.hours" />
+      <mat-error>{{ form.hours().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Aviso para el cliente</mat-label>
+      <textarea matInput rows="2" [formField]="form.notice"></textarea>
+      <mat-hint>Se muestra en la confirmación y en el mensaje de listo para recoger</mat-hint>
+      <mat-error>{{ form.notice().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Costo al recoger</mat-label>
+      <span matTextPrefix>Bs&nbsp;</span>
+      <input matInput type="number" inputmode="decimal" [formField]="form.fee" />
+      <mat-hint>Gratis desde {{ data.freeFromUnits }} prendas, según la regla general</mat-hint>
+      <mat-error>{{ form.fee().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Orden en la lista</mat-label>
+      <input matInput type="number" inputmode="numeric" [formField]="form.sortOrder" />
+      <mat-hint>Los números menores aparecen primero</mat-hint>
+      <mat-error>{{ form.sortOrder().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    @if (saving.errorMessage(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="saving.isSaving()">Guardar</button>
+  </mat-dialog-actions>
+</form>

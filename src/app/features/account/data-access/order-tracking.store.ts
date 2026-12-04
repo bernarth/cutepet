@@ -37,8 +37,7 @@ export class OrderTrackingStore {
   );
   readonly delivery = computed(() => {
     const order = this.order();
-    const settings = this.settings();
-    return order && settings ? trackedDelivery(order, settings.pickup) : null;
+    return order ? trackedDelivery(order) : null;
   });
   readonly chatUrl = computed(() => {
     const number = this.settings()?.storeWhatsapp;

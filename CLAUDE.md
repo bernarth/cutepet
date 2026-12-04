@@ -30,7 +30,7 @@ Always use these names. Do not invent synonyms.
 | Venta rápida          | quick sale           |
 | Ajuste de inventario  | stock adjustment     |
 | Punto de recojo       | pickup point         |
-| Encomienda por flota  | bus parcel shipping  |
+| Envío por encomienda  | bus parcel shipping  |
 | Guía de envío         | shipping receipt     |
 | Pedido personalizado  | custom request       |
 | Mis mascotas          | my pets              |

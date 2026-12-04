@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { formatPrice } from '@shared/pipes/price';
 import { AdminOrder } from '../models/admin-order';
 import { DELIVERY_LABELS } from '@core/orders/customer-details';
+import { pickupPointTitle } from '@core/orders/pickup-point';
 
 export interface MessageLink {
   readonly label: string;
@@ -43,10 +44,14 @@ export class OrderCustomerPanel {
 
   protected readonly lines = computed(() => {
     const order = this.order();
+    const point = order.pickupPoint;
     const lines = [
       `${order.customerName} · ${order.customerPhone}`,
-      DELIVERY_LABELS[order.deliveryMethod],
+      point ? `Recojo en ${pickupPointTitle(point)}` : DELIVERY_LABELS[order.deliveryMethod],
     ];
+    if (point?.address) {
+      lines.push(`Dirección: ${point.address}`);
+    }
 
     if (order.deliveryMethod === 'bus_parcel') {
       lines.push(`Destino: ${order.destinationCity ?? ''} · Recibe: ${order.recipientName ?? ''}`);

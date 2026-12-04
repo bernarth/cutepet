@@ -1,4 +1,4 @@
-import { applyWhen, maxLength, pattern, schema, validate } from '@angular/forms/signals';
+import { applyWhen, maxLength, pattern, required, schema, validate } from '@angular/forms/signals';
 
 import { Database } from '@core/supabase/database.types';
 import { requiredText } from '@shared/forms/form-rules';
@@ -6,8 +6,8 @@ import { requiredText } from '@shared/forms/form-rules';
 export type DeliveryMethod = Database['public']['Enums']['delivery_method'];
 
 export const DELIVERY_LABELS: Readonly<Record<DeliveryMethod, string>> = {
-  pickup_point: 'Recojo en La Paz',
-  bus_parcel: 'Envío por flota',
+  pickup_point: 'Recojo en paquetería',
+  bus_parcel: 'Envío por encomienda',
 };
 
 /** Bolivian mobile: 8 digits starting with 6 or 7 */
@@ -36,6 +36,7 @@ export interface CustomerDetails {
   customerName: string;
   customerPhone: string;
   deliveryMethod: DeliveryMethod;
+  pickupPointId: number | null;
   destinationCity: string;
   recipientName: string;
   recipientIdNumber: string;
@@ -45,6 +46,7 @@ export const EMPTY_CUSTOMER_DETAILS: CustomerDetails = {
   customerName: '',
   customerPhone: '',
   deliveryMethod: 'pickup_point',
+  pickupPointId: null,
   destinationCity: '',
   recipientName: '',
   recipientIdNumber: '',
@@ -63,6 +65,11 @@ export const customerDetailsSchema = schema<CustomerDetails>((path) => {
   });
   applyWhen(
     path,
+    ({ valueOf }) => valueOf(path.deliveryMethod) === 'pickup_point',
+    (pickup) => required(pickup.pickupPointId, { message: 'Elige el punto de recojo' }),
+  );
+  applyWhen(
+    path,
     ({ valueOf }) => valueOf(path.deliveryMethod) === 'bus_parcel',
     (busParcel) => requiredText(busParcel.destinationCity, 'Escribe la ciudad de destino'),
   );
@@ -76,6 +83,7 @@ export interface CustomerDetailsRequest {
   readonly customer_name: string;
   readonly customer_phone: string;
   readonly delivery_method: DeliveryMethod;
+  readonly pickup_point_id?: number;
   readonly destination_city?: string;
   readonly recipient_name?: string;
   readonly recipient_id_number?: string;
@@ -93,7 +101,9 @@ export function toCustomerDetailsRequest(details: CustomerDetails): CustomerDeta
   };
 
   if (details.deliveryMethod === 'pickup_point') {
-    return request;
+    return details.pickupPointId === null
+      ? request
+      : { ...request, pickup_point_id: details.pickupPointId };
   }
 
   return {

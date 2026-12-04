@@ -7,10 +7,6 @@ const row = {
   qr_expires_on: '2026-11-20',
   validation_hours: 'Lunes a sábado de 9:00 a 20:00',
   store_whatsapp: '70000000',
-  pickup_address: 'Calle 21 de Calacoto',
-  pickup_hours: '15:00 a 19:00',
-  pickup_notice: 'Después de 1 semana se cobra un extra.',
-  pickup_fee: 2,
   free_pickup_min_items: 3,
   shipping_promo_enabled: false,
   shipping_promo_min_items: 3,
@@ -38,17 +34,6 @@ describe('toStoreSettings', () => {
     expect(toStoreSettings({ ...row, qr_image_path: null }, '2026-11-01').qrCheckoutAvailable).toBe(
       false,
     );
-  });
-
-  it('groups the pickup point data and the pickup rule', () => {
-    const settings = toStoreSettings(row, '2026-11-01');
-
-    expect(settings.pickup).toEqual({
-      address: 'Calle 21 de Calacoto',
-      hours: '15:00 a 19:00',
-      notice: 'Después de 1 semana se cobra un extra.',
-    });
-    expect(settings.pickupRule).toEqual({ fee: 2, freeFromUnits: 3 });
   });
 
   it('has a shipping promotion only when it is on', () => {

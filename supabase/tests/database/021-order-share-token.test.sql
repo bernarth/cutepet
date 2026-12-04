@@ -38,8 +38,8 @@ select isnt(:'web_token'::uuid, :'late_token'::uuid, 'each order gets its own to
 select tests.authenticate_as_anon();
 select is(
   (select array_agg(key order by key) from public.order_by_share_token(:'web_token') r, jsonb_object_keys(to_jsonb(r)) key),
-  array['code', 'created_at', 'delivery_method', 'items', 'items_total', 'pickup_fee', 'shipping_paid_by_store', 'status'],
-  'only the agreed fields, never name, phone, city, proof, receipt or cancel reason'
+  array['code', 'created_at', 'delivery_method', 'items', 'items_total', 'pickup_address', 'pickup_city', 'pickup_fee', 'pickup_hours', 'pickup_name', 'pickup_notice', 'shipping_paid_by_store', 'status'],
+  'only the agreed fields, plus the pickup point, never name, phone, destination city, proof, receipt or cancel reason'
 );
 select is((select r.code from public.order_by_share_token(:'web_token') r), (tests.order_row(:'web_order')).code,
   'the token finds its order');

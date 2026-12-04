@@ -1,9 +1,11 @@
 import { Service, inject } from '@angular/core';
 
-import { Tables, TablesUpdate } from '@core/supabase/database.types';
+import { toPickupPoint } from '@core/orders/pickup-point';
+import { Tables, TablesInsert, TablesUpdate } from '@core/supabase/database.types';
 import { storeImageUrl } from '@core/supabase/store-image-url';
 import { SUPABASE } from '@core/supabase/supabase.client';
 import { AppError, unwrap, unwrapNullable } from '@shared/data-access/supabase-result';
+import { AdminPickupPoint, OPEN_ORDER_STATUSES } from '../models/pickup-point-form';
 
 @Service()
 export class AdminSettingsRepository {
@@ -21,6 +23,47 @@ export class AdminSettingsRepository {
 
   async updateSettings(update: TablesUpdate<'settings'>): Promise<void> {
     unwrapNullable(await this.supabase.from('settings').update(update).eq('id', true));
+  }
+
+  /**
+   * @description Every point, active or not, with how many open orders use it
+   */
+  async listPickupPoints(): Promise<AdminPickupPoint[]> {
+    const [points, orders] = await Promise.all([
+      this.supabase.from('pickup_points').select('*').order('sort_order').order('name'),
+      this.supabase
+        .from('orders')
+        .select('pickup_point_id')
+        .in('status', OPEN_ORDER_STATUSES)
+        .not('pickup_point_id', 'is', null),
+    ]);
+    const openOrders = new Map<number, number>();
+    for (const { pickup_point_id: id } of unwrap(orders)) {
+      if (id !== null) {
+        openOrders.set(id, (openOrders.get(id) ?? 0) + 1);
+      }
+    }
+
+    return unwrap(points).map((row) => ({
+      ...toPickupPoint(row),
+      sortOrder: row.sort_order,
+      active: row.active,
+      openOrders: openOrders.get(row.id) ?? 0,
+    }));
+  }
+
+  /** Points are never deleted, only deactivated */
+  async savePickupPoint(id: number | null, columns: TablesInsert<'pickup_points'>): Promise<void> {
+    const pickupPoints = this.supabase.from('pickup_points');
+    unwrapNullable(
+      await (id === null
+        ? pickupPoints.insert(columns)
+        : pickupPoints.update(columns).eq('id', id)),
+    );
+  }
+
+  async setPickupPointActive(id: number, active: boolean): Promise<void> {
+    unwrapNullable(await this.supabase.from('pickup_points').update({ active }).eq('id', id));
   }
 
   /**

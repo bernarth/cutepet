@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CartLine } from '@core/cart/cart-line';
 import { RUNTIME_CONFIG, RuntimeConfig } from '@core/config/runtime-config';
+import { PickupPoint } from '@core/orders/pickup-point';
 import { SettingsRepository } from '@core/settings/settings.repository';
 import { StoreSettings } from '@core/settings/store-settings';
 import { CartStore } from '@core/cart/cart.store';
@@ -26,11 +27,22 @@ const settings: StoreSettings = {
   qrImagePath: null,
   validationHours: '',
   storeWhatsapp: '70000000',
-  pickup: { address: '', hours: '', notice: '' },
-  pickupRule: { fee: 2, freeFromUnits: 3 },
+  freePickupFromUnits: 3,
   shippingPromo: null,
   sizeToleranceCm: 2,
 };
+
+const central: PickupPoint = {
+  id: 1,
+  name: 'Paquetería Central',
+  city: 'La Paz',
+  address: '',
+  hours: '',
+  notice: '',
+  fee: 2,
+};
+const ceja: PickupPoint = { ...central, id: 2, name: 'Paquetería Ceja', city: 'El Alto', fee: 3 };
+let points: PickupPoint[] = [];
 
 function line(variantId: number, productName: string, quantity = 1): CartLine {
   return { variantId, quantity, productName, sizeLabel: '1' };
@@ -61,7 +73,10 @@ async function setUp(lines: readonly CartLine[], findVariants: CartRepository['f
       { provide: PLATFORM_ID, useValue: 'browser' },
       { provide: RUNTIME_CONFIG, useValue: runtimeConfig },
       { provide: CartRepository, useValue: { findVariants } },
-      { provide: SettingsRepository, useValue: { getStoreSettings: async () => settings } },
+      {
+        provide: SettingsRepository,
+        useValue: { getStoreSettings: async () => settings, getPickupPoints: async () => points },
+      },
       CartCheckStore,
     ],
   });
@@ -78,7 +93,10 @@ function storedLines(): CartLine[] {
 }
 
 describe('CartCheckStore', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    points = [central, ceja];
+  });
 
   it('removes a sold piece and says so', async () => {
     const { check, cart } = await setUp([coat, dress], async () => [variant(1, 1, 1)]);
@@ -131,6 +149,29 @@ describe('CartCheckStore', () => {
     expect(reopened.delivery()).toBe('bus_parcel');
     expect(cart.delivery()).toBe('bus_parcel');
     expect(localStorage.getItem(STORAGE_KEY)).not.toContain('bus_parcel');
+  });
+
+  it('charges the fee of the chosen point, the first one until the customer picks', async () => {
+    const { check } = await setUp([coat], async () => [variant(1, 1, 1)]);
+
+    expect(check.pickupPoint()).toBe(central);
+    expect(check.pickupFee()).toBe(2);
+
+    check.pickupPointId.set(ceja.id);
+    TestBed.tick();
+
+    expect(check.pickupFee()).toBe(3);
+    const message = decodeURIComponent(check.whatsappUrl()?.split('text=')[1] ?? '');
+    expect(message).toContain('Entrega: recojo en El Alto · Paquetería Ceja (Bs 3 al recoger)');
+  });
+
+  it('offers only bus parcel shipping when no pickup point is active', async () => {
+    points = [];
+    const { check } = await setUp([coat], async () => [variant(1, 1, 1)]);
+    TestBed.tick();
+
+    expect(check.pickupPoint()).toBeNull();
+    expect(check.delivery()).toBe('bus_parcel');
   });
 
   it('ignores a slower older check that answers after a newer one', async () => {

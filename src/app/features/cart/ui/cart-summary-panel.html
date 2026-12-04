@@ -6,9 +6,18 @@
   [value]="delivery()"
   (change)="delivery.set($event.value)"
 >
-  <mat-radio-button value="pickup_point">{{ pickupText() }}</mat-radio-button>
+  @if (pickupPoints().length) {
+    <mat-radio-button value="pickup_point">Recojo en paquetería</mat-radio-button>
+  }
   <mat-radio-button value="bus_parcel">{{ busParcelText() }}</mat-radio-button>
 </mat-radio-group>
+<cp-pickup-point-choice
+  [points]="shownPickupPoints()"
+  [chosen]="pickupPoint()"
+  [isFree]="isPickupFree()"
+  [freeFromUnits]="freePickupFromUnits()"
+  (choose)="pickupPointId.set($event)"
+/>
 @if (shippingPromo(); as promo) {
   <p class="promo">{{ promo.text }}</p>
 }

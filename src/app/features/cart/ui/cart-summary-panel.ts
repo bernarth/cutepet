@@ -2,15 +2,16 @@ import { Component, computed, input, model, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
 
-import { PickupRule } from '@core/cart/cart-summary';
 import { DeliveryMethod } from '@core/orders/customer-details';
-import { busParcelPayerText, pickupRuleText } from '../models/delivery';
+import { PickupPoint } from '@core/orders/pickup-point';
+import { busParcelPayerText } from '../models/delivery';
 import { ShippingPromoNotice } from '../models/qr-checkout';
 import { CheckoutBar } from './checkout-bar';
+import { PickupPointChoice } from './pickup-point-choice';
 
 @Component({
   selector: 'cp-cart-summary-panel',
-  imports: [MatButtonModule, MatRadioModule, CheckoutBar],
+  imports: [MatButtonModule, MatRadioModule, CheckoutBar, PickupPointChoice],
   templateUrl: './cart-summary-panel.html',
   styles: `
     :host {
@@ -52,8 +53,9 @@ import { CheckoutBar } from './checkout-bar';
 export class CartSummaryPanel {
   readonly total = input.required<number>();
   readonly units = input.required<number>();
-  readonly pickupRule = input.required<PickupRule>();
-  readonly pickupFee = input.required<number>();
+  readonly pickupPoints = input.required<readonly PickupPoint[]>();
+  readonly pickupPoint = input.required<PickupPoint | null>();
+  readonly freePickupFromUnits = input.required<number>();
   readonly whatsappUrl = input.required<string | null>();
   readonly hasReserved = input.required<boolean>();
   readonly allReservedByYou = input.required<boolean>();
@@ -62,12 +64,14 @@ export class CartSummaryPanel {
   readonly shippingPromo = input.required<ShippingPromoNotice | null>();
   readonly hasDeliveryCost = input.required<boolean>();
   readonly delivery = model.required<DeliveryMethod>();
+  readonly pickupPointId = model.required<number | null>();
   readonly ordered = output();
   readonly recheck = output();
   readonly payWithQr = output();
 
-  protected readonly pickupText = computed(() =>
-    pickupRuleText(this.pickupRule(), this.pickupFee()),
+  protected readonly isPickupFree = computed(() => this.units() >= this.freePickupFromUnits());
+  protected readonly shownPickupPoints = computed(() =>
+    this.delivery() === 'pickup_point' ? this.pickupPoints() : [],
   );
   protected readonly hints = computed(() => {
     const hints: string[] = [];
@@ -93,7 +97,7 @@ export class CartSummaryPanel {
   );
   protected readonly busParcelText = computed(() =>
     this.shippingPromo()?.paidByStore
-      ? 'Envío por flota a otro departamento'
-      : `Envío por flota a otro departamento: ${busParcelPayerText(false)}`,
+      ? 'Envío por encomienda a otro departamento'
+      : `Envío por encomienda a otro departamento: ${busParcelPayerText(false)}`,
   );
 }

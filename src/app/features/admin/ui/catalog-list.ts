@@ -10,7 +10,7 @@ export interface CatalogListRow {
 }
 
 /**
- * @description One list for categories, pet types and sizes: edit, deactivate or activate again. Nothing is deleted
+ * @description One list for categories, pet types, sizes and pickup points: edit, deactivate or activate again. Nothing is deleted
  */
 @Component({
   selector: 'cp-catalog-list',
@@ -23,7 +23,7 @@ export interface CatalogListRow {
             <p class="title">
               {{ row.title }}
               @if (!row.active) {
-                <span class="badge">Inactiva</span>
+                <span class="badge">{{ inactiveLabel() }}</span>
               }
             </p>
             <p class="detail">{{ row.detail }}</p>
@@ -101,6 +101,7 @@ export interface CatalogListRow {
 })
 export class CatalogList {
   readonly rows = input.required<readonly CatalogListRow[]>();
+  readonly inactiveLabel = input('Inactiva');
   readonly edit = output<number>();
   readonly toggleActive = output<number>();
 }

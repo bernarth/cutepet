@@ -13,6 +13,7 @@ export const AUDIT_ENTITIES: readonly AuditEntity[] = [
   { table: 'variants', label: 'Tallas de prendas' },
   { table: 'product_photos', label: 'Fotos' },
   { table: 'settings', label: 'Configuración' },
+  { table: 'pickup_points', label: 'Puntos de recojo' },
   { table: 'categories', label: 'Categorías' },
   { table: 'pet_types', label: 'Tipos de mascota' },
   { table: 'sizes', label: 'Tabla de tallas' },

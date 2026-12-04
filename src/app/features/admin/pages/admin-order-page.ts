@@ -93,11 +93,7 @@ export class AdminOrderPage {
   protected readonly messages = computed(() => {
     const order = this.store.order();
     return order
-      ? messagesFor(
-          order,
-          this.store.pickupInfo(),
-          orderLinkUrl(this.siteUrl, order.shareToken),
-        ).map((message) => ({
+      ? messagesFor(order, orderLinkUrl(this.siteUrl, order.shareToken)).map((message) => ({
           label: message.label,
           url: whatsappLink(order.customerPhone, message.text),
         }))

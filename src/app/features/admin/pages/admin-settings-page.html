@@ -18,40 +18,22 @@
     </section>
 
     <section class="panel" aria-labelledby="settings-pickup">
-      <h2 id="settings-pickup">Recojo en La Paz</h2>
-      <mat-form-field appearance="outline">
-        <mat-label>Dirección</mat-label>
-        <textarea matInput rows="2" [formField]="form.pickupAddress"></textarea>
-        <mat-error>{{ form.pickupAddress().errors()[0]?.message }}</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Horario de atención</mat-label>
-        <input matInput [formField]="form.pickupHours" />
-        <mat-error>{{ form.pickupHours().errors()[0]?.message }}</mat-error>
-      </mat-form-field>
+      <h2 id="settings-pickup">Puntos de recojo</h2>
+      <cp-pickup-points-list
+        [points]="store.pickupPoints()"
+        (edit)="editPickupPoint($event)"
+        (toggleActive)="togglePickupPoint($event)"
+      />
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Aviso del punto de recojo</mat-label>
-        <textarea matInput rows="2" [formField]="form.pickupNotice"></textarea>
-        <mat-hint>Por ejemplo, el cobro extra después de una semana.</mat-hint>
-        <mat-error>{{ form.pickupNotice().errors()[0]?.message }}</mat-error>
+        <mat-label>Recojo gratis desde (prendas)</mat-label>
+        <input matInput type="number" inputmode="numeric" [formField]="form.freePickupMinItems" />
+        <mat-hint>La misma regla para todos los puntos. Se guarda con Guardar cambios.</mat-hint>
+        <mat-error>{{ form.freePickupMinItems().errors()[0]?.message }}</mat-error>
       </mat-form-field>
-      <div class="pair">
-        <mat-form-field appearance="outline">
-          <mat-label>Costo del recojo</mat-label>
-          <span matTextPrefix>Bs&nbsp;</span>
-          <input matInput type="number" inputmode="decimal" [formField]="form.pickupFee" />
-          <mat-error>{{ form.pickupFee().errors()[0]?.message }}</mat-error>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Gratis desde (prendas)</mat-label>
-          <input matInput type="number" inputmode="numeric" [formField]="form.freePickupMinItems" />
-          <mat-error>{{ form.freePickupMinItems().errors()[0]?.message }}</mat-error>
-        </mat-form-field>
-      </div>
     </section>
 
     <section class="panel" aria-labelledby="settings-shipping">
-      <h2 id="settings-shipping">Envío por flota</h2>
+      <h2 id="settings-shipping">Envío por encomienda</h2>
       <mat-slide-toggle [formField]="form.shippingPromoEnabled">
         CutePet paga el envío como promoción
       </mat-slide-toggle>
