@@ -22,7 +22,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 | Backend       | Supabase free: Postgres + RLS, Auth (anonymous + Google), Storage, Edge Functions                     |
 | Notifications | Edge Function `notify` → Telegram and email (multiple recipients)                                     |
 | AI            | Out of the MVP. Later: OpenRouter vision model inside `notify`                                        |
-| Keep-alive    | Free scheduled job (e.g. GitHub Action) that queries Supabase daily so the free project is not paused |
+| Keep-alive    | To confirm in step 10: a free scheduled job (e.g. GitHub Action) that queries Supabase daily, or none |
 
 ## Roles and audit
 
@@ -143,19 +143,21 @@ Payment gateway, invoicing, WhatsApp Business API, AI payment check (until enabl
 6. ~~Full QR checkout~~ (done)
 7. ~~Notifications: `notify` Edge Function + `notification_channels`~~ (done, Telegram only)
 8. ~~Account, my pets, custom request page (WhatsApp only)~~ (done)
-9. Home: featured products and categories
-10. Keep-alive job, domain and launch
+9. ~~Home: featured products and categories, pickup points page~~ (done)
+10. Domain and launch (keep-alive job to confirm)
 11. (Optional) AI proof check with OpenRouter
 
 ## Current status
 
-> Updated on 2026-12-03.
+> Updated on 2026-12-04.
 
-- Steps 1 to 8 are done and deployed to QA. Step 7 sends Telegram alerts only; email notifications (Resend, sending from an `avisos.<dominio>` subdomain) come later.
-- The QA project has every migration up to `20261204000100_pickup_points`. No migrations are pending.
+- Steps 1 to 9 are done and deployed to QA. Step 7 sends Telegram alerts only; email notifications (Resend, sending from an `avisos.<dominio>` subdomain) come later.
+- The QA project has every migration up to `20261204015543_pickup_point_links`. No migrations are pending.
 - The remote QA setup is complete: the Turnstile widget, the Supabase captcha, anonymous sign-ins and the `TURNSTILE_SITE_KEY` variable in Coolify; the `TELEGRAM_BOT_TOKEN` secret, the `notify` function and the Vault values `notify_url` and `site_url`; the Google provider and manual linking (`docs/deploy.md`).
 - Step 8 was phone tested in Chrome on iPhone and Android: admin sign-in, guest QR checkout and coming back, linking a guest to a new and to an existing Google account, order links, my pets and the pickup points. iPhone Safari is still untested (step 10 checklist).
-- Step 9 (home, and the pickup points page) is next. See "Step 9: planned" below.
+- Step 9 was phone tested on QA: a QR pickup order at each of the 3 points and a quick sale with pickup, the Google Maps and TikTok buttons on `/puntos-de-recojo` with the header and cart links, featured products on home and the newest products fallback, and the Perro, Gato and category buttons opening the filtered catalog.
+- The home hero still shows the placeholder photo until the owner sends a vertical one.
+- Step 10 (launch) is next. The keep-alive job is an open decision, see "Step 10: launch checklist".
 
 ## Later refinements
 
@@ -265,7 +267,7 @@ Small items that do not block the next steps.
 - Hosting the SSR app is handled by the owner: a Docker image on the owner's VPS with Coolify, behind Cloudflare (`docs/deploy.md`). Only the domain is paid.
 - Configuration is read from environment variables when the server starts (`SITE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TURNSTILE_SITE_KEY`, `NG_ALLOWED_HOSTS`, `NO_INDEX`), so one image serves QA and production. The browser gets them from `/runtime-config.js`, so they must never include a secret.
 - Angular SSR answers only the hosts in `NG_ALLOWED_HOSTS`, so that variable must list the production domain (and `www` if used).
-- The free Supabase project pauses after a week without activity. A free scheduled job (e.g. a GitHub Action) queries it daily to keep it alive (step 10).
+- The free Supabase project pauses after a week without activity. Whether to add a keep-alive job is decided in step 10.
 
 ### Scope and workflow of step 2
 
@@ -574,13 +576,13 @@ Custom requests vary too much (quantities, several sizes, different sizes per it
 
 My pets stay as they are: they only fill the size calculator.
 
-### Step 9: planned
+### Step 9: home and pickup points page
 
-> Recorded on 2026-12-03. Built on 2026-12-03, not yet in QA.
+> Decided on 2026-12-03. Built and deployed to QA on 2026-12-04.
 
-- **Home:** done. It lives in the catalog feature (`features/catalog/pages/home-page.ts`) because it reuses the product grid. Hero with title "Ropa hecha a mano para tu mascota", subtitle "Hecha en La Paz. Pide por WhatsApp o paga con QR." and "Ver catálogo"; the photo is a placeholder (`public/images/home-hero.svg`) until the owner sends a vertical one. "Busca por": buttons for pet types, then categories, with the same rule as the catalog filters, linking to `/catalogo?mascota=` or `?categoria=`. "Destacadas": up to 6 products marked "Destacar en el inicio" in the admin product form (`is_featured`), newest first, sold out ones hidden, reserved ones last with the soft badge. With none featured in stock, the 6 newest products in stock are shown instead. Last, the line "¿Buscas algo a medida? Escríbenos" to `/personalizado`.
-- **Pickup points page `/puntos-de-recojo`:** done. Public, linked from the header ("Puntos de recojo", side menu on mobile) and from the cart's pickup block ("Conoce nuestros puntos de recojo"). Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (`maps_url`, `video_url` on `pickup_points`, empty or one `https://` link), edited in the pickup point form. Links only, no embedded video. A point without links shows no buttons.
-- **Pickup follow up migration:** done (`20261204015324_pickup_points_cleanup`). The old pickup columns of settings are gone, and a pickup order without a point is rejected with `PICKUP_POINT_UNAVAILABLE`.
+- **Home:** it lives in the catalog feature (`features/catalog/pages/home-page.ts`) because it reuses the product grid. Hero with title "Ropa hecha a mano para tu mascota", subtitle "Hecha en La Paz. Pide por WhatsApp o paga con QR." and "Ver catálogo"; the photo is a placeholder (`public/images/home-hero.svg`) until the owner sends a vertical one. "Busca por": buttons for pet types, then categories, with the same rule as the catalog filters, linking to `/catalogo?mascota=` or `?categoria=`. "Destacadas": up to 6 products marked "Destacar en el inicio" in the admin product form (`is_featured`), newest first, sold out ones hidden, reserved ones last with the soft badge. With none featured in stock, the 6 newest products in stock are shown instead. Last, the line "¿Buscas algo a medida? Escríbenos" to `/personalizado`.
+- **Pickup points page `/puntos-de-recojo`:** public, linked from the header ("Puntos de recojo", side menu on mobile) and from the cart's pickup block ("Conoce nuestros puntos de recojo"). Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (`maps_url`, `video_url` on `pickup_points`, empty or one `https://` link), edited in the pickup point form. Links only, no embedded video. A point without links shows no buttons.
+- **Pickup follow up migration** (`20261204015324_pickup_points_cleanup`): The old pickup columns of settings are gone, and a pickup order without a point is rejected with `PICKUP_POINT_UNAVAILABLE`.
 
 ### Step 10: launch checklist
 
@@ -598,5 +600,5 @@ Commands and dashboard paths are in `docs/deploy.md`.
 10. The owner signs in with Google once, then add the admin row (`insert into public.user_roles ...`, see "Local admin user") and sign out and in again.
 11. On an iPhone with Safari, test sign-in, a guest QR checkout and linking a guest to Google before launch.
 12. Turn noindex off: `NO_INDEX=false`, redeploy, and check that `/robots.txt` allows everything and responses have no `x-robots-tag`.
-13. Point the keep-alive job to the production project.
+13. Keep-alive (to confirm): the free project pauses after 7 days without activity, and restoring it is manual from the dashboard. The owner is considering no job, because weekday live streams bring daily traffic and weekends are only 2 days. Risk: a long break (holidays, a pause in live streams) with no visits. If a job is kept, it queries the production project daily.
 14. Upload product photos from the owner's phone (gallery and camera) on the deployed site.
