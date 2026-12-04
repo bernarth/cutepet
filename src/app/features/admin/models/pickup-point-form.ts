@@ -1,4 +1,13 @@
-import { max, maxLength, min, required, schema, validate } from '@angular/forms/signals';
+import {
+  SchemaPath,
+  max,
+  maxLength,
+  min,
+  pattern,
+  required,
+  schema,
+  validate,
+} from '@angular/forms/signals';
 
 import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 import { OrderStatus } from '@core/orders/order-status';
@@ -29,6 +38,8 @@ export interface PickupPointFormModel {
   notice: string;
   fee: number | null;
   sortOrder: number | null;
+  mapsUrl: string;
+  videoUrl: string;
 }
 
 /** Same limits as the pickup_points table */
@@ -53,7 +64,17 @@ export const pickupPointFormSchema = schema<PickupPointFormModel>((path) => {
   required(path.sortOrder, { message: 'Escribe el orden' });
   min(path.sortOrder, 0, { message: 'No puede ser negativo' });
   maxDecimals(path.sortOrder, 0);
+  optionalHttpsLink(path.mapsUrl);
+  optionalHttpsLink(path.videoUrl);
 });
+
+/** Same rule as the table: empty, or one https link with no spaces */
+function optionalHttpsLink(path: SchemaPath<string>): void {
+  maxLength(path, 500, { message: 'Máximo 500 caracteres' });
+  pattern(path, /^\s*(https:\/\/\S+)?\s*$/, {
+    message: 'Pega el enlace completo, que empiece con https://',
+  });
+}
 
 export function pickupPointFormFrom(
   point: AdminPickupPoint | null,
@@ -68,6 +89,8 @@ export function pickupPointFormFrom(
         notice: point.notice,
         fee: point.fee,
         sortOrder: point.sortOrder,
+        mapsUrl: point.mapsUrl,
+        videoUrl: point.videoUrl,
       }
     : {
         name: '',
@@ -77,6 +100,8 @@ export function pickupPointFormFrom(
         notice: '',
         fee: null,
         sortOrder: nextSortOrder,
+        mapsUrl: '',
+        videoUrl: '',
       };
 }
 
@@ -89,6 +114,8 @@ export function toPickupPointColumns(model: PickupPointFormModel): TablesInsert<
     notice: model.notice.trim(),
     fee: model.fee ?? 0,
     sort_order: model.sortOrder ?? 0,
+    maps_url: model.mapsUrl.trim(),
+    video_url: model.videoUrl.trim(),
   };
 }
 

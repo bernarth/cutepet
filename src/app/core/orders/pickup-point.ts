@@ -9,16 +9,20 @@ export interface PickupPoint {
   readonly hours: string;
   readonly notice: string;
   readonly fee: number;
+  /** Empty when the owner added no link */
+  readonly mapsUrl: string;
+  readonly videoUrl: string;
 }
 
 /** The copy of the point an order keeps, so later edits never change it */
-export type OrderPickupPoint = Omit<PickupPoint, 'id' | 'fee'>;
+export type OrderPickupPoint = Omit<PickupPoint, 'id' | 'fee' | 'mapsUrl' | 'videoUrl'>;
 
-export const PICKUP_POINT_COLUMNS = 'id, name, city, address, hours, notice, fee' as const;
+export const PICKUP_POINT_COLUMNS =
+  'id, name, city, address, hours, notice, fee, maps_url, video_url' as const;
 
 export type PickupPointRow = Pick<
   Tables<'pickup_points'>,
-  'id' | 'name' | 'city' | 'address' | 'hours' | 'notice' | 'fee'
+  'id' | 'name' | 'city' | 'address' | 'hours' | 'notice' | 'fee' | 'maps_url' | 'video_url'
 >;
 
 /** The pickup columns of an order. All of them are null for bus parcel orders */
@@ -31,7 +35,8 @@ export interface OrderPickupRow {
 }
 
 export function toPickupPoint(row: PickupPointRow): PickupPoint {
-  return { ...row, fee: Number(row.fee) };
+  const { maps_url: mapsUrl, video_url: videoUrl, ...point } = row;
+  return { ...point, fee: Number(row.fee), mapsUrl, videoUrl };
 }
 
 export function toOrderPickupPoint(row: OrderPickupRow): OrderPickupPoint | null {

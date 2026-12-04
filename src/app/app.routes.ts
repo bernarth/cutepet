@@ -51,6 +51,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'puntos-de-recojo',
+        title: 'Puntos de recojo - CutePet',
+        loadComponent: () =>
+          import('@features/pickup-points/pages/pickup-points-page').then(
+            (m) => m.PickupPointsPage,
+          ),
+      },
+      {
         path: 'ingresar/google',
         title: 'Ingresar con Google - CutePet',
         loadComponent: () =>

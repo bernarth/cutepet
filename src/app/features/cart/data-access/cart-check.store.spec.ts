@@ -40,6 +40,8 @@ const central: PickupPoint = {
   hours: '',
   notice: '',
   fee: 2,
+  mapsUrl: '',
+  videoUrl: '',
 };
 const ceja: PickupPoint = { ...central, id: 2, name: 'Paquetería Ceja', city: 'El Alto', fee: 3 };
 let points: PickupPoint[] = [];

@@ -161,14 +161,14 @@ isOneToOne: false
                   ]
                 },"pickup_points": {
                   Row: {
-                    "active": boolean,"address": string,"city": string,"created_at": string,"fee": number,"hours": string,"id": number,"name": string,"notice": string,"sort_order": number
+                    "active": boolean,"address": string,"city": string,"created_at": string,"fee": number,"hours": string,"id": number,"maps_url": string,"name": string,"notice": string,"sort_order": number,"video_url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"address"?: string,"city": string,"created_at"?: string,"fee": number,"hours"?: string,"id"?: never,"name": string,"notice"?: string,"sort_order"?: number
+                    "active"?: boolean,"address"?: string,"city": string,"created_at"?: string,"fee": number,"hours"?: string,"id"?: never,"maps_url"?: string,"name": string,"notice"?: string,"sort_order"?: number,"video_url"?: string
                   }
                   Update: {
-                    "active"?: boolean,"address"?: string,"city"?: string,"created_at"?: string,"fee"?: number,"hours"?: string,"id"?: never,"name"?: string,"notice"?: string,"sort_order"?: number
+                    "active"?: boolean,"address"?: string,"city"?: string,"created_at"?: string,"fee"?: number,"hours"?: string,"id"?: never,"maps_url"?: string,"name"?: string,"notice"?: string,"sort_order"?: number,"video_url"?: string
                   }
                   Relationships: [
                     

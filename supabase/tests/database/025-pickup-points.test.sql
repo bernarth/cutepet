@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 select tests.set_settings('{"qr_checkout_enabled": true, "qr_image_path": "qr/test.png", "qr_expires_on": null, "free_pickup_min_items": 3}');
 
@@ -48,6 +48,15 @@ select is(
   (select (new_data ->> 'fee')::numeric from public.audit_log
    where table_name = 'pickup_points' and record_id = :closed_point::text and action = 'update'),
   3.5, 'point changes are audited');
+
+select tests.authenticate_as(:'admin_id', true);
+select lives_ok(
+  format($$update public.pickup_points set maps_url = 'https://maps.app.goo.gl/abc', video_url = 'https://vm.tiktok.com/abc' where id = %s$$, :closed_point),
+  'the admin adds the map and video links');
+select throws_ok(
+  format($$update public.pickup_points set maps_url = 'javascript:alert(1)' where id = %s$$, :closed_point), '23514', null,
+  'links must be https, so they never run code in the page');
+select tests.clear_authentication();
 
 -- Orders keep their own copy of the point
 

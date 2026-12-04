@@ -9,6 +9,8 @@ const point = (id: number, name: string, city: string, fee: number): PickupPoint
   hours: '',
   notice: '',
   fee,
+  mapsUrl: '',
+  videoUrl: '',
 });
 
 const central = point(1, 'Paquetería Central', 'La Paz', 2);

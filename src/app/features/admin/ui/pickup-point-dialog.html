@@ -37,6 +37,18 @@
       <mat-error>{{ form.fee().errors()[0]?.message }}</mat-error>
     </mat-form-field>
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Enlace de Google Maps (opcional)</mat-label>
+      <input matInput type="url" inputmode="url" autocomplete="off" [formField]="form.mapsUrl" />
+      <mat-hint>Muestra el botón "Abrir en Google Maps"</mat-hint>
+      <mat-error>{{ form.mapsUrl().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Video de TikTok (opcional)</mat-label>
+      <input matInput type="url" inputmode="url" autocomplete="off" [formField]="form.videoUrl" />
+      <mat-hint>Muestra el botón "Ver cómo llegar"</mat-hint>
+      <mat-error>{{ form.videoUrl().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Orden en la lista</mat-label>
       <input matInput type="number" inputmode="numeric" [formField]="form.sortOrder" />
       <mat-hint>Los números menores aparecen primero</mat-hint>

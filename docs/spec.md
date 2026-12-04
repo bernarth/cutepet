@@ -35,17 +35,18 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 ## Pages
 
-| Route             | Page                                                     | Render |
-| ----------------- | -------------------------------------------------------- | ------ |
-| `/`               | Home: hero photo, categories, featured products          | Server |
-| `/catalogo`       | Grid with filters (pet type, category, size)             | Server |
-| `/catalogo/:slug` | Product: photos, size, "¿Cuál es su talla?", add to cart | Server |
-| `/carrito`        | Summary + "Pagar con QR" / "Pedir por WhatsApp"          | Client |
-| `/pagar`          | QR, amount, order code, countdown, upload proof          | Client |
-| `/guia-de-tallas` | How to measure + size table + size calculator            | Server |
-| `/personalizado`  | Made to measure: WhatsApp link with photos and measures  | Server |
-| `/mi-cuenta`      | Orders, order status by link, my pets                    | Client |
-| `/admin`          | Admin panel                                              | Client |
+| Route               | Page                                                     | Render |
+| ------------------- | -------------------------------------------------------- | ------ |
+| `/`                 | Home: hero photo, categories, featured products          | Server |
+| `/catalogo`         | Grid with filters (pet type, category, size)             | Server |
+| `/catalogo/:slug`   | Product: photos, size, "¿Cuál es su talla?", add to cart | Server |
+| `/carrito`          | Summary + "Pagar con QR" / "Pedir por WhatsApp"          | Client |
+| `/pagar`            | QR, amount, order code, countdown, upload proof          | Client |
+| `/guia-de-tallas`   | How to measure + size table + size calculator            | Server |
+| `/personalizado`    | Made to measure: WhatsApp link with photos and measures  | Server |
+| `/puntos-de-recojo` | Active pickup points with map and video links            | Server |
+| `/mi-cuenta`        | Orders, order status by link, my pets                    | Client |
+| `/admin`            | Admin panel                                              | Client |
 
 "Server" pages must set Open Graph tags (image, name, price) for WhatsApp link previews.
 
@@ -578,7 +579,7 @@ My pets stay as they are: they only fill the size calculator.
 > Recorded on 2026-12-03. Not built.
 
 - **Home:** featured products and categories (build order).
-- **Pickup points page `/puntos-de-recojo`:** public, linked from the cart's pickup block with "Conoce nuestros puntos de recojo". Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (new columns on `pickup_points`), edited in the pickup point form. Links only, no embedded video.
+- **Pickup points page `/puntos-de-recojo`:** done. Public, linked from the header ("Puntos de recojo", side menu on mobile) and from the cart's pickup block ("Conoce nuestros puntos de recojo"). Lists each active point with city, name, address, hours and notice, an "Abrir en Google Maps" button and a "Ver cómo llegar" button to a TikTok video. Both links are optional per point (`maps_url`, `video_url` on `pickup_points`, empty or one `https://` link), edited in the pickup point form. Links only, no embedded video. A point without links shows no buttons.
 - **Pickup follow up migration:** done (`20261204015324_pickup_points_cleanup`). The old pickup columns of settings are gone, and a pickup order without a point is rejected with `PICKUP_POINT_UNAVAILABLE`.
 
 ### Step 10: launch checklist

@@ -21,6 +21,8 @@ const point: AdminPickupPoint = {
   hours: 'Lun a vie 8:00 a 17:00',
   notice: '',
   fee: 3,
+  mapsUrl: '',
+  videoUrl: '',
   sortOrder: 1,
   active: true,
   openOrders: 0,
@@ -32,7 +34,12 @@ function errorsOf(model: PickupPointFormModel) {
     pointForm[field]()
       .errors()
       .map((error) => error.message);
-  return { valid: pointForm().valid(), name: messages('name'), fee: messages('fee') };
+  return {
+    valid: pointForm().valid(),
+    name: messages('name'),
+    fee: messages('fee'),
+    mapsUrl: messages('mapsUrl'),
+  };
 }
 
 describe('pickup point form', () => {
@@ -56,15 +63,26 @@ describe('pickup point form', () => {
     expect(errorsOf({ ...model, fee: 0 }).valid).toBe(true);
   });
 
+  it('takes the map and video links only as full https links', () => {
+    const model = pickupPointFormFrom(point, 5);
+    const linkError = ['Pega el enlace completo, que empiece con https://'];
+
+    expect(errorsOf({ ...model, mapsUrl: 'maps.app.goo.gl/abc' }).mapsUrl).toEqual(linkError);
+    expect(errorsOf({ ...model, mapsUrl: 'javascript:alert(1)' }).mapsUrl).toEqual(linkError);
+    expect(errorsOf({ ...model, mapsUrl: ' https://maps.app.goo.gl/abc ' }).valid).toBe(true);
+  });
+
   it('saves trimmed values', () => {
     const columns = toPickupPointColumns({
       ...pickupPointFormFrom(point, 5),
       name: '  Paquetería Ceja ',
+      videoUrl: ' https://vm.tiktok.com/abc ',
     });
 
     expect(columns.name).toBe('Paquetería Ceja');
     expect(columns.fee).toBe(3);
     expect(columns.sort_order).toBe(1);
+    expect(columns.video_url).toBe('https://vm.tiktok.com/abc');
   });
 });
 

@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatRadioModule } from '@angular/material/radio';
+import { RouterLink } from '@angular/router';
 
 import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 
@@ -9,7 +10,7 @@ import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
  */
 @Component({
   selector: 'cp-pickup-point-choice',
-  imports: [MatRadioModule],
+  imports: [MatRadioModule, RouterLink],
   host: { '[style.display]': "points().length ? 'flex' : 'none'" },
   template: `
     @if (options().length > 1) {
@@ -27,6 +28,7 @@ import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
       <p>{{ option.text }}</p>
     }
     <p class="hint">{{ feeText() }}</p>
+    <a class="more" routerLink="/puntos-de-recojo">Conoce nuestros puntos de recojo</a>
   `,
   styles: `
     :host {
@@ -49,6 +51,12 @@ import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
     .hint {
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface-variant);
+    }
+    .more {
+      align-self: flex-start;
+      padding-block: var(--cp-space-xs);
+      font: var(--mat-sys-body-medium);
+      color: var(--mat-sys-primary);
     }
   `,
 })
