@@ -59,6 +59,12 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'privacidad',
+        title: 'Política de privacidad - CutePet',
+        loadComponent: () =>
+          import('@features/privacy/pages/privacy-page').then((m) => m.PrivacyPage),
+      },
+      {
         path: 'ingresar/google',
         title: 'Ingresar con Google - CutePet',
         loadComponent: () =>

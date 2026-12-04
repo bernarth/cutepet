@@ -1,0 +1,77 @@
+<cp-page-header
+  title="Política de privacidad"
+  subtitle="Última actualización: 4 de diciembre de 2026"
+/>
+<cp-loading-bar [active]="store.isLoading()" />
+
+<p>
+  En CutePet (La Paz, Bolivia) usamos tus datos solo para atender tus pedidos. Aquí te contamos qué
+  datos guardamos, para qué y cómo puedes pedir que los borremos.
+</p>
+
+<h2>Qué datos guardamos</h2>
+<ul>
+  <li>
+    <strong>Tu pedido:</strong> nombre, celular, las prendas y el método de entrega. Si eliges el
+    punto de recojo, guardamos el punto. Si eliges el envío por encomienda, guardamos la ciudad de
+    destino, el nombre de quien recibe y su carnet si la empresa de transporte lo pide.
+  </li>
+  <li>
+    <strong>Pagos con QR:</strong> la foto del comprobante que subes. No vemos ni guardamos datos de
+    tu tarjeta ni de tu cuenta bancaria.
+  </li>
+  <li><strong>Envíos:</strong> la foto de la guía de envío que adjuntamos a tu pedido.</li>
+  <li>
+    <strong>Si ingresas con Google:</strong> tu nombre y tu correo. Google solo nos confirma quién
+    eres. No tenemos acceso a tu contraseña, a tus contactos ni a nada más de tu cuenta.
+  </li>
+  <li>
+    <strong>Mis mascotas:</strong> el nombre, el tipo y las medidas que guardes de tus mascotas.
+  </li>
+  <li>
+    <strong>En tu dispositivo:</strong> tu carrito y tu sesión se guardan en el navegador para que
+    no se pierdan al cerrar la página.
+  </li>
+</ul>
+
+<h2>Para qué los usamos</h2>
+<p>
+  Solo para preparar y entregar tu pedido, confirmar tu pago, avisarte cómo va tu pedido y ayudarte
+  a elegir la talla. No vendemos ni compartimos tus datos con nadie para publicidad.
+</p>
+
+<h2>Dónde se guardan y quién los ve</h2>
+<p>
+  Tus datos se guardan en Supabase, el servicio que usamos como base de datos. Solo la dueña de
+  CutePet y las personas que la ayudan con los pedidos pueden verlos. Además usamos:
+</p>
+<ul>
+  <li>
+    <strong>Cloudflare</strong>, que protege la página y revisa que quien paga con QR no sea un
+    robot.
+  </li>
+  <li><strong>Google</strong>, solo para el ingreso con tu cuenta.</li>
+  <li>
+    <strong>Telegram</strong>, para avisarnos cuando subes un comprobante. El aviso lleva tu nombre,
+    tu celular, el código del pedido, el monto y el método de entrega.
+  </li>
+  <li><strong>WhatsApp</strong>, cuando nos escribes o te escribimos sobre tu pedido.</li>
+</ul>
+
+<h2>Cuánto tiempo los guardamos</h2>
+<p>
+  Guardamos los pedidos y sus comprobantes como registro de nuestras ventas. Los datos de Mis
+  mascotas se quedan hasta que tú los borres o nos pidas borrarlos.
+</p>
+
+<h2>Cómo pedir que borremos tus datos</h2>
+<p>
+  Escríbenos por WhatsApp y dinos qué quieres borrar. Lo hacemos en un plazo de 7 días. Borramos tu
+  cuenta y tus mascotas. Los pedidos que ya hiciste se quedan en nuestro registro de ventas, pero ya
+  no quedan unidos a tu cuenta.
+</p>
+@if (store.whatsappUrl(); as url) {
+  <div class="actions">
+    <a mat-flat-button target="_blank" rel="noopener" [href]="url">Escríbenos por WhatsApp</a>
+  </div>
+}

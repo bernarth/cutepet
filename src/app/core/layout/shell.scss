@@ -114,7 +114,15 @@
 }
 
 .footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--cp-space-sm) var(--cp-space-lg);
   padding: var(--cp-space-lg) var(--cp-space-md);
   text-align: center;
   border-top: var(--cp-border);
+
+  a {
+    color: inherit;
+  }
 }

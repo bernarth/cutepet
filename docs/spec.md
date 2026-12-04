@@ -169,7 +169,7 @@ Small items that do not block the next steps.
 - Test "Descargar QR" on a real Android phone.
 - Extract the dialog opening helper (`DIALOG_CONFIG` and `open()`) repeated in four admin pages.
 - Replace the deprecated `auth.email.enable_signup` and `auth.sms.enable_signup` in `supabase/config.toml` with `auth.*.enabled`, checking that behaviour does not change.
-- Initial bundle budget: the production build is about 1.1 kB over its 620 kB warning (621.13 kB after step 9; the home page adds nothing to it) (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
+- Initial bundle budget: the production build is about 1.5 kB over its 620 kB warning (621.51 kB after the privacy page footer link) (`angular.json`). Check what can be trimmed from the initial bundle, or raise the budget slightly.
 - Package photo for pickup orders: let the owner attach the photo of the dropped package in the panel, reusing the shipping receipt upload (same column and bucket, the check relaxed to pickup orders, label "Foto del paquete"). It would show on the order link. WhatsApp links cannot attach images, so the owner still sends the photo by hand.
 - Desktop Chrome: Back right after signing in shows Google's account chooser again.
 - Remove "Revisar de nuevo" from the cart: the cart already checks when it opens and `reserve_order` checks again.
@@ -178,6 +178,7 @@ Small items that do not block the next steps.
 - Email notifications with Resend from an `avisos.<dominio>` subdomain. Its DNS records must work with the SPF and DMARC records of the domain (`docs/deploy.md`).
 - Store the measurement confirmation on QR orders as evidence.
 - Make the customer WhatsApp messages editable from the admin panel (today changing them needs a deploy).
+- Anonymize name and phone on old orders on request (admin flow); the audit log still keeps them.
 - Animated line-art SVG hero: a three-peak mountain that morphs into a running dog, then a cat, in a vintage cartoon style with original characters, and a still image under `prefers-reduced-motion`. The owner is prototyping it separately; the photo hero stays for now.
 
 ## QA environment
@@ -600,6 +601,7 @@ My pets stay as they are: they only fill the size calculator.
 - Why we collect it, where it is stored (Supabase) and who can see it (the owner and helpers).
 - Google sign-in only identifies the customer (openid, email, profile).
 - How long we keep it, and how to ask for deletion (WhatsApp).
+- Built on 2026-12-04 (`features/privacy`). The business is named "CutePet", as on the Google consent screen. Deletion requests are handled within 7 days through a WhatsApp button to the store number (hidden without one), prefilled with "¡Hola CutePet! Quiero pedir que borren mis datos." Deleting a user from Authentication → Users was checked on the local stack: pets and the role go with the user (cascade) and orders stay with `customer_id` null.
 
 **Measurement check in the purchase flow.** A customer's garment did not fit and had to be adjusted. No database change.
 

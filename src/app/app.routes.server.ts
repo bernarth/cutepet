@@ -12,6 +12,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'guia-de-tallas', renderMode: RenderMode.Server },
   { path: 'personalizado', renderMode: RenderMode.Server },
   { path: 'puntos-de-recojo', renderMode: RenderMode.Server },
+  { path: 'privacidad', renderMode: RenderMode.Server },
   {
     path: 'mi-cuenta/pedido/:token',
     renderMode: RenderMode.Client,
