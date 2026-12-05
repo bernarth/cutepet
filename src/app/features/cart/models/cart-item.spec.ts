@@ -106,12 +106,14 @@ describe('cartMeasurementsText', () => {
       ...variant(1, 1, 1),
       measurements: { neck: 25, chest: 38.5, backLength: null },
     };
-    expect(cartMeasurementsText(piece)).toBe('Medidas de esta prenda: cuello 25 cm, pecho 38,5 cm');
+    expect(cartMeasurementsText(piece)).toBe(
+      'Medidas de esta prenda: cuello 25\u00a0cm, pecho 38,5\u00a0cm',
+    );
   });
 
   it('falls back to the size ranges when the piece has no exact measurement', () => {
     expect(cartMeasurementsText(variant(1, 1, 1))).toBe(
-      'Medidas de referencia: cuello 24 a 26 cm, pecho 35 a 39 cm, largo 25 a 29 cm',
+      'Medidas de referencia: cuello 24 a 26\u00a0cm, pecho 35 a 39\u00a0cm, largo 25 a 29\u00a0cm',
     );
   });
 });

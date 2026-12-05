@@ -25,7 +25,12 @@
   <p class="hint">{{ hint }}</p>
 }
 
-<mat-checkbox [checked]="measurementsChecked()" (change)="measurementsChecked.set($event.checked)">
+<mat-checkbox
+  #measurementsCheck
+  [class.highlight]="highlightCheck()"
+  [checked]="measurementsChecked()"
+  (change)="measurementsChecked.set($event.checked)"
+>
   Revisé que las medidas de cuello, pecho y largo de espalda de cada prenda le quedan a mi mascota.
 </mat-checkbox>
 <p class="policy">
@@ -39,11 +44,15 @@
       mat-flat-button
       class="cp-cta"
       type="button"
+      disabledInteractive
       [disabled]="!canOrder()"
-      (click)="payWithQr.emit()"
+      (click)="tryPayWithQr()"
     >
       Pagar con QR
     </button>
+    <span class="reminder" [hidden]="!showCheckReminder()">
+      Antes de pagar, revisa las medidas
+    </span>
   } @else if (whatsappUrl(); as url) {
     <a
       mat-flat-button

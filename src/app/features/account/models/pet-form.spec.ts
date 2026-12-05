@@ -42,7 +42,7 @@ describe('toPetInput', () => {
 
 describe('petMeasurementsText', () => {
   it('starts with the back length and skips what is missing', () => {
-    expect(petMeasurementsText(luna)).toBe('Largo 32 cm · pecho 42,5 cm');
+    expect(petMeasurementsText(luna)).toBe('Largo 32\u00a0cm · pecho 42,5\u00a0cm');
   });
 });
 

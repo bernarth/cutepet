@@ -1,4 +1,13 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
@@ -9,6 +18,8 @@ import { pickupFeeText } from '../models/delivery';
 import { ShippingPromoNotice, busParcelNotes } from '../models/qr-checkout';
 import { CheckoutBar } from './checkout-bar';
 import { PickupPointChoice } from './pickup-point-choice';
+
+const HIGHLIGHT_MS = 1600;
 
 @Component({
   selector: 'cp-cart-summary-panel',
@@ -46,6 +57,28 @@ import { PickupPointChoice } from './pickup-point-choice';
     }
     mat-checkbox {
       margin: calc(-1 * var(--cp-space-sm)) 0 0 calc(-1 * var(--cp-space-sm));
+      border-radius: var(--cp-radius);
+    }
+    .highlight {
+      animation: highlight 1.6s ease-out;
+    }
+    @keyframes highlight {
+      from {
+        background: var(--cp-brand);
+      }
+      to {
+        background: transparent;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .highlight {
+        animation: none;
+        background: var(--cp-brand-soft);
+      }
+    }
+    .reminder {
+      font: var(--mat-sys-body-small);
+      text-align: center;
     }
     .policy {
       margin-top: calc(-1 * var(--cp-space-sm));
@@ -80,6 +113,13 @@ export class CartSummaryPanel {
   readonly payWithQr = output();
 
   protected readonly canOrder = computed(() => this.units() > 0 && this.measurementsChecked());
+  protected readonly showCheckReminder = computed(
+    () => this.units() > 0 && !this.measurementsChecked(),
+  );
+  protected readonly highlightCheck = signal(false);
+  private readonly measurementsCheck = viewChild.required('measurementsCheck', {
+    read: ElementRef<HTMLElement>,
+  });
   protected readonly pickupFeeText = computed(() =>
     pickupFeeText(this.pickupFee(), this.freePickupFromUnits()),
   );
@@ -108,4 +148,25 @@ export class CartSummaryPanel {
   protected readonly secondaryWhatsappUrl = computed(() =>
     this.qrCheckoutAvailable() ? this.whatsappUrl() : null,
   );
+
+  /**
+   * @description The button only looks disabled, so a tap before checking the measurements takes the
+   * customer to the checkbox instead of doing nothing
+   */
+  protected tryPayWithQr(): void {
+    if (this.canOrder()) {
+      this.payWithQr.emit();
+    } else if (this.units() > 0) {
+      this.showMeasurementsCheck();
+    }
+  }
+
+  private showMeasurementsCheck(): void {
+    const element = this.measurementsCheck().nativeElement;
+    element.scrollIntoView({ block: 'center' });
+    element.querySelector('input')?.focus({ preventScroll: true });
+    this.highlightCheck.set(false);
+    requestAnimationFrame(() => this.highlightCheck.set(true));
+    setTimeout(() => this.highlightCheck.set(false), HIGHLIGHT_MS);
+  }
 }
