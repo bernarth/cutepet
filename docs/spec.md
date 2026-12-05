@@ -134,7 +134,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 1. Form inside `/carrito`: name and phone (8 digits starting with 6 or 7, not remembered) and, for bus parcel, the destination fields.
 2. Turnstile check, then the guest session if there is none, then `reserve_order` creates the order in `pending_payment` and holds the items for N minutes (default 15).
 3. Payment screen `/pagar/:code`: exact amount, the code as an optional transfer reference ("glosa") with a copy button, the QR with "Descargar QR" as the `.cp-cta`, the countdown (from the server's `seconds_left`, asked again at 0 and when the tab becomes visible), validation hours, proof upload and "Cancelar pedido". `/pagar` without a code opens the latest pending or expired order.
-4. Proof upload (images over 5 MB compressed in the browser; PDFs over 5 MB and other types rejected) → `proof_uploaded`, items held with no expiry, owner alerted.
+4. Proof upload (images over 5 MB compressed in the browser; PDFs over 5 MB and other types rejected right after choosing). Choosing a file does not upload it: the customer sees "Revisa que sea tu comprobante." with the image large (a PDF shows its file name), then "Enviar comprobante" uploads it or "Elegir otra imagen" ("Elegir otro archivo" for a PDF) opens the picker again. Sending → `proof_uploaded`, items held with no expiry, owner alerted.
 5. Confirmation: the order's pickup point (city, name, address, hours, notice) and fee, or the bus parcel destination, the shipping receipt promise and who pays it. A `needs_attention` order only says "Recibimos tu comprobante 🐾. Una de las prendas ya no estaba disponible, así que te escribiremos por WhatsApp para resolverlo." The ordered pieces leave the cart.
 6. Expired reservation: "Tu reserva venció" offers "Ya pagué, subir comprobante" (late proof) and "Volver a intentarlo".
 
@@ -403,6 +403,7 @@ One line per decision and why.
 - Calculator and measurement order is always largo, pecho, cuello → a mismatched order between the calculator and the product page led to a wrong purchase. Largo goes first (2026-12-05) because customers look at it first and it decides the fit.
 - Required measurement check in the cart and the WhatsApp message → no returns or exchanges, so the customer confirms before paying.
 - Custom requests by WhatsApp only, no form or table → they are infrequent and varied; watch real behaviour before automating.
+- Proof preview before sending (2026-12-05) → a customer uploaded the wrong image by mistake and could not take it back.
 - Order links by random token, no session needed → customers on another device or without an account can follow their order without exposing personal data.
 - Every order keeps a copy of its pickup point → later edits to a point never change past orders.
 - Pickup fee not in the QR total → it is paid at the parcel office.

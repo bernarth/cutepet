@@ -1,6 +1,12 @@
 import { AppError } from '@shared/data-access/supabase-result';
 import { PHOTO_UNREADABLE } from '@shared/images/photo-compression';
-import { PROOF_MAX_BYTES, planProofUpload, proofErrorMessage, proofPath } from './payment-proof';
+import {
+  PROOF_MAX_BYTES,
+  canPreviewProof,
+  planProofUpload,
+  proofErrorMessage,
+  proofPath,
+} from './payment-proof';
 
 const file = (type: string, size: number) => ({ type, size });
 
@@ -27,6 +33,16 @@ describe('planProofUpload', () => {
       message: 'Sube una captura (JPG o PNG) o un PDF de hasta 5 MB.',
     });
     expect(planProofUpload(file('constructor', 100)).kind).toBe('reject');
+  });
+});
+
+describe('canPreviewProof', () => {
+  it('shows accepted images and not PDFs', () => {
+    expect(canPreviewProof('image/jpeg')).toBe(true);
+    expect(canPreviewProof('image/png')).toBe(true);
+    expect(canPreviewProof('image/webp')).toBe(true);
+    expect(canPreviewProof('application/pdf')).toBe(false);
+    expect(canPreviewProof('image/heic')).toBe(false);
   });
 });
 

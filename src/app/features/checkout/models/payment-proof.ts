@@ -13,6 +13,11 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
 
 export const PROOF_ACCEPT = Object.keys(EXTENSIONS).join(',');
 
+/** A PDF cannot be shown as an image, so the customer sees its file name instead */
+export function canPreviewProof(type: string): boolean {
+  return type.startsWith('image/') && Object.hasOwn(EXTENSIONS, type);
+}
+
 /**
  * - upload: the file goes as it is
  * - compress: a photo over 5 MB is made smaller in the browser first

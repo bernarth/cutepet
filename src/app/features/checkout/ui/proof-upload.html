@@ -1,0 +1,30 @@
+<input #picker hidden type="file" [accept]="accept" (change)="pick(picker)" />
+@if (chosen(); as file) {
+  <div class="review">
+    <p class="check">Revisa que sea tu comprobante.</p>
+    @if (previewUrl(); as url) {
+      <img class="preview" [src]="url" alt="Vista previa de tu comprobante" />
+    } @else {
+      <p class="file-name">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        <span>{{ file.name }}</span>
+      </p>
+    }
+    <button #send mat-flat-button type="button" [disabled]="uploading()" (click)="submit()">
+      <mat-icon>send</mat-icon>
+      {{ uploading() ? 'Subiendo tu comprobante…' : 'Enviar comprobante' }}
+    </button>
+    <button mat-stroked-button type="button" [disabled]="uploading()" (click)="picker.click()">
+      {{ previewUrl() ? 'Elegir otra imagen' : 'Elegir otro archivo' }}
+    </button>
+  </div>
+} @else {
+  <button mat-flat-button type="button" (click)="picker.click()">
+    <mat-icon>upload_file</mat-icon>
+    Ya pagué, subir comprobante
+  </button>
+  <p class="hint">Captura o PDF del pago.</p>
+}
+@if (pickError() ?? error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
