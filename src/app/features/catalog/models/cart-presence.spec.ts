@@ -13,12 +13,13 @@ function variant(id: number, sizeLabel: string): Variant {
 }
 
 describe('cartAction', () => {
-  it('offers the stepper only for a size with several units already in the cart', () => {
+  it('offers the stepper for any size already in the cart', () => {
     const several = { ...variant(3, '3'), availableStock: 3 };
     const unique = { ...variant(4, '4'), availableStock: 1 };
     expect(cartAction(several, 0)).toBe('add');
     expect(cartAction(several, 2)).toBe('stepper');
-    expect(cartAction(unique, 1)).toBe('in_cart');
+    expect(cartAction(unique, 0)).toBe('add');
+    expect(cartAction(unique, 1)).toBe('stepper');
     expect(cartAction({ ...unique, isReserved: true }, 0)).toBe('unavailable');
     expect(cartAction(null, 0)).toBe('unavailable');
   });
@@ -32,9 +33,9 @@ describe('unitsLeftText', () => {
     expect(unitsLeftText(1, 0)).toBe('Última unidad');
   });
 
-  it('says when a size is all in the cart, but not for a unique piece', () => {
+  it('says when a size is all in the cart, and keeps "Última unidad" for a unique piece', () => {
     expect(unitsLeftText(2, 2)).toBe('No hay más unidades de esta talla');
-    expect(unitsLeftText(1, 1)).toBeNull();
+    expect(unitsLeftText(1, 1)).toBe('Última unidad');
   });
 });
 

@@ -2,30 +2,26 @@ import { Variant } from './product';
 
 /**
  * - add: the size can be added
- * - stepper: a size with several units is already in the cart, so its quantity changes here
- * - in_cart: a unique piece is already in the cart
+ * - stepper: the size is already in the cart, so its quantity changes or it is removed here
  * - unavailable: someone else is paying for it
  */
-export type CartAction = 'add' | 'stepper' | 'in_cart' | 'unavailable';
+export type CartAction = 'add' | 'stepper' | 'unavailable';
 
 export function cartAction(variant: Variant | null, inCart: number): CartAction {
   if (!variant || variant.isReserved) {
     return 'unavailable';
   }
-  if (inCart === 0) {
-    return 'add';
-  }
-  return variant.availableStock > 1 ? 'stepper' : 'in_cart';
+  return inCart === 0 ? 'add' : 'stepper';
 }
 
 /**
  * @description "Quedan 2" or "Última unidad" for the units that can still be added. A unique piece
- * already in the cart says nothing, its button already does
+ * already in the cart keeps saying "Última unidad"
  */
 export function unitsLeftText(availableStock: number, inCart: number): string | null {
   const left = availableStock - inCart;
   if (left <= 0) {
-    return availableStock > 1 ? 'No hay más unidades de esta talla' : null;
+    return availableStock > 1 ? 'No hay más unidades de esta talla' : 'Última unidad';
   }
   return left === 1 ? 'Última unidad' : `Quedan ${left}`;
 }

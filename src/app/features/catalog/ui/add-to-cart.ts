@@ -6,19 +6,14 @@ import { QuantityStepper } from '@shared/ui/quantity-stepper';
 import { CartAction } from '../models/cart-presence';
 
 /**
- * @description The buy area of the product page. Once a size with several units is in the cart, its
- * quantity changes here and the main action becomes going to the cart
+ * @description The buy area of the product page. Once a size is in the cart, its quantity changes
+ * or it is removed here and the main action becomes going to the cart
  */
 @Component({
   selector: 'cp-add-to-cart',
   imports: [MatButtonModule, RouterLink, QuantityStepper],
   template: `
     @switch (action()) {
-      @case ('in_cart') {
-        <a mat-stroked-button class="button" routerLink="/carrito">
-          Ya está en tu carrito · Ver carrito
-        </a>
-      }
       @case ('stepper') {
         <div class="stepper-row">
           <cp-quantity-stepper
