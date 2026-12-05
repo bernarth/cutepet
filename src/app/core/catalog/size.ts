@@ -10,6 +10,9 @@ export const MEASUREMENT_LABELS: Readonly<Record<Measurement, string>> = {
   backLength: 'largo',
 };
 
+/** Every garment has its neck, chest and back length */
+export type GarmentMeasurements = Readonly<Record<Measurement, number>>;
+
 export interface Measurements {
   readonly neck?: number;
   readonly chest?: number;

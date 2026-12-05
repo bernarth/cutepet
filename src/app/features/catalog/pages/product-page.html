@@ -23,8 +23,12 @@
       @if (hasReservedSize()) {
         <p class="hint">Las tallas desactivadas las está comprando alguien en este momento.</p>
       }
-      @if (measurements(); as text) {
-        <p class="measurements">{{ text }}</p>
+      @if (shownVariant(); as variant) {
+        <cp-garment-measurements
+          [sizeLabel]="variant.sizeLabel"
+          [measurements]="variant.measurements"
+          [whatsappUrl]="sizeQuestionUrl()"
+        />
       }
 
       <cp-add-to-cart

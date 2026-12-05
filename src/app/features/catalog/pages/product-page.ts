@@ -11,9 +11,10 @@ import { PricePipe } from '@shared/pipes/price';
 import { LoadingBar } from '@shared/ui/loading-bar';
 import { ProductStore } from '../data-access/product.store';
 import { addedMessage, cartAction, unitsLeftText } from '../models/cart-presence';
-import { measurementsText } from '../models/measurements-text';
 import { productMetaDescription } from '../models/product-meta';
+import { sizeQuestionWhatsappUrl } from '../models/size-question';
 import { AddToCart } from '../ui/add-to-cart';
+import { GarmentMeasurementsView } from '../ui/garment-measurements';
 import { PhotoGallery } from '../ui/photo-gallery';
 import { SizePicker } from '../ui/size-picker';
 
@@ -28,6 +29,7 @@ import { SizePicker } from '../ui/size-picker';
     PhotoGallery,
     SizePicker,
     AddToCart,
+    GarmentMeasurementsView,
   ],
   providers: [ProductStore],
   templateUrl: './product-page.html',
@@ -106,11 +108,18 @@ export class ProductPage {
   );
 
   /**
-   * @description Measurements of the selected size, or of the first one when every size is reserved
+   * @description The size whose measurements are shown: the selected one, or the first when every size is reserved
    */
-  protected readonly measurements = computed(() => {
-    const shown = this.selectedVariant() ?? this.store.product()?.variants[0];
-    return shown ? measurementsText(shown) : null;
+  protected readonly shownVariant = computed(
+    () => this.selectedVariant() ?? this.store.product()?.variants[0] ?? null,
+  );
+
+  protected readonly sizeQuestionUrl = computed(() => {
+    const variant = this.shownVariant();
+    const product = this.store.product();
+    return variant && product
+      ? sizeQuestionWhatsappUrl(this.store.storeWhatsapp(), product.name, variant.sizeLabel)
+      : null;
   });
 
   protected readonly hasReservedSize = computed(() => {

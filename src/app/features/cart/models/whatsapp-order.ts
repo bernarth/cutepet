@@ -1,5 +1,5 @@
 import { itemsTotal } from '@core/cart/cart-summary';
-import { GarmentMeasurements } from '@core/catalog/measurements-summary';
+import { GarmentMeasurements } from '@core/catalog/size';
 import { DeliveryMethod } from '@core/orders/customer-details';
 import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 import { formatPrice } from '@shared/pipes/price';

@@ -1,5 +1,6 @@
 import { CartLine } from '@core/cart/cart-line';
-import { GarmentMeasurements, garmentMeasurementsText } from '@core/catalog/measurements-summary';
+import { GarmentMeasurements, MEASUREMENTS, MEASUREMENT_LABELS } from '@core/catalog/size';
+import { formatCm } from '@shared/pipes/centimeters';
 
 export const RESERVED_NOTE =
   'Alguien está comprando esta prenda. Si no completa su compra, volverá a estar disponible en unos minutos.';
@@ -104,8 +105,14 @@ export function cartUnitsLeftText(item: CartItem): string | null {
   return left <= 2 ? `Puedes agregar ${left} más` : null;
 }
 
+/**
+ * @example "Medidas de esta prenda: cuello 25 cm, pecho 38,5 cm, largo 27 cm"
+ */
 export function cartMeasurementsText({ measurements }: CartVariant): string {
-  return `Medidas de esta prenda: ${garmentMeasurementsText(measurements)}`;
+  const parts = MEASUREMENTS.map(
+    (measurement) => `${MEASUREMENT_LABELS[measurement]} ${formatCm(measurements[measurement])}`,
+  );
+  return `Medidas de esta prenda: ${parts.join(', ')}`;
 }
 
 /** A size with more than one free unit gets the − / + stepper. Unique pieces are only removed */
