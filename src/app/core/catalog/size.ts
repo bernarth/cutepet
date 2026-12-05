@@ -2,15 +2,15 @@ import { Tables } from '@core/supabase/database.types';
 
 export type Measurement = 'neck' | 'chest' | 'backLength';
 
-export const MEASUREMENTS: readonly Measurement[] = ['neck', 'chest', 'backLength'];
+export const MEASUREMENTS: readonly Measurement[] = ['backLength', 'chest', 'neck'];
 
 export const MEASUREMENT_LABELS: Readonly<Record<Measurement, string>> = {
-  neck: 'cuello',
-  chest: 'pecho',
   backLength: 'largo',
+  chest: 'pecho',
+  neck: 'cuello',
 };
 
-/** Every garment has its neck, chest and back length */
+/** Every garment has its back length, chest and neck */
 export type GarmentMeasurements = Readonly<Record<Measurement, number>>;
 
 export interface Measurements {

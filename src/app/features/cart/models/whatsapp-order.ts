@@ -58,7 +58,7 @@ function itemText(item: WhatsappOrderItem): string {
 
 function measurementsText({ neck, chest, backLength }: GarmentMeasurements): string {
   const cm = (value: number) => centimeters.format(value);
-  return `cuello ${cm(neck)}, pecho ${cm(chest)}, largo ${cm(backLength)} cm`;
+  return `largo ${cm(backLength)}, pecho ${cm(chest)}, cuello ${cm(neck)} cm`;
 }
 
 function deliveryText(order: WhatsappOrder): string {

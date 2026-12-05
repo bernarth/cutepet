@@ -22,17 +22,17 @@
     </div>
 
     <fieldset>
-      <legend>Cuello (cm)</legend>
+      <legend>Largo (cm)</legend>
       <div class="measurements">
         <mat-form-field appearance="outline">
           <mat-label>Mínimo</mat-label>
-          <input matInput type="number" inputmode="decimal" [formField]="form.neckMin" />
-          <mat-error>{{ form.neckMin().errors()[0]?.message }}</mat-error>
+          <input matInput type="number" inputmode="decimal" [formField]="form.backLengthMin" />
+          <mat-error>{{ form.backLengthMin().errors()[0]?.message }}</mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Máximo</mat-label>
-          <input matInput type="number" inputmode="decimal" [formField]="form.neckMax" />
-          <mat-error>{{ form.neckMax().errors()[0]?.message }}</mat-error>
+          <input matInput type="number" inputmode="decimal" [formField]="form.backLengthMax" />
+          <mat-error>{{ form.backLengthMax().errors()[0]?.message }}</mat-error>
         </mat-form-field>
       </div>
     </fieldset>
@@ -52,17 +52,17 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>Largo (cm)</legend>
+      <legend>Cuello (cm)</legend>
       <div class="measurements">
         <mat-form-field appearance="outline">
           <mat-label>Mínimo</mat-label>
-          <input matInput type="number" inputmode="decimal" [formField]="form.backLengthMin" />
-          <mat-error>{{ form.backLengthMin().errors()[0]?.message }}</mat-error>
+          <input matInput type="number" inputmode="decimal" [formField]="form.neckMin" />
+          <mat-error>{{ form.neckMin().errors()[0]?.message }}</mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Máximo</mat-label>
-          <input matInput type="number" inputmode="decimal" [formField]="form.backLengthMax" />
-          <mat-error>{{ form.backLengthMax().errors()[0]?.message }}</mat-error>
+          <input matInput type="number" inputmode="decimal" [formField]="form.neckMax" />
+          <mat-error>{{ form.neckMax().errors()[0]?.message }}</mat-error>
         </mat-form-field>
       </div>
     </fieldset>

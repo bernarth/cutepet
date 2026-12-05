@@ -87,9 +87,9 @@ export class VariantCard {
   protected readonly measurementParts = computed(() => {
     const { neckCm, chestCm, backLengthCm } = this.variant();
     return [
-      `cuello ${formatCm(neckCm)}`,
-      `pecho ${formatCm(chestCm)}`,
       `largo ${formatCm(backLengthCm)}`,
+      `pecho ${formatCm(chestCm)}`,
+      `cuello ${formatCm(neckCm)}`,
     ];
   });
 }

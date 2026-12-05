@@ -13,8 +13,8 @@ const sizeTwo: Size = {
 describe('measurementWarnings', () => {
   it('warns about each measurement outside the table range', () => {
     expect(measurementWarnings({ chest: 52, backLength: 34.5 }, sizeTwo)).toEqual([
-      'El pecho (52\u00a0cm) está fuera del rango de la talla 2 (45 a 49\u00a0cm).',
       'El largo (34,5\u00a0cm) está fuera del rango de la talla 2 (35 a 39\u00a0cm).',
+      'El pecho (52\u00a0cm) está fuera del rango de la talla 2 (45 a 49\u00a0cm).',
     ]);
   });
 

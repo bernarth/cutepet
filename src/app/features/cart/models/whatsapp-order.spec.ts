@@ -37,7 +37,7 @@ describe('whatsappOrderMessage', () => {
       [
         '¡Hola CutePet! Quiero hacer este pedido desde la web:',
         '',
-        '• Abrigo Osito Rosa · Talla 1 · cuello 28, pecho 42, largo 32 cm · Bs 120 · https://cutepet.test/catalogo/abrigo-osito-rosa',
+        '• Abrigo Osito Rosa · Talla 1 · largo 32, pecho 42, cuello 28 cm · Bs 120 · https://cutepet.test/catalogo/abrigo-osito-rosa',
         '',
         'Total: Bs 120 (1 prenda)',
         'Entrega: recojo en El Alto · Paquetería Ceja (al recoger pago Bs 2)',
@@ -59,7 +59,7 @@ describe('whatsappOrderMessage', () => {
   it('shows the quantity, line subtotal and the three measurements in a fixed order', () => {
     const message = whatsappOrderMessage(order({ items: [dress], total: 190, units: 2 }));
     expect(message).toContain(
-      '• 2 x Vestido Floral · Talla 0 · cuello 22, pecho 38,5, largo 24 cm · Bs 190 · https://cutepet.test/catalogo/vestido-floral',
+      '• 2 x Vestido Floral · Talla 0 · largo 24, pecho 38,5, cuello 22 cm · Bs 190 · https://cutepet.test/catalogo/vestido-floral',
     );
     expect(message).toContain('Total: Bs 190 (2 prendas)');
   });

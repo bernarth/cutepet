@@ -27,10 +27,10 @@
       <legend>Medidas de esta prenda</legend>
       <div class="measurements">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Cuello</mat-label>
-          <input matInput type="number" inputmode="decimal" [formField]="form.neckCm" />
+          <mat-label>Largo</mat-label>
+          <input matInput type="number" inputmode="decimal" [formField]="form.backLengthCm" />
           <span matTextSuffix>cm</span>
-          <mat-error>{{ form.neckCm().errors()[0]?.message }}</mat-error>
+          <mat-error>{{ form.backLengthCm().errors()[0]?.message }}</mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Pecho</mat-label>
@@ -39,10 +39,10 @@
           <mat-error>{{ form.chestCm().errors()[0]?.message }}</mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Largo</mat-label>
-          <input matInput type="number" inputmode="decimal" [formField]="form.backLengthCm" />
+          <mat-label>Cuello</mat-label>
+          <input matInput type="number" inputmode="decimal" [formField]="form.neckCm" />
           <span matTextSuffix>cm</span>
-          <mat-error>{{ form.backLengthCm().errors()[0]?.message }}</mat-error>
+          <mat-error>{{ form.neckCm().errors()[0]?.message }}</mat-error>
         </mat-form-field>
       </div>
     </fieldset>

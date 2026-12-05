@@ -17,10 +17,10 @@ import { Size } from '@core/catalog/size';
           <th mat-header-cell *matHeaderCellDef scope="col">Talla</th>
           <th mat-cell *matCellDef="let size" scope="row">{{ size.label }}</th>
         </ng-container>
-        <ng-container matColumnDef="neck">
-          <th mat-header-cell *matHeaderCellDef scope="col">Cuello</th>
+        <ng-container matColumnDef="backLength">
+          <th mat-header-cell *matHeaderCellDef scope="col">Largo</th>
           <td mat-cell *matCellDef="let size">
-            {{ size.neck.min | number }} – {{ size.neck.max | number }}
+            {{ size.backLength.min | number }} – {{ size.backLength.max | number }}
           </td>
         </ng-container>
         <ng-container matColumnDef="chest">
@@ -29,10 +29,10 @@ import { Size } from '@core/catalog/size';
             {{ size.chest.min | number }} – {{ size.chest.max | number }}
           </td>
         </ng-container>
-        <ng-container matColumnDef="backLength">
-          <th mat-header-cell *matHeaderCellDef scope="col">Largo</th>
+        <ng-container matColumnDef="neck">
+          <th mat-header-cell *matHeaderCellDef scope="col">Cuello</th>
           <td mat-cell *matCellDef="let size">
-            {{ size.backLength.min | number }} – {{ size.backLength.max | number }}
+            {{ size.neck.min | number }} – {{ size.neck.max | number }}
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -60,5 +60,5 @@ import { Size } from '@core/catalog/size';
 export class SizeTable {
   readonly sizes = input.required<Size[]>();
 
-  protected readonly columns = ['label', 'neck', 'chest', 'backLength'];
+  protected readonly columns = ['label', 'backLength', 'chest', 'neck'];
 }

@@ -23,9 +23,9 @@ export class HomePage {
 
   constructor() {
     inject(PageMeta).set({
-      title: 'Ropa hecha a mano para tu mascota',
+      title: 'Diseños exclusivos para tu mascota',
       description:
-        'Ropa hecha a mano en La Paz para perros y gatos. Pide por WhatsApp o paga con QR.',
+        'Ropa hecha a mano en La Paz para perros y gatos. Pide por WhatsApp o paga ahora con QR y recibe en paquetería.',
       path: '/',
     });
   }

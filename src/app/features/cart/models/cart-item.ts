@@ -106,7 +106,7 @@ export function cartUnitsLeftText(item: CartItem): string | null {
 }
 
 /**
- * @example "Medidas de esta prenda: cuello 25 cm, pecho 38,5 cm, largo 27 cm"
+ * @example "Medidas de esta prenda: largo 27 cm, pecho 38,5 cm, cuello 25 cm"
  */
 export function cartMeasurementsText({ measurements }: CartVariant): string {
   const parts = MEASUREMENTS.map(

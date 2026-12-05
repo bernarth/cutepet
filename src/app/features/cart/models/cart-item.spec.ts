@@ -98,7 +98,7 @@ describe('quantity of a cart line', () => {
 describe('cartMeasurementsText', () => {
   it('shows the three measurements of the piece in a fixed order', () => {
     expect(cartMeasurementsText(variant(1, 1, 1))).toBe(
-      'Medidas de esta prenda: cuello 25\u00a0cm, pecho 38,5\u00a0cm, largo 27\u00a0cm',
+      'Medidas de esta prenda: largo 27\u00a0cm, pecho 38,5\u00a0cm, cuello 25\u00a0cm',
     );
   });
 });

@@ -5,7 +5,7 @@ import {
   parseMeasurement,
   savedMeasurementRules,
 } from '@core/catalog/measurement-text';
-import { MEASUREMENT_LABELS, Measurement } from '@core/catalog/size';
+import { MEASUREMENTS, MEASUREMENT_LABELS } from '@core/catalog/size';
 import { MAX_PETS, Pet, PetInput } from '@core/pets/pet';
 import { AppError } from '@shared/data-access/supabase-result';
 import { requiredText } from '@shared/forms/form-rules';
@@ -52,11 +52,9 @@ export function toPetInput(model: PetFormModel): PetInput {
   };
 }
 
-const SHOWN: readonly Measurement[] = ['backLength', 'chest', 'neck'];
-
 /** "Largo 32 cm · pecho 42 cm", the back length first because it is always there */
 export function petMeasurementsText({ measurements }: Pet): string {
-  const parts = SHOWN.filter((measurement) => measurements[measurement] !== undefined).map(
+  const parts = MEASUREMENTS.filter((measurement) => measurements[measurement] !== undefined).map(
     (measurement) =>
       `${MEASUREMENT_LABELS[measurement]} ${formatCm(measurements[measurement] ?? 0)}`,
   );

@@ -1,17 +1,23 @@
 <section class="hero">
   <div class="intro">
-    <h1>Ropa hecha a mano para tu mascota</h1>
-    <p>Hecha en La Paz. Pide por WhatsApp o paga con QR.</p>
+    <h1>Diseños exclusivos para tu mascota</h1>
+    <p>Hecha en La Paz. Pide por WhatsApp o paga ahora con QR y recibe en paquetería.</p>
     <a mat-flat-button class="cp-cta" routerLink="/catalogo">Ver catálogo</a>
   </div>
-  <img
-    class="photo"
-    ngSrc="/images/home-hero.svg"
-    width="800"
-    height="1000"
-    priority
-    alt="Mascota con ropa de CutePet"
-  />
+  <picture>
+    <source
+      srcset="/images/cutepet-hero-static.svg"
+      media="(prefers-reduced-motion: reduce)"
+    />
+    <img
+      class="photo"
+      ngSrc="/images/cutepet-hero.svg"
+      width="800"
+      height="560"
+      priority
+      alt="El Illimani se transforma en una huellita, con el teleférico de La Paz delante"
+    />
+  </picture>
 </section>
 
 @if (store.shopBy().length) {
