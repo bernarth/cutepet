@@ -6,7 +6,7 @@
     },
     "supabase": {
       "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=ljhydejghdcgwmyfroxp&read_only=true"
+      "url": "https://mcp.supabase.com/mcp?project_ref=jknedkzxodgfqccaromd&read_only=true&features=docs,debugging,development"
     }
   }
 }
