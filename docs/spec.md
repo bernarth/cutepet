@@ -377,6 +377,7 @@ Small items that do not block the launch.
 - Store the measurement confirmation on QR orders as evidence.
 - Make the customer WhatsApp messages editable from the admin panel (today changing them needs a deploy).
 - Anonymize name and phone on old orders on request (admin flow); the audit log still keeps them.
+- Public `/condiciones` page with the store policies (no returns or exchanges, adjustments at an extra cost, bus shipping paid by the customer, pickup fees, QR validation hours), linked from the footer and set as the Terms of Service link in Google's branding.
 - Animated line-art SVG hero: a three-peak mountain that morphs into a running dog, then a cat, in a vintage cartoon style with original characters, and a still image under `prefers-reduced-motion`. The owner is prototyping it separately; the photo hero stays for now.
 
 ## 20. Decision log
