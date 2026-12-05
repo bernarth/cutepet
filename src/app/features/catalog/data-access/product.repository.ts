@@ -63,6 +63,20 @@ export class ProductRepository {
   }
 
   /**
+   * @description Sizes the catalog size filter finds today: products for sale with stock in that size.
+   * An array, not a Set, because the server sends it to the browser as JSON
+   */
+  async listSizeIdsInCatalog(): Promise<number[]> {
+    const rows = unwrap(
+      await this.supabase
+        .from('catalog_products')
+        .select('size_ids')
+        .neq('catalog_status', 'sold_out'),
+    );
+    return [...new Set(rows.flatMap((row) => row.size_ids ?? []))];
+  }
+
+  /**
    * @description Products for the home page, newest first. Sold out ones are hidden and reserved ones come last
    * @param featuredOnly Only the ones the owner marked as featured
    */

@@ -2,6 +2,22 @@
 <cp-pet-picker [pets]="pets()" (pick)="usePet($event)" />
 <div class="fields">
   <mat-form-field appearance="outline">
+    <mat-label>Cuello (cm)</mat-label>
+    <input matInput inputmode="decimal" autocomplete="off" [formField]="measurementsForm.neck" />
+    <mat-hint>Opcional</mat-hint>
+    @if (measurementsForm.neck().errors().length) {
+      <mat-error>{{ measurementsForm.neck().errors()[0].message }}</mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Pecho (cm)</mat-label>
+    <input matInput inputmode="decimal" autocomplete="off" [formField]="measurementsForm.chest" />
+    <mat-hint>Opcional</mat-hint>
+    @if (measurementsForm.chest().errors().length) {
+      <mat-error>{{ measurementsForm.chest().errors()[0].message }}</mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline">
     <mat-label>Largo (cm)</mat-label>
     <input
       matInput
@@ -14,29 +30,10 @@
       <mat-error>{{ measurementsForm.backLength().errors()[0].message }}</mat-error>
     }
   </mat-form-field>
-  <mat-form-field appearance="outline">
-    <mat-label>Pecho (cm)</mat-label>
-    <input matInput inputmode="decimal" autocomplete="off" [formField]="measurementsForm.chest" />
-    <mat-hint>Opcional</mat-hint>
-    @if (measurementsForm.chest().errors().length) {
-      <mat-error>{{ measurementsForm.chest().errors()[0].message }}</mat-error>
-    }
-  </mat-form-field>
-  <mat-form-field appearance="outline">
-    <mat-label>Cuello (cm)</mat-label>
-    <input matInput inputmode="decimal" autocomplete="off" [formField]="measurementsForm.neck" />
-    <mat-hint>Opcional</mat-hint>
-    @if (measurementsForm.neck().errors().length) {
-      <mat-error>{{ measurementsForm.neck().errors()[0].message }}</mat-error>
-    }
-  </mat-form-field>
 </div>
 
 <div class="result" aria-live="polite">
   @if (tableResult(); as result) {
-    <cp-size-recommendation-view [result]="result" />
-  }
-  @if (approximate()) {
-    <p class="note">Resultado aproximado. Agrega las tres medidas para mayor precisión.</p>
+    <cp-size-recommendation-view [result]="result" [sizeIdsInCatalog]="sizeIdsInCatalog()" />
   }
 </div>

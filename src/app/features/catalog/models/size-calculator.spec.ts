@@ -1,5 +1,5 @@
 import { Size } from '@core/catalog/size';
-import { recommendSize } from './size-calculator';
+import { hasProductsInSize, recommendSize } from './size-calculator';
 
 function size(id: number, label: string, [neck, chest, back]: number[][]): Size {
   return {
@@ -60,5 +60,16 @@ describe('recommendSize', () => {
 
   it('marks the result as approximate with fewer than three measurements', () => {
     expect(recommendSize(SIZES, { chest: 31 }).approximate).toBe(true);
+  });
+});
+
+describe('hasProductsInSize', () => {
+  it('knows when the catalog has products in the suggested size', () => {
+    expect(hasProductsInSize([2, 3], 3)).toBe(true);
+    expect(hasProductsInSize([2, 3], 4)).toBe(false);
+  });
+
+  it('keeps the catalog link when the stock is unknown', () => {
+    expect(hasProductsInSize(null, 4)).toBe(true);
   });
 });

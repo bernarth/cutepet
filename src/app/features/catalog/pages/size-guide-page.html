@@ -6,13 +6,13 @@
   <ol class="steps">
     <li>
       <div class="illustration" aria-hidden="true">Ilustración próximamente</div>
-      <h3>1. Pecho</h3>
-      <p>Rodea la parte más ancha del pecho, justo detrás de las patas delanteras.</p>
+      <h3>1. Cuello</h3>
+      <p>Mide donde normalmente va el collar, en la base del cuello.</p>
     </li>
     <li>
       <div class="illustration" aria-hidden="true">Ilustración próximamente</div>
-      <h3>2. Cuello</h3>
-      <p>Mide donde normalmente va el collar, en la base del cuello.</p>
+      <h3>2. Pecho</h3>
+      <p>Rodea la parte más ancha del pecho, justo detrás de las patas delanteras.</p>
     </li>
     <li>
       <div class="illustration" aria-hidden="true">Ilustración próximamente</div>
@@ -31,8 +31,12 @@
 </section>
 
 <section aria-labelledby="calculator-title">
-  <h2 id="calculator-title">Calcula su talla</h2>
-  <cp-size-calculator [sizes]="store.sizes()" [pets]="petsStore.pets()" />
+  <h2 id="calculator-title">Encuentra su talla sugerida</h2>
+  <cp-size-calculator
+    [sizes]="store.sizes()"
+    [pets]="petsStore.pets()"
+    [sizeIdsInCatalog]="store.sizeIdsInCatalog()"
+  />
 </section>
 
 <section aria-labelledby="size-table-title">

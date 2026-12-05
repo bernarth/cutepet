@@ -13,6 +13,16 @@ interface SizeBounds {
   readonly upperExclusive: number;
 }
 
+/**
+ * @description Unknown stock counts as stock, so the customer can still open the catalog
+ */
+export function hasProductsInSize(
+  sizeIdsInCatalog: readonly number[] | null,
+  sizeId: number,
+): boolean {
+  return sizeIdsInCatalog === null || sizeIdsInCatalog.includes(sizeId);
+}
+
 export function recommendSize(sizes: readonly Size[], pet: Measurements): SizeRecommendation {
   const sorted = sortSizes(sizes);
   const entered = enteredMeasurements(pet);

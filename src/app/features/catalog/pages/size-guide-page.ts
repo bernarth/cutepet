@@ -67,7 +67,7 @@ export class SizeGuidePage {
   constructor() {
     inject(PageMeta).set({
       title: 'Guía de tallas',
-      description: 'Cómo medir a tu mascota y qué talla elegir. Calcula su talla en segundos.',
+      description: 'Cómo medir a tu mascota y qué talla te sugerimos según sus medidas.',
       path: '/guia-de-tallas',
     });
   }

@@ -32,16 +32,14 @@ import { SizeRecommendationView } from './size-recommendation-view';
       margin: 0 0 var(--cp-space-sm);
       font: var(--mat-sys-body-medium);
     }
-    .note {
-      margin: 0;
-      color: var(--mat-sys-on-surface-variant);
-    }
   `,
 })
 export class SizeCalculator {
   readonly sizes = input.required<readonly Size[]>();
   /** Saved pets of the signed in customer, to fill the measurements with one tap */
   readonly pets = input<readonly Pet[]>([]);
+  /** Sizes with products in the catalog, null when unknown */
+  readonly sizeIdsInCatalog = input<readonly number[] | null>(null);
 
   private readonly model = signal({ chest: '', neck: '', backLength: '' });
   protected readonly measurementsForm = form(this.model, (path) => {
@@ -73,6 +71,4 @@ export class SizeCalculator {
       backLength: measurementText(measurements.backLength),
     });
   }
-
-  protected readonly approximate = computed(() => this.tableResult()?.approximate ?? false);
 }
