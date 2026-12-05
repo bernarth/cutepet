@@ -332,16 +332,21 @@ No returns or exchanges; adjustments at an extra cost, quoted by WhatsApp. Bus s
 
 > Updated on 2026-12-05.
 
-- Steps done: (1) base project, (2) schema, RLS, audit and reservations, (3) catalog, product page and size guide, (4) cart and WhatsApp order, (5) admin panel, (6) QR checkout, (7) Telegram notifications, (8) account, sign-in, order links, my pets and custom requests page, (9) home and pickup points page. Steps 1 to 9 are deployed to QA.
-- Step 10 (domain and launch) is in progress. Built: the privacy page, the measurement check in the cart and the WhatsApp order, the product page measurements block, the suggested size in the size guide, and all three measurements required on every variant. Next: the launch checklist (section 18).
-- The QA project had every migration up to `20261205004609_require_variant_measurements` when it was deleted on 2026-12-05 (checklist item 1). Production gets all of them at checklist item 3.
-- Remote QA setup is complete: Turnstile and the Supabase captcha, anonymous sign-ins, `TURNSTILE_SITE_KEY` in Coolify, the `TELEGRAM_BOT_TOKEN` secret, the `notify` function, the Vault values `notify_url` and `site_url`, the Google provider and manual linking.
-- Phone tested on QA in Chrome on iPhone and Android: admin sign-in, guest QR checkout and coming back, linking a guest to a new and an existing Google account, order links, my pets, a QR pickup order at each of the 3 points, a quick sale with pickup, the pickup points page links, featured products and the newest products fallback, and the home filter buttons. iPhone Safari is still untested (checklist item 11).
-- The home hero still shows the placeholder photo.
+- Steps 1 to 10 are done and the store is live at `https://www.cutepetbolivia.com`: (1) base project, (2) schema, RLS, audit and reservations, (3) catalog, product page and size guide, (4) cart and WhatsApp order, (5) admin panel, (6) QR checkout, (7) Telegram notifications, (8) account, sign-in, order links, my pets and custom requests page, (9) home and pickup points page, (10) domain and launch.
+- Production is the Supabase project `jknedkzxodgfqccaromd` (Free plan, São Paulo) with all 32 migrations, up to `20261205004609_require_variant_measurements`. The QA project was deleted on 2026-12-05.
+- Remote production setup is complete: the Google provider, the custom access token hook, Turnstile and the Supabase captcha, anonymous sign-ins, manual linking, the `TELEGRAM_BOT_TOKEN` secret, the `notify` function, the Vault values `notify_url` and `site_url`, the URL configuration, the Coolify variables, the admin row and the notification channels.
+- Tested on production in iPhone Safari: browsing, the measurements block and stepper, a real guest QR checkout with Turnstile, "Descargar QR", the proof preview and upload with the Telegram alert, the order link, linking a guest to a Google account and admin sign-in. Product photos were uploaded from the owner's iPhone, and the owner approved the launch catalog.
+- Built in step 10: the privacy page, the measurement check in the cart and the WhatsApp order, the product page measurements block (Largo, Pecho, Cuello), the suggested size in the size guide with its three illustrations, all three measurements required on every variant, the payment proof preview, the home hero and the link preview image (`public/og-image.png`).
+- Search engines are allowed since 2026-12-05 (`NO_INDEX=false`).
+- No keep-alive job runs. The Free plan pauses the project after about a week with no requests; restore it from the dashboard if that happens (optional step 11).
+- Google's OAuth brand verification was requested on 2026-12-05, without a logo and without a Terms of Service link. Sign-in works while it is pending.
+- Next: section 19, chosen from what the owner sees with real customers in the first weeks.
 
 ## 18. Step 10: launch checklist
 
 Commands and dashboard paths are in `docs/deploy.md`.
+
+All 15 items were done by 2026-12-05. Item 15 waits for Google's answer.
 
 1. Delete the QA Supabase project.
 2. Create the production project (free plan, region closest to Bolivia, e.g. São Paulo).
