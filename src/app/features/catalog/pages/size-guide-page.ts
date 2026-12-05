@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { PetsStore } from '@core/pets/pets.store';
@@ -11,7 +12,7 @@ import { SizeTable } from '../ui/size-table';
 
 @Component({
   selector: 'cp-size-guide-page',
-  imports: [PageHeader, EmptyState, SizeTable, SizeCalculator, LoadingBar],
+  imports: [NgOptimizedImage, PageHeader, EmptyState, SizeTable, SizeCalculator, LoadingBar],
   providers: [SizeGuideStore],
   templateUrl: './size-guide-page.html',
   styles: `
@@ -43,14 +44,14 @@ import { SizeTable } from '../ui/size-table';
       margin: 0;
     }
     .illustration {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 16 / 9;
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: contain;
+      background: var(--mat-sys-surface-container-lowest);
       margin-bottom: var(--cp-space-sm);
       border-radius: var(--cp-radius);
-      background: var(--mat-sys-surface-container);
-      color: var(--mat-sys-on-surface-variant);
-      font: var(--mat-sys-label-medium);
     }
     .tips {
       display: flex;
