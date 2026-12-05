@@ -60,7 +60,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 - Server pages set the title, description and Open Graph tags (image, name, price) for WhatsApp link previews.
 - Header: logo, links (Catálogo, Personalizado, Guía de tallas, Puntos de recojo), account and cart icons. On mobile the links move to a side menu; the cart icon stays visible with a badge of units ("Ver carrito, N prendas"), hidden when empty.
-- **Home** lives in `features/catalog` because it reuses the product grid. Hero "Diseños exclusivos para tu mascota", "Hecha en La Paz. Pide por WhatsApp o paga ahora con QR y recibe en paquetería." and "Ver catálogo"; the photo is a placeholder (`public/images/home-hero.svg`) until the owner sends a vertical one. "Busca por": pet types, then categories (same rule as the catalog filters), linking to `/catalogo?mascota=` or `?categoria=`. "Destacadas": up to 6 products marked "Destacar en el inicio", newest first, sold out hidden, reserved last; with none featured in stock, the 6 newest products in stock. Last, "¿Buscas algo a medida? Escríbenos" to `/personalizado`.
+- **Home** lives in `features/catalog` because it reuses the product grid. Hero "Diseños exclusivos para tu mascota", "Hecha en La Paz. Pide por WhatsApp o paga ahora con QR y recibe en paquetería." and "Ver catálogo"; the image is an animated line-art SVG (`public/images/cutepet-hero.svg`): the Illimani draws itself in, then keeps turning into a paw and back, with two La Paz cable cars in front. Under `prefers-reduced-motion` a still version (`public/images/cutepet-hero-static.svg`) shows the Illimani and the cable cars. "Busca por": pet types, then categories (same rule as the catalog filters), linking to `/catalogo?mascota=` or `?categoria=`. "Destacadas": up to 6 products marked "Destacar en el inicio", newest first, sold out hidden, reserved last; with none featured in stock, the 6 newest products in stock. Last, "¿Buscas algo a medida? Escríbenos" to `/personalizado`.
 - **`/personalizado`**: "¿Buscas algo a medida?", "Hacemos prendas personalizadas. Escríbenos por WhatsApp con fotos de lo que te gusta y las medidas de tu mascota, y te enviamos una cotización." Main button "Escríbenos por WhatsApp", prefilled "¡Hola CutePet! Quiero una prenda personalizada. Te envío fotos y las medidas de mi mascota." Secondary link "¿Cómo medir a tu mascota?". Without a store number the button is hidden and the page says "Muy pronto podrás pedir tu prenda a medida aquí.". There is no form, table, admin section or alert for custom requests.
 - **`/puntos-de-recojo`**: linked from the header and from the cart's pickup block ("Conoce nuestros puntos de recojo"). Each active point with city, name, address, hours and notice, plus optional "Abrir en Google Maps" (`maps_url`) and "Ver cómo llegar" (`video_url`, a TikTok link). Links only, no embedded video.
 - **Sold-out product link:** "Esta prenda ya no está disponible" with buttons to the catalog and `/personalizado`, without product details, `noindex`. Inactive or unknown products answer 404.
@@ -105,7 +105,7 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 **Size guide `/guia-de-tallas`** (server rendered, because sizes are edited in the admin). Meta description "Cómo medir a tu mascota y qué talla te sugerimos según sus medidas."
 
-- "Cómo medir": largo de espalda, pecho, cuello, in that order. The text is a first draft and the illustrations are placeholders.
+- "Cómo medir": largo de espalda, pecho, cuello, in that order. Each step has its own illustration (`public/images/espalda.jpeg`, `pecho.jpeg`, `cuello.jpeg`) with a description for screen readers. The text is a first draft.
 - "Encuentra su talla sugerida": fields Largo, Pecho, Cuello. Largo is required (it decides the fit in the owner's experience); cuello and pecho are optional. A signed-in customer can fill them from "Mis mascotas".
 - Matching: each range is [min, next size's min); the last size uses [min, max + 1). Each measurement is matched on its own and the largest match wins.
 - Result "Talla sugerida: X". If the measurements fall in different sizes: "Sus medidas caen en tallas distintas. Te sugerimos la más grande." With fewer than three measurements: "Resultado aproximado. Agrega las tres medidas para mayor precisión."
@@ -339,14 +339,14 @@ No returns or exchanges; adjustments at an extra cost, quoted by WhatsApp. Bus s
 - Built in step 10: the privacy page, the measurement check in the cart and the WhatsApp order, the product page measurements block (Largo, Pecho, Cuello), the suggested size in the size guide with its three illustrations, all three measurements required on every variant, the payment proof preview, the home hero and the link preview image (`public/og-image.png`).
 - Search engines are allowed since 2026-12-05 (`NO_INDEX=false`).
 - No keep-alive job runs. The Free plan pauses the project after about a week with no requests; restore it from the dashboard if that happens (optional step 11).
-- Google's OAuth brand verification was requested on 2026-12-05, without a logo and without a Terms of Service link. Sign-in works while it is pending.
+- Google verified the OAuth brand on 2026-12-05, without a logo and without a Terms of Service link. Google's sign-in screen shows the CutePet brand.
 - Next: section 19, chosen from what the owner sees with real customers in the first weeks.
 
 ## 18. Step 10: launch checklist
 
 Commands and dashboard paths are in `docs/deploy.md`.
 
-All 15 items were done by 2026-12-05. Item 15 waits for Google's answer.
+All 15 items were done by 2026-12-05, including Google's brand verification (item 15).
 
 1. Delete the QA Supabase project.
 2. Create the production project (free plan, region closest to Bolivia, e.g. São Paulo).
@@ -379,12 +379,13 @@ Small items that do not block the launch.
 - Audit page: translate the fixed reasons that still show as codes (`reservation_expired`, `cancelled_by_customer`, `guest_orders_transferred`).
 - Stock adjustment: suggest the reason "Reposición" when adding stock after a new production run.
 - Email notifications with Resend from an `avisos.<dominio>` subdomain. Its DNS records must work with the domain's SPF and DMARC (`docs/deploy.md`).
+- A store email on the domain (for example `hola@cutepetbolivia.com`) with Cloudflare Email Routing or Zoho Mail. Adjust the SPF and DMARC records together with the Resend item: today `v=spf1 -all` and `p=reject` block all mail from the domain (`docs/deploy.md`).
 - Store the measurement confirmation on QR orders as evidence.
 - Make the customer WhatsApp messages editable from the admin panel (today changing them needs a deploy).
 - Anonymize name and phone on old orders on request (admin flow); the audit log still keeps them.
 - Public `/condiciones` page with the store policies (no returns or exchanges, adjustments at an extra cost, bus shipping paid by the customer, pickup fees, QR validation hours), linked from the footer and set as the Terms of Service link in Google's branding.
 - Let the customer replace a proof already sent while the order is still in review (`proof_uploaded`).
-- Animated line-art SVG hero: a three-peak mountain that morphs into a running dog, then a cat, in a vintage cartoon style with original characters, and a still image under `prefers-reduced-motion`. The owner is prototyping it separately; the photo hero stays for now.
+- Hero animation, second version: the live hero (section 4) already draws the Illimani in line art, turns it into a paw and back, and has a still version under `prefers-reduced-motion`. Still missing from the original idea: the Illimani turning into a running dog and then a cat instead of a paw, in a vintage cartoon style with original characters. The owner is prototyping it separately.
 
 ## 20. Decision log
 
