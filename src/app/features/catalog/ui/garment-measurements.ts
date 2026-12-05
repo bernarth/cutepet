@@ -7,7 +7,7 @@ import { formatCm } from '@shared/pipes/centimeters';
 
 /**
  * @description The measurements of one size, big and in a fixed order, so the customer compares them
- * with her pet before buying
+ * with their pet before buying
  */
 @Component({
   selector: 'cp-garment-measurements',
