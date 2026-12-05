@@ -1,9 +1,5 @@
 import { CartLine } from '@core/cart/cart-line';
-import {
-  SizeRanges,
-  exactMeasurementsText,
-  sizeRangesText,
-} from '@core/catalog/measurements-summary';
+import { GarmentMeasurements, garmentMeasurementsText } from '@core/catalog/measurements-summary';
 
 export const RESERVED_NOTE =
   'Alguien está comprando esta prenda. Si no completa su compra, volverá a estar disponible en unos minutos.';
@@ -14,12 +10,6 @@ export interface CartPhoto {
 }
 
 export const OWN_RESERVED_NOTE = 'Está reservada en tu pago pendiente.';
-
-export interface ItemMeasurements {
-  readonly neck: number | null;
-  readonly chest: number | null;
-  readonly backLength: number | null;
-}
 
 /**
  * @description Fresh data of a piece in the cart. The price is never taken from the stored cart
@@ -32,8 +22,7 @@ export interface CartVariant {
   readonly slug: string;
   readonly unitPrice: number;
   readonly photo: CartPhoto | null;
-  readonly measurements: ItemMeasurements;
-  readonly sizeRanges: SizeRanges;
+  readonly measurements: GarmentMeasurements;
 }
 
 export interface CartItem {
@@ -115,14 +104,8 @@ export function cartUnitsLeftText(item: CartItem): string | null {
   return left <= 2 ? `Puedes agregar ${left} más` : null;
 }
 
-/**
- * @description The exact measurements of the piece, or the reference ranges of its size when it has none
- */
-export function cartMeasurementsText({ measurements, sizeRanges }: CartVariant): string {
-  const exact = exactMeasurementsText(measurements);
-  return exact
-    ? `Medidas de esta prenda: ${exact}`
-    : `Medidas de referencia: ${sizeRangesText(sizeRanges)}`;
+export function cartMeasurementsText({ measurements }: CartVariant): string {
+  return `Medidas de esta prenda: ${garmentMeasurementsText(measurements)}`;
 }
 
 /** A size with more than one free unit gets the − / + stepper. Unique pieces are only removed */

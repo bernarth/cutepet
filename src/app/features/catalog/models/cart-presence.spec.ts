@@ -8,8 +8,7 @@ function variant(id: number, sizeLabel: string): Variant {
     sizeLabel,
     availableStock: 3,
     isReserved: false,
-    exactMeasurements: null,
-    toleranceCm: null,
+    measurements: { neck: 28, chest: 42, backLength: 32 },
   };
 }
 

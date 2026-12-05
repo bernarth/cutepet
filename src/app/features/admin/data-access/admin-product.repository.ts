@@ -15,7 +15,7 @@ const SUMMARY_COLUMNS =
 
 const DETAIL_COLUMNS =
   `id, name, slug, description, pet_type_id, category_id, price, is_active, is_featured,
-  catalog_variants(id, size_id, stock, available_stock, neck_cm, chest_cm, back_length_cm, tolerance_cm,
+  catalog_variants(id, size_id, stock, available_stock, neck_cm, chest_cm, back_length_cm,
     sizes(label, sort_order), order_items(quantity, orders(status))),
   product_photos(id, storage_path, alt_text, sort_order)` as const;
 
@@ -142,15 +142,10 @@ function toProductColumns(input: ProductInput): Omit<TablesInsert<'products'>, '
 function toVariantColumns(
   model: VariantFormModel,
 ): Omit<TablesInsert<'variants'>, 'product_id' | 'stock'> {
-  if (model.sizeId === null) {
-    throw new Error('Falta la talla');
+  const { sizeId, neckCm, chestCm, backLengthCm } = model;
+  if (sizeId === null || neckCm === null || chestCm === null || backLengthCm === null) {
+    throw new Error('Faltan la talla o las medidas');
   }
 
-  return {
-    size_id: model.sizeId,
-    neck_cm: model.neckCm,
-    chest_cm: model.chestCm,
-    back_length_cm: model.backLengthCm,
-    tolerance_cm: model.toleranceCm,
-  };
+  return { size_id: sizeId, neck_cm: neckCm, chest_cm: chestCm, back_length_cm: backLengthCm };
 }

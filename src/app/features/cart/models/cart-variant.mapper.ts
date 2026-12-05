@@ -13,14 +13,6 @@ export interface CartVariantRow {
   readonly neck_cm: number | null;
   readonly chest_cm: number | null;
   readonly back_length_cm: number | null;
-  readonly sizes: {
-    readonly neck_min: number;
-    readonly neck_max: number;
-    readonly chest_min: number;
-    readonly chest_max: number;
-    readonly back_length_min: number;
-    readonly back_length_max: number;
-  };
   readonly products: {
     readonly name: string;
     readonly slug: string;
@@ -43,11 +35,10 @@ export function toCartVariant(
     slug: row.products.slug,
     unitPrice: row.products.price,
     photo: photo ? { url: photoUrl(photo.storage_path), alt: photo.alt_text } : null,
-    measurements: { neck: row.neck_cm, chest: row.chest_cm, backLength: row.back_length_cm },
-    sizeRanges: {
-      neck: { min: row.sizes.neck_min, max: row.sizes.neck_max },
-      chest: { min: row.sizes.chest_min, max: row.sizes.chest_max },
-      backLength: { min: row.sizes.back_length_min, max: row.sizes.back_length_max },
+    measurements: {
+      neck: row.neck_cm ?? 0,
+      chest: row.chest_cm ?? 0,
+      backLength: row.back_length_cm ?? 0,
     },
   };
 }

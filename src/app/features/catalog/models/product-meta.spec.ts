@@ -8,8 +8,7 @@ function variant(sizeLabel: string, isReserved = false): Variant {
     sizeLabel,
     availableStock: isReserved ? 0 : 1,
     isReserved,
-    exactMeasurements: null,
-    toleranceCm: null,
+    measurements: { neck: 28, chest: 42, backLength: 32 },
   };
 }
 

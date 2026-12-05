@@ -50,30 +50,28 @@ from (values
   name, slug, description, pet_type, category, price, is_featured, is_active, days_ago
 );
 
-insert into public.variants (
-  product_id, size_id, stock, neck_cm, chest_cm, back_length_cm, tolerance_cm
-)
+insert into public.variants (product_id, size_id, stock, neck_cm, chest_cm, back_length_cm)
 select
   (select id from public.products where slug = v.product),
   (select id from public.sizes where label = v.size),
-  v.stock, v.neck_cm, v.chest_cm, v.back_length_cm, v.tolerance_cm
+  v.stock, v.neck_cm, v.chest_cm, v.back_length_cm
 from (values
-  ('abrigo-osito-rosa', '0', 1, 25::numeric, 37::numeric, 27::numeric, null::numeric),
-  ('abrigo-osito-rosa', '1', 1, null, null, null, null),
-  ('impermeable-amarillo', '2', 1, 31, 54, 37, 4),
-  ('vestido-flores-lila', '00', 1, 22, 32, 22, null),
-  ('vestido-cuadritos', '000', 1, null, null, null, null),
-  ('chompa-trenzada-crema', '0', 1, 24.5, 36, 26, null),
-  ('abrigo-polar-azul', '1', 0, 28, 42, 32, null),
-  ('abrigo-polar-azul', '2', 1, 31, 47, 37, null),
-  ('abrigo-cuadros-rojo', '1', 0, 28, 41, 31, null),
-  ('vestido-tul-rosado', '00', 0, null, null, null, null),
-  ('bandana-estrellas', '3', 0, 34, null, null, null),
-  ('poncho-aguayo', '3', 1, 34, 52, 42, null),
-  ('poncho-aguayo', '4', 1, null, null, null, null),
-  ('abrigo-acolchado-gato', '00', 1, 22, 31, 23, null),
-  ('abrigo-borrador', '1', 1, null, null, null, null)
-) as v (product, size, stock, neck_cm, chest_cm, back_length_cm, tolerance_cm);
+  ('abrigo-osito-rosa', '0', 1, 25::numeric, 37::numeric, 27::numeric),
+  ('abrigo-osito-rosa', '1', 1, 28, 42, 32),
+  ('impermeable-amarillo', '2', 1, 31, 54, 37),
+  ('vestido-flores-lila', '00', 1, 22, 32, 22),
+  ('vestido-cuadritos', '000', 1, 18, 27, 17),
+  ('chompa-trenzada-crema', '0', 1, 24.5, 36, 26),
+  ('abrigo-polar-azul', '1', 0, 28, 42, 32),
+  ('abrigo-polar-azul', '2', 1, 31, 47, 37),
+  ('abrigo-cuadros-rojo', '1', 0, 28, 41, 31),
+  ('vestido-tul-rosado', '00', 0, 22, 32, 22),
+  ('bandana-estrellas', '3', 0, 34, 52, 42),
+  ('poncho-aguayo', '3', 1, 34, 52, 42),
+  ('poncho-aguayo', '4', 1, 37, 57, 47),
+  ('abrigo-acolchado-gato', '00', 1, 22, 31, 23),
+  ('abrigo-borrador', '1', 1, 28, 42, 32)
+) as v (product, size, stock, neck_cm, chest_cm, back_length_cm);
 
 insert into public.product_photos (product_id, storage_path, alt_text, sort_order)
 select

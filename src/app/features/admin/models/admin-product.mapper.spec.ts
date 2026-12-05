@@ -111,10 +111,9 @@ function variantRow(
     size_id: id,
     stock: 1,
     available_stock: 1,
-    neck_cm: null,
-    chest_cm: null,
-    back_length_cm: null,
-    tolerance_cm: null,
+    neck_cm: 28,
+    chest_cm: 42,
+    back_length_cm: 32,
     sizes: { label, sort_order: sortOrder },
     order_items: orderItems,
   };

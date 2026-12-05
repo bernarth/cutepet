@@ -18,7 +18,6 @@ export interface OrderItemRequest {
 }
 
 const VARIANT_COLUMNS = `id, stock, available_stock, neck_cm, chest_cm, back_length_cm,
-  sizes!inner(neck_min, neck_max, chest_min, chest_max, back_length_min, back_length_max),
   products!inner(name, slug, price, product_photos(storage_path, alt_text, sort_order))` as const;
 
 @Service()

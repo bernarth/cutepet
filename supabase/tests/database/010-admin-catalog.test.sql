@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 
 select tests.create_user('admin@test.bo') as admin_id \gset
 select tests.create_user('customer@test.bo') as customer_id \gset
@@ -18,8 +18,11 @@ select throws_ok(
   format('update public.variants set size_id = %s where id = %s', :size_three, :sold_variant),
   'P0001', 'VARIANT_HAS_ORDERS', 'admin cannot change the size of a variant with orders');
 select lives_ok(
-  format('update public.variants set chest_cm = 42, tolerance_cm = 3 where id = %s', :sold_variant),
+  format('update public.variants set chest_cm = 42 where id = %s', :sold_variant),
   'admin still edits the measurements of a variant with orders');
+select throws_ok(
+  format('update public.variants set chest_cm = null where id = %s', :sold_variant),
+  '23502', null, 'a variant cannot lose a measurement');
 select throws_ok(
   format('update public.variants set stock = 9 where id = %s', :new_variant),
   '42501', null, 'stock changes only through adjust_stock');

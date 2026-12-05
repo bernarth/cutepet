@@ -17,7 +17,6 @@ export function toSettingsForm(row: Tables<'settings'>): SettingsFormModel {
     shippingPromoEnabled: row.shipping_promo_enabled,
     shippingPromoMinItems: row.shipping_promo_min_items,
     shippingPromoMinTotal: row.shipping_promo_min_total,
-    sizeToleranceCm: row.size_tolerance_cm,
   };
 }
 
@@ -40,7 +39,6 @@ export function toSettingsUpdate(
     shipping_promo_enabled: model.shippingPromoEnabled,
     shipping_promo_min_items: model.shippingPromoMinItems,
     shipping_promo_min_total: model.shippingPromoMinTotal,
-    size_tolerance_cm: model.sizeToleranceCm ?? undefined,
   };
 }
 

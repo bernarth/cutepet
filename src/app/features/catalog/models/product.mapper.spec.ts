@@ -9,10 +9,9 @@ function variantRow(overrides: Partial<VariantRow>): VariantRow {
     size_id: 1,
     stock: 1,
     available_stock: 1,
-    neck_cm: null,
-    chest_cm: null,
-    back_length_cm: null,
-    tolerance_cm: null,
+    neck_cm: 28,
+    chest_cm: 42,
+    back_length_cm: 32,
     sizes: { label: '1', sort_order: 1 },
     ...overrides,
   };
@@ -106,16 +105,12 @@ describe('toProductLookup', () => {
     expect(product.variants[0].availableStock).toBe(2);
   });
 
-  it('keeps only the exact measurements that exist', () => {
+  it('keeps the three measurements of each size', () => {
     const product = foundProduct(
       detailRow({
-        catalog_variants: [
-          variantRow({ id: 1, chest_cm: 38.5, back_length_cm: 27 }),
-          variantRow({ id: 2 }),
-        ],
+        catalog_variants: [variantRow({ neck_cm: 25, chest_cm: 38.5, back_length_cm: 27 })],
       }),
     );
-    expect(product.variants[0].exactMeasurements).toEqual({ chest: 38.5, backLength: 27 });
-    expect(product.variants[1].exactMeasurements).toBeNull();
+    expect(product.variants[0].measurements).toEqual({ neck: 25, chest: 38.5, backLength: 27 });
   });
 });

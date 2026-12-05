@@ -1,6 +1,6 @@
 import { Database } from '@core/supabase/database.types';
 
-import { Measurements } from '@core/catalog/size';
+import { GarmentMeasurements } from '@core/catalog/measurements-summary';
 
 export type CatalogStatus = Database['public']['Enums']['catalog_status'];
 
@@ -26,8 +26,7 @@ export interface Variant {
   readonly sizeLabel: string;
   readonly availableStock: number;
   readonly isReserved: boolean;
-  readonly exactMeasurements: Measurements | null;
-  readonly toleranceCm: number | null;
+  readonly measurements: GarmentMeasurements;
 }
 
 export interface ProductDetail extends ProductSummary {

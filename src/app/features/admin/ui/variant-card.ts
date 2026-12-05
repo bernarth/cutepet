@@ -85,16 +85,11 @@ export class VariantCard {
 
   protected readonly held = computed(() => heldUnits(this.variant()));
   protected readonly measurementParts = computed(() => {
-    const { neckCm, chestCm, backLengthCm, toleranceCm } = this.variant();
-    const parts = [
-      neckCm !== null ? `cuello ${formatCm(neckCm)}` : null,
-      chestCm !== null ? `pecho ${formatCm(chestCm)}` : null,
-      backLengthCm !== null ? `largo ${formatCm(backLengthCm)}` : null,
-    ].filter((part) => part !== null);
-
+    const { neckCm, chestCm, backLengthCm } = this.variant();
     return [
-      ...(parts.length > 0 ? parts : ['Sin medidas exactas']),
-      ...(toleranceCm !== null ? [`tolerancia ${formatCm(toleranceCm)}`] : []),
+      `cuello ${formatCm(neckCm)}`,
+      `pecho ${formatCm(chestCm)}`,
+      `largo ${formatCm(backLengthCm)}`,
     ];
   });
 }

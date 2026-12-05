@@ -5,18 +5,16 @@ import { Router, RouterLink } from '@angular/router';
 
 import { quantityInCart } from '@core/cart/cart-line';
 import { CartStore } from '@core/cart/cart.store';
-import { PetsStore } from '@core/pets/pets.store';
 import { PageMeta } from '@core/seo/page-meta';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PricePipe } from '@shared/pipes/price';
 import { LoadingBar } from '@shared/ui/loading-bar';
 import { ProductStore } from '../data-access/product.store';
 import { addedMessage, cartAction, unitsLeftText } from '../models/cart-presence';
-import { measurementsText, referenceMeasurementsText } from '../models/measurements-text';
+import { measurementsText } from '../models/measurements-text';
 import { productMetaDescription } from '../models/product-meta';
 import { AddToCart } from '../ui/add-to-cart';
 import { PhotoGallery } from '../ui/photo-gallery';
-import { SizeCalculator } from '../ui/size-calculator';
 import { SizePicker } from '../ui/size-picker';
 
 @Component({
@@ -29,7 +27,6 @@ import { SizePicker } from '../ui/size-picker';
     EmptyState,
     PhotoGallery,
     SizePicker,
-    SizeCalculator,
     AddToCart,
   ],
   providers: [ProductStore],
@@ -83,14 +80,6 @@ import { SizePicker } from '../ui/size-picker';
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface-variant);
     }
-    .hint a {
-      color: var(--mat-sys-primary);
-    }
-    .calculator h2 {
-      margin: 0 0 var(--cp-space-sm);
-      font: var(--mat-sys-title-medium);
-      font-family: var(--cp-font-display);
-    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -101,7 +90,6 @@ import { SizePicker } from '../ui/size-picker';
 })
 export class ProductPage {
   protected readonly store = inject(ProductStore);
-  protected readonly petsStore = inject(PetsStore);
   private readonly pageMeta = inject(PageMeta);
   protected readonly cart = inject(CartStore);
   private readonly snackBar = inject(MatSnackBar);
@@ -118,16 +106,11 @@ export class ProductPage {
   );
 
   /**
-   * @description Measurements of the selected size, or of the first one when every size is reserved.
-   * Without exact measurements it falls back to the reference ranges of the size table
+   * @description Measurements of the selected size, or of the first one when every size is reserved
    */
   protected readonly measurements = computed(() => {
     const shown = this.selectedVariant() ?? this.store.product()?.variants[0];
-    if (!shown) {
-      return null;
-    }
-    const size = this.store.sizes().find((item) => item.id === shown.sizeId);
-    return measurementsText(shown) ?? (size ? referenceMeasurementsText(size) : null);
+    return shown ? measurementsText(shown) : null;
   });
 
   protected readonly hasReservedSize = computed(() => {

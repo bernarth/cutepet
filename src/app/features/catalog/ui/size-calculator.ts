@@ -12,25 +12,15 @@ import {
 import { Measurements, Size } from '@core/catalog/size';
 import { Pet } from '@core/pets/pet';
 import { PetPicker } from '@core/pets/pet-picker';
-import { Variant } from '../models/product';
-import { fitProduct, recommendSize } from '../models/size-calculator';
-import { ProductFitList } from './product-fit-list';
+import { recommendSize } from '../models/size-calculator';
 import { SizeRecommendationView } from './size-recommendation-view';
 
 /**
- * @description Without variants it recommends a size from the table (size guide).
- * With variants it compares the pet with each variant of one product (product page)
+ * @description Suggests a size from the size table for the measurements of a pet (size guide)
  */
 @Component({
   selector: 'cp-size-calculator',
-  imports: [
-    FormField,
-    MatFormFieldModule,
-    MatInputModule,
-    PetPicker,
-    SizeRecommendationView,
-    ProductFitList,
-  ],
+  imports: [FormField, MatFormFieldModule, MatInputModule, PetPicker, SizeRecommendationView],
   templateUrl: './size-calculator.html',
   styles: `
     .fields {
@@ -50,8 +40,6 @@ import { SizeRecommendationView } from './size-recommendation-view';
 })
 export class SizeCalculator {
   readonly sizes = input.required<readonly Size[]>();
-  readonly variants = input<readonly Variant[] | null>(null);
-  readonly toleranceCm = input<number | null>(null);
   /** Saved pets of the signed in customer, to fill the measurements with one tap */
   readonly pets = input<readonly Pet[]>([]);
 
@@ -75,16 +63,7 @@ export class SizeCalculator {
 
   protected readonly tableResult = computed(() => {
     const pet = this.pet();
-    return pet && !this.variants() ? recommendSize(this.sizes(), pet) : null;
-  });
-
-  protected readonly productResult = computed(() => {
-    const pet = this.pet();
-    const variants = this.variants();
-    const tolerance = this.toleranceCm();
-    return pet && variants && tolerance !== null
-      ? fitProduct(variants, this.sizes(), pet, tolerance)
-      : null;
+    return pet ? recommendSize(this.sizes(), pet) : null;
   });
 
   protected usePet({ measurements }: Pet): void {
@@ -95,7 +74,5 @@ export class SizeCalculator {
     });
   }
 
-  protected readonly approximate = computed(
-    () => this.tableResult()?.approximate ?? this.productResult()?.approximate ?? false,
-  );
+  protected readonly approximate = computed(() => this.tableResult()?.approximate ?? false);
 }

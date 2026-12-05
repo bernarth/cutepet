@@ -21,7 +21,7 @@ const CATALOG_COLUMNS =
   `${SUMMARY_COLUMNS}, pet_types!inner(slug), categories!inner(slug)` as const;
 
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, description, pet_types(name), categories(name),
-  catalog_variants(id, size_id, stock, available_stock, neck_cm, chest_cm, back_length_cm, tolerance_cm,
+  catalog_variants(id, size_id, stock, available_stock, neck_cm, chest_cm, back_length_cm,
     sizes(label, sort_order))` as const;
 
 @Service()

@@ -5,7 +5,7 @@ import { unwrap } from '@shared/data-access/supabase-result';
 import { FilterOption } from '../models/catalog-filters';
 
 /**
- * @description Lookup tables the admin edits: pet types, categories, sizes and the size tolerance setting
+ * @description Lookup tables the admin edits: pet types, categories and sizes
  */
 @Service()
 export class LookupRepository {
@@ -45,14 +45,6 @@ export class LookupRepository {
       await this.supabase.from('sizes').select('*').eq('active', true).order('sort_order'),
     );
 
-    return rows.map(toSize);
-  }
-
-  /**
-   * @description Every size, inactive ones too, so a product whose size was deactivated keeps its reference ranges
-   */
-  async listAllSizes(): Promise<Size[]> {
-    const rows = unwrap(await this.supabase.from('sizes').select('*').order('sort_order'));
     return rows.map(toSize);
   }
 }

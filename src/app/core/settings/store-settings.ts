@@ -4,7 +4,7 @@ export const STORE_TIME_ZONE = 'America/La_Paz';
 
 /** The public settings every page may read. The admin settings form reads the whole row on its own */
 export const STORE_SETTINGS_COLUMNS =
-  'qr_checkout_enabled, qr_disabled_message, qr_image_path, qr_expires_on, validation_hours, store_whatsapp, free_pickup_min_items, shipping_promo_enabled, shipping_promo_min_items, shipping_promo_min_total, size_tolerance_cm' as const;
+  'qr_checkout_enabled, qr_disabled_message, qr_image_path, qr_expires_on, validation_hours, store_whatsapp, free_pickup_min_items, shipping_promo_enabled, shipping_promo_min_items, shipping_promo_min_total' as const;
 
 type StoreSettingsRow = Pick<
   Tables<'settings'>,
@@ -18,7 +18,6 @@ type StoreSettingsRow = Pick<
   | 'shipping_promo_enabled'
   | 'shipping_promo_min_items'
   | 'shipping_promo_min_total'
-  | 'size_tolerance_cm'
 >;
 
 /** CutePet pays the bus parcel fee when the order reaches either amount */
@@ -36,7 +35,6 @@ export interface StoreSettings {
   /** Pickup is free from this many units, at every point */
   readonly freePickupFromUnits: number;
   readonly shippingPromo: ShippingPromo | null;
-  readonly sizeToleranceCm: number;
 }
 
 const storeDateFormat = new Intl.DateTimeFormat('en-CA', {
@@ -69,6 +67,5 @@ export function toStoreSettings(row: StoreSettingsRow, today: string): StoreSett
     shippingPromo: row.shipping_promo_enabled
       ? { minItems: row.shipping_promo_min_items, minTotal: row.shipping_promo_min_total }
       : null,
-    sizeToleranceCm: row.size_tolerance_cm,
   };
 }

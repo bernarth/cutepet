@@ -227,14 +227,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "free_pickup_min_items": number,"id": boolean,"qr_checkout_enabled": boolean,"qr_disabled_message": string,"qr_expires_on": string | null,"qr_image_path": string | null,"reservation_minutes": number,"shipping_promo_enabled": boolean,"shipping_promo_min_items": number | null,"shipping_promo_min_total": number | null,"size_tolerance_cm": number,"store_whatsapp": string | null,"validation_hours": string
+                    "free_pickup_min_items": number,"id": boolean,"qr_checkout_enabled": boolean,"qr_disabled_message": string,"qr_expires_on": string | null,"qr_image_path": string | null,"reservation_minutes": number,"shipping_promo_enabled": boolean,"shipping_promo_min_items": number | null,"shipping_promo_min_total": number | null,"store_whatsapp": string | null,"validation_hours": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "free_pickup_min_items"?: number,"id"?: boolean,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"size_tolerance_cm"?: number,"store_whatsapp"?: string | null,"validation_hours"?: string
+                    "free_pickup_min_items"?: number,"id"?: boolean,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"store_whatsapp"?: string | null,"validation_hours"?: string
                   }
                   Update: {
-                    "free_pickup_min_items"?: number,"id"?: boolean,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"size_tolerance_cm"?: number,"store_whatsapp"?: string | null,"validation_hours"?: string
+                    "free_pickup_min_items"?: number,"id"?: boolean,"qr_checkout_enabled"?: boolean,"qr_disabled_message"?: string,"qr_expires_on"?: string | null,"qr_image_path"?: string | null,"reservation_minutes"?: number,"shipping_promo_enabled"?: boolean,"shipping_promo_min_items"?: number | null,"shipping_promo_min_total"?: number | null,"store_whatsapp"?: string | null,"validation_hours"?: string
                   }
                   Relationships: [
                     
@@ -269,14 +269,14 @@ isOneToOne: false
                   ]
                 },"variants": {
                   Row: {
-                    "back_length_cm": number | null,"chest_cm": number | null,"id": number,"neck_cm": number | null,"product_id": number,"size_id": number,"stock": number,"tolerance_cm": number | null
+                    "back_length_cm": number,"chest_cm": number,"id": number,"neck_cm": number,"product_id": number,"size_id": number,"stock": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "back_length_cm"?: number | null,"chest_cm"?: number | null,"id"?: never,"neck_cm"?: number | null,"product_id": number,"size_id": number,"stock"?: number,"tolerance_cm"?: number | null
+                    "back_length_cm": number,"chest_cm": number,"id"?: never,"neck_cm": number,"product_id": number,"size_id": number,"stock"?: number
                   }
                   Update: {
-                    "back_length_cm"?: number | null,"chest_cm"?: number | null,"id"?: never,"neck_cm"?: number | null,"product_id"?: number,"size_id"?: number,"stock"?: number,"tolerance_cm"?: number | null
+                    "back_length_cm"?: number,"chest_cm"?: number,"id"?: never,"neck_cm"?: number,"product_id"?: number,"size_id"?: number,"stock"?: number
                   }
                   Relationships: [
                     {
@@ -324,14 +324,14 @@ isOneToOne: false
                   ]
                 },"catalog_variants": {
                   Row: {
-                    "available_stock": number | null,"back_length_cm": number | null,"chest_cm": number | null,"id": number,"neck_cm": number | null,"product_id": number,"size_id": number,"stock": number,"tolerance_cm": number | null
+                    "available_stock": number | null,"back_length_cm": number,"chest_cm": number,"id": number,"neck_cm": number,"product_id": number,"size_id": number,"stock": number
                   }
                   ComputedFields: never
                   Insert: {
-                           "available_stock"?: never,"back_length_cm"?: number | null,"chest_cm"?: number | null,"id"?: number | null,"neck_cm"?: number | null,"product_id"?: number | null,"size_id"?: number | null,"stock"?: number | null,"tolerance_cm"?: number | null
+                           "available_stock"?: never,"back_length_cm"?: number | null,"chest_cm"?: number | null,"id"?: number | null,"neck_cm"?: number | null,"product_id"?: number | null,"size_id"?: number | null,"stock"?: number | null
                          }
                         Update: {
-                           "available_stock"?: never,"back_length_cm"?: number | null,"chest_cm"?: number | null,"id"?: number | null,"neck_cm"?: number | null,"product_id"?: number | null,"size_id"?: number | null,"stock"?: number | null,"tolerance_cm"?: number | null
+                           "available_stock"?: never,"back_length_cm"?: number | null,"chest_cm"?: number | null,"id"?: number | null,"neck_cm"?: number | null,"product_id"?: number | null,"size_id"?: number | null,"stock"?: number | null
                          }
                         Relationships: [
                     {
@@ -367,14 +367,13 @@ isOneToOne: false
           Functions: {
             "adjust_stock":
 { Args: { "new_stock": number,"reason": string,"variant_id": number }; Returns: {
-              "back_length_cm": number | null,
-"chest_cm": number | null,
+              "back_length_cm": number,
+"chest_cm": number,
 "id": number,
-"neck_cm": number | null,
+"neck_cm": number,
 "product_id": number,
 "size_id": number,
-"stock": number,
-"tolerance_cm": number | null
+"stock": number
             }
                           SetofOptions: {
         from: "*"

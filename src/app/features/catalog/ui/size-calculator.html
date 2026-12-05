@@ -36,9 +36,6 @@
   @if (tableResult(); as result) {
     <cp-size-recommendation-view [result]="result" />
   }
-  @if (productResult(); as result) {
-    <cp-product-fit-list [result]="result" />
-  }
   @if (approximate()) {
     <p class="note">Resultado aproximado. Agrega las tres medidas para mayor precisión.</p>
   }

@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(15);
 
 select tests.set_settings('{"qr_checkout_enabled": true, "qr_image_path": "qr/test.png", "qr_expires_on": null}');
 select tests.create_variant() as available_variant \gset
@@ -50,8 +50,12 @@ select is((select count(*)::integer from public.catalog_products where slug = 's
 select ok(
   'available'::public.catalog_status < 'reserved' and 'reserved'::public.catalog_status < 'sold_out',
   'ordering by catalog_status lists available items before reserved ones');
-select col_default_is('public', 'settings', 'size_tolerance_cm', '2'::text,
-  'the default size tolerance is 2 cm');
+select col_not_null('public', 'variants', 'neck_cm', 'every variant has its neck measurement');
+select col_not_null('public', 'variants', 'chest_cm', 'every variant has its chest measurement');
+select col_not_null('public', 'variants', 'back_length_cm',
+  'every variant has its back length measurement');
+select hasnt_column('public', 'variants', 'tolerance_cm', 'variants have no size tolerance');
+select hasnt_column('public', 'settings', 'size_tolerance_cm', 'settings have no size tolerance');
 select is(
   (select array_agg(slug order by sort_order) from public.categories
     where slug in ('abrigos', 'vestidos', 'otros')),

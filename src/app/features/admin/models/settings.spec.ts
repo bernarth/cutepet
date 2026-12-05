@@ -20,7 +20,6 @@ const valid: SettingsFormModel = {
   shippingPromoEnabled: false,
   shippingPromoMinItems: null,
   shippingPromoMinTotal: null,
-  sizeToleranceCm: 2,
 };
 
 function settingsForm(model: SettingsFormModel): FieldTree<SettingsFormModel> {
@@ -49,14 +48,10 @@ describe('settings form', () => {
     ]);
   });
 
-  it('keeps reservations between 5 and 60 minutes and the tolerance between 0 and 10 cm', () => {
+  it('keeps reservations between 5 and 60 minutes', () => {
     expect(messages(settingsForm({ ...valid, reservationMinutes: 61 }).reservationMinutes)).toEqual(
       ['Máximo 60 minutos'],
     );
-    expect(settingsForm({ ...valid, sizeToleranceCm: 0 })().valid()).toBe(true);
-    expect(messages(settingsForm({ ...valid, sizeToleranceCm: 10.5 }).sizeToleranceCm)).toEqual([
-      'Máximo 10 cm',
-    ]);
   });
 
   it('accepts only a Bolivian mobile without the country code', () => {
@@ -107,7 +102,6 @@ describe('toSettingsForm', () => {
       shipping_promo_enabled: false,
       shipping_promo_min_items: null,
       shipping_promo_min_total: null,
-      size_tolerance_cm: 2,
     });
 
     expect(form.storeWhatsapp).toBe('70000000');

@@ -9,22 +9,23 @@ export interface VariantFormModel {
   neckCm: number | null;
   chestCm: number | null;
   backLengthCm: number | null;
-  toleranceCm: number | null;
   stock: number | null;
 }
 
-function centimeterRules(path: SchemaPath<number | null>, maxCm: number): void {
+const MAX_CM = 999.9;
+
+function measurementRules(path: SchemaPath<number | null>): void {
+  required(path, { message: 'Escribe la medida' });
   min(path, 0.1, { message: 'Debe ser mayor a 0' });
-  max(path, maxCm, { message: `Máximo ${maxCm} cm` });
+  max(path, MAX_CM, { message: `Máximo ${MAX_CM} cm` });
   maxDecimals(path, 1);
 }
 
 export const variantFormSchema = schema<VariantFormModel>((path) => {
   required(path.sizeId, { message: 'Elige la talla' });
-  centimeterRules(path.neckCm, 999.9);
-  centimeterRules(path.chestCm, 999.9);
-  centimeterRules(path.backLengthCm, 999.9);
-  centimeterRules(path.toleranceCm, 99.9);
+  measurementRules(path.neckCm);
+  measurementRules(path.chestCm);
+  measurementRules(path.backLengthCm);
 });
 
 /**
@@ -42,7 +43,6 @@ const NEW_VARIANT_FORM: VariantFormModel = {
   neckCm: null,
   chestCm: null,
   backLengthCm: null,
-  toleranceCm: null,
   stock: 1,
 };
 
@@ -56,7 +56,6 @@ export function variantFormFrom(variant: AdminVariant | null): VariantFormModel 
     neckCm: variant.neckCm,
     chestCm: variant.chestCm,
     backLengthCm: variant.backLengthCm,
-    toleranceCm: variant.toleranceCm,
     stock: variant.stock,
   };
 }

@@ -11,7 +11,6 @@ const row = {
   shipping_promo_enabled: false,
   shipping_promo_min_items: 3,
   shipping_promo_min_total: 300,
-  size_tolerance_cm: 2,
 };
 
 describe('storeDate', () => {

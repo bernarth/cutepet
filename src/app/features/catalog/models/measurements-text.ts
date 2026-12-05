@@ -1,44 +1,9 @@
+import { garmentMeasurementsText } from '@core/catalog/measurements-summary';
 import { Variant } from './product';
-import { exactMeasurementsText, sizeRangesText } from '@core/catalog/measurements-summary';
-import { Measurement, Size } from '@core/catalog/size';
-import { formatCm } from '@shared/pipes/centimeters';
-import { FitIssue } from './size-calculator';
 
 /**
- * @description "Talla 2 · Medidas de esta prenda: cuello 25 cm, pecho 38,5 cm" or null without exact measurements
- * @param variant
- * @returns string or null
+ * @example "Talla 2 · Medidas de esta prenda: cuello 25 cm, pecho 38,5 cm, largo 27 cm"
  */
-export function measurementsText(variant: Variant): string | null {
-  const exact = variant.exactMeasurements && exactMeasurementsText(variant.exactMeasurements);
-  return exact ? `Talla ${variant.sizeLabel} · Medidas de esta prenda: ${exact}` : null;
-}
-
-/**
- * @description For a size without exact measurements: "Talla 4 · Medidas de referencia: cuello 36 a 38 cm, ..."
- * @param size
- * @returns
- */
-export function referenceMeasurementsText(size: Size): string {
-  return `Talla ${size.label} · Medidas de referencia: ${sizeRangesText(size)}`;
-}
-
-/**
- * @description @example "La prenda es 3 cm más corta de largo y 2 cm más ancha de pecho"
- * @param issues
- * @returns string
- */
-export function fitIssuesText(issues: readonly FitIssue[]): string {
-  return `La prenda es ${issues.map(issueText).join(' y ')}`;
-}
-
-const GARMENT_COMPARISONS: Readonly<Record<Measurement, { smaller: string; bigger: string }>> = {
-  neck: { smaller: 'más angosta de cuello', bigger: 'más ancha de cuello' },
-  chest: { smaller: 'más angosta de pecho', bigger: 'más ancha de pecho' },
-  backLength: { smaller: 'más corta de largo', bigger: 'más larga' },
-};
-
-function issueText({ measurement, differenceCm }: FitIssue): string {
-  const { smaller, bigger } = GARMENT_COMPARISONS[measurement];
-  return `${formatCm(Math.abs(differenceCm))} ${differenceCm > 0 ? bigger : smaller}`;
+export function measurementsText(variant: Variant): string {
+  return `Talla ${variant.sizeLabel} · Medidas de esta prenda: ${garmentMeasurementsText(variant.measurements)}`;
 }

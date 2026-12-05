@@ -29,7 +29,6 @@ const settings: StoreSettings = {
   storeWhatsapp: '70000000',
   freePickupFromUnits: 3,
   shippingPromo: null,
-  sizeToleranceCm: 2,
 };
 
 const central: PickupPoint = {
@@ -59,12 +58,7 @@ function variant(id: number, stock: number, availableStock: number): CartVariant
     slug: `prenda-${id}`,
     unitPrice: 100,
     photo: null,
-    measurements: { neck: null, chest: null, backLength: null },
-    sizeRanges: {
-      neck: { min: 24, max: 26 },
-      chest: { min: 35, max: 39 },
-      backLength: { min: 25, max: 29 },
-    },
+    measurements: { neck: 25, chest: 38.5, backLength: 27 },
   };
 }
 

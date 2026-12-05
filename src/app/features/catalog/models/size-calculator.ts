@@ -1,4 +1,3 @@
-import { Variant } from './product';
 import { MEASUREMENTS, Measurement, Measurements, Size } from '@core/catalog/size';
 
 export interface SizeRecommendation {
@@ -6,29 +5,6 @@ export interface SizeRecommendation {
   readonly size: Size | null;
   readonly matchesDiffer: boolean;
   readonly approximate: boolean;
-}
-
-export interface FitIssue {
-  readonly measurement: Measurement;
-  /** Item minus pet, in cm. Positive means the item is bigger */
-  readonly differenceCm: number;
-}
-
-export interface VariantFit {
-  readonly variant: Variant;
-  readonly fits: boolean;
-  readonly issues: readonly FitIssue[];
-}
-
-export interface ProductFit {
-  readonly variants: readonly VariantFit[];
-  readonly approximate: boolean;
-}
-
-interface FitContext {
-  readonly sorted: readonly Size[];
-  readonly pet: Measurements;
-  readonly defaultToleranceCm: number;
 }
 
 interface SizeBounds {
@@ -56,70 +32,6 @@ export function recommendSize(sizes: readonly Size[], pet: Measurements): SizeRe
   return { size: largest, matchesDiffer, approximate };
 }
 
-export function fitProduct(
-  variants: readonly Variant[],
-  sizes: readonly Size[],
-  pet: Measurements,
-  defaultToleranceCm: number,
-): ProductFit {
-  const context: FitContext = { sorted: sortSizes(sizes), pet, defaultToleranceCm };
-  const entered = enteredMeasurements(pet);
-  const fits = variants.map((variant) => {
-    const issues = entered
-      .map((measurement) => issueFor(variant, measurement, context))
-      .filter((issue) => issue !== null);
-
-    return { variant, fits: issues.length === 0, issues };
-  });
-
-  return { variants: fits, approximate: entered.length < MEASUREMENTS.length };
-}
-
-/** When no size fits, the one whose differences add up to the fewest cm. null when some size fits */
-export function closestVariant(fit: ProductFit): VariantFit | null {
-  if (fit.variants.length === 0 || fit.variants.some((variant) => variant.fits)) {
-    return null;
-  }
-
-  return fit.variants.reduce((best, current) =>
-    totalDifference(current) < totalDifference(best) ? current : best,
-  );
-}
-
-function totalDifference(fit: VariantFit): number {
-  return fit.issues.reduce((sum, issue) => sum + Math.abs(issue.differenceCm), 0);
-}
-
-function issueFor(
-  variant: Variant,
-  measurement: Measurement,
-  { sorted, pet, defaultToleranceCm }: FitContext,
-): FitIssue | null {
-  const petValue = pet[measurement] ?? 0;
-  const exact = variant.exactMeasurements?.[measurement];
-
-  if (exact !== undefined) {
-    const difference = roundCm(exact - petValue);
-    const tolerance = variant.toleranceCm ?? defaultToleranceCm;
-
-    return Math.abs(difference) <= tolerance ? null : { measurement, differenceCm: difference };
-  }
-
-  const index = sorted.findIndex((size) => size.id === variant.sizeId);
-
-  if (index === -1) {
-    return null;
-  }
-
-  const bounds = boundsOf(sorted, index, measurement);
-
-  if (isWithin(bounds, petValue)) {
-    return null;
-  }
-  const nearest = petValue < bounds.min ? bounds.min : bounds.max;
-  return { measurement, differenceCm: roundCm(nearest - petValue) };
-}
-
 /**
  * @description Ranges have 1 cm gaps, so each one runs until the next size starts. The last one ends at max + 1
  * @param sorted
@@ -144,8 +56,4 @@ function enteredMeasurements(pet: Measurements): Measurement[] {
 
 function sortSizes(sizes: readonly Size[]): Size[] {
   return [...sizes].sort((a, b) => a.sortOrder - b.sortOrder);
-}
-
-function roundCm(value: number): number {
-  return Math.round(value * 10) / 10;
 }

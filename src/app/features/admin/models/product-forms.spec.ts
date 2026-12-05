@@ -36,10 +36,9 @@ const variant: AdminVariant = {
   sizeId: 4,
   sizeLabel: '1',
   sizeSortOrder: 4,
-  neckCm: null,
-  chestCm: null,
-  backLengthCm: null,
-  toleranceCm: null,
+  neckCm: 28,
+  chestCm: 42,
+  backLengthCm: 32,
   stock: 3,
   availableStock: 1,
   hasOrders: false,
@@ -76,7 +75,14 @@ describe('product form', () => {
 
 describe('variant form', () => {
   it('asks for the initial stock only when the size is new', () => {
-    const newSize = { ...variantFormFrom(null), sizeId: 4, stock: null };
+    const newSize = {
+      ...variantFormFrom(null),
+      sizeId: 4,
+      stock: null,
+      neckCm: 28,
+      chestCm: 42,
+      backLengthCm: 32,
+    };
 
     expect(messages(formFor(newSize, newVariantFormSchema).stock)).toEqual([
       'Escribe cuántas prendas hay',
@@ -84,7 +90,16 @@ describe('variant form', () => {
     expect(formFor(newSize, variantFormSchema)().valid()).toBe(true);
   });
 
-  it('allows empty measurements but not zero or two decimals', () => {
+  it('requires the three measurements of the garment', () => {
+    const model = { ...variantFormFrom(variant), neckCm: null, chestCm: null, backLengthCm: null };
+    const sizeForm = formFor(model, variantFormSchema);
+
+    expect(messages(sizeForm.neckCm)).toEqual(['Escribe la medida']);
+    expect(messages(sizeForm.chestCm)).toEqual(['Escribe la medida']);
+    expect(messages(sizeForm.backLengthCm)).toEqual(['Escribe la medida']);
+  });
+
+  it('rejects a measurement of zero or with two decimals', () => {
     const model = { ...variantFormFrom(variant), neckCm: 0, chestCm: 42.25 };
     const sizeForm = formFor(model, variantFormSchema);
 

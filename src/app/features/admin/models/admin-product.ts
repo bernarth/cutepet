@@ -25,10 +25,9 @@ export interface AdminVariant {
   readonly sizeId: number;
   readonly sizeLabel: string;
   readonly sizeSortOrder: number;
-  readonly neckCm: number | null;
-  readonly chestCm: number | null;
-  readonly backLengthCm: number | null;
-  readonly toleranceCm: number | null;
+  readonly neckCm: number;
+  readonly chestCm: number;
+  readonly backLengthCm: number;
   readonly stock: number;
   readonly availableStock: number;
   readonly hasOrders: boolean;

@@ -24,21 +24,21 @@
     }
 
     <fieldset>
-      <legend>Medidas de la mascota a la que le queda (opcional)</legend>
+      <legend>Medidas de esta prenda</legend>
       <div class="measurements">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Cuello</mat-label>
           <input matInput type="number" inputmode="decimal" [formField]="form.neckCm" />
           <span matTextSuffix>cm</span>
           <mat-error>{{ form.neckCm().errors()[0]?.message }}</mat-error>
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Pecho</mat-label>
           <input matInput type="number" inputmode="decimal" [formField]="form.chestCm" />
           <span matTextSuffix>cm</span>
           <mat-error>{{ form.chestCm().errors()[0]?.message }}</mat-error>
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Largo</mat-label>
           <input matInput type="number" inputmode="decimal" [formField]="form.backLengthCm" />
           <span matTextSuffix>cm</span>
@@ -58,14 +58,6 @@
         </div>
       </div>
     }
-
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Tolerancia (opcional)</mat-label>
-      <input matInput type="number" inputmode="decimal" [formField]="form.toleranceCm" />
-      <span matTextSuffix>cm</span>
-      <mat-hint>Vacío usa la tolerancia general. Más para telas que estiran.</mat-hint>
-      <mat-error>{{ form.toleranceCm().errors()[0]?.message }}</mat-error>
-    </mat-form-field>
 
     @if (saving.errorMessage(); as message) {
       <p class="error" role="alert">{{ message }}</p>

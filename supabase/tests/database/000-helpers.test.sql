@@ -108,8 +108,8 @@ begin
   )
   returning id into product_id;
 
-  insert into public.variants (product_id, size_id, stock)
-  values (product_id, (select s.id from public.sizes s where s.label = '1'), stock)
+  insert into public.variants (product_id, size_id, stock, neck_cm, chest_cm, back_length_cm)
+  values (product_id, (select s.id from public.sizes s where s.label = '1'), stock, 28, 42, 32)
   returning id into variant_id;
 
   return variant_id;

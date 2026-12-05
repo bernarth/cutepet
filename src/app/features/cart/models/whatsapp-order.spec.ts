@@ -12,7 +12,7 @@ const coat = {
 const dress = {
   productName: 'Vestido Floral',
   sizeLabel: '0',
-  measurements: { neck: null, chest: 38.5, backLength: null },
+  measurements: { neck: 22, chest: 38.5, backLength: 24 },
   unitPrice: 95,
   quantity: 2,
   productUrl: 'https://cutepet.test/catalogo/vestido-floral',
@@ -56,19 +56,12 @@ describe('whatsappOrderMessage', () => {
     ]);
   });
 
-  it('shows the quantity, line subtotal and only the measurements present', () => {
+  it('shows the quantity, line subtotal and the three measurements in a fixed order', () => {
     const message = whatsappOrderMessage(order({ items: [dress], total: 190, units: 2 }));
     expect(message).toContain(
-      '• 2 x Vestido Floral · Talla 0 · pecho 38,5 cm · Bs 190 · https://cutepet.test/catalogo/vestido-floral',
+      '• 2 x Vestido Floral · Talla 0 · cuello 22, pecho 38,5, largo 24 cm · Bs 190 · https://cutepet.test/catalogo/vestido-floral',
     );
     expect(message).toContain('Total: Bs 190 (2 prendas)');
-  });
-
-  it('omits measurements when the piece has none', () => {
-    const plain = { ...coat, measurements: { neck: null, chest: null, backLength: null } };
-    expect(whatsappOrderMessage(order({ items: [plain] }))).toContain(
-      '• Abrigo Osito Rosa · Talla 1 · Bs 120 · https://',
-    );
   });
 
   it('describes free pickup and bus parcel shipping', () => {

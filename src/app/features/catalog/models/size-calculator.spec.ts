@@ -1,6 +1,5 @@
-import { Variant } from './product';
 import { Size } from '@core/catalog/size';
-import { closestVariant, fitProduct, recommendSize } from './size-calculator';
+import { recommendSize } from './size-calculator';
 
 function size(id: number, label: string, [neck, chest, back]: number[][]): Size {
   return {
@@ -30,19 +29,6 @@ const SIZES: Size[] = [
     [20, 24],
   ]),
 ];
-
-function variant(overrides: Partial<Variant>): Variant {
-  return {
-    id: 1,
-    sizeId: 2,
-    sizeLabel: '00',
-    availableStock: 1,
-    isReserved: false,
-    exactMeasurements: null,
-    toleranceCm: null,
-    ...overrides,
-  };
-}
 
 describe('recommendSize', () => {
   it('treats each range as [min, next size min) to cover the 1 cm gaps', () => {
@@ -74,74 +60,5 @@ describe('recommendSize', () => {
 
   it('marks the result as approximate with fewer than three measurements', () => {
     expect(recommendSize(SIZES, { chest: 31 }).approximate).toBe(true);
-  });
-});
-
-describe('fitProduct', () => {
-  it('compares the pet with the exact measurements using the global tolerance', () => {
-    const item = variant({ exactMeasurements: { chest: 40, backLength: 30 } });
-    const [fit] = fitProduct([item], SIZES, { chest: 41.5, backLength: 33 }, 2).variants;
-    expect(fit.fits).toBe(false);
-    expect(fit.issues).toEqual([{ measurement: 'backLength', differenceCm: -3 }]);
-  });
-
-  it('uses the variant tolerance when it has one', () => {
-    const item = variant({ exactMeasurements: { chest: 54 }, toleranceCm: 4 });
-    expect(fitProduct([item], SIZES, { chest: 50 }, 2).variants[0].fits).toBe(true);
-    expect(fitProduct([item], SIZES, { chest: 49 }, 2).variants[0].fits).toBe(false);
-  });
-
-  it('never uses the size table for a measurement the item has', () => {
-    const broadChest = variant({ sizeId: 2, exactMeasurements: { chest: 45 } });
-    expect(fitProduct([broadChest], SIZES, { chest: 45 }, 2).variants[0].fits).toBe(true);
-  });
-
-  it('falls back to the size range when the item has no exact measurement', () => {
-    const item = variant({ sizeId: 2 });
-    const [fit] = fitProduct([item], SIZES, { chest: 36, neck: 22 }, 2).variants;
-    expect(fit.fits).toBe(false);
-    expect(fit.issues).toEqual([{ measurement: 'chest', differenceCm: -2 }]);
-  });
-
-  it('reports a bigger item as a positive difference', () => {
-    const item = variant({ exactMeasurements: { neck: 30 } });
-    const [fit] = fitProduct([item], SIZES, { chest: 31, neck: 25 }, 2).variants;
-    expect(fit.issues).toContainEqual({ measurement: 'neck', differenceCm: 5 });
-  });
-
-  it('evaluates every variant and marks the result as approximate', () => {
-    const result = fitProduct(
-      [variant({ id: 1, sizeId: 2 }), variant({ id: 2, sizeId: 3 })],
-      SIZES,
-      { chest: 31 },
-      2,
-    );
-    expect(result.variants.map((fit) => fit.fits)).toEqual([true, false]);
-    expect(result.approximate).toBe(true);
-  });
-});
-
-describe('closestVariant', () => {
-  it('picks the size with the smallest total difference when none fits', () => {
-    const result = fitProduct(
-      [
-        variant({ id: 1, exactMeasurements: { backLength: 20 } }),
-        variant({ id: 2, exactMeasurements: { backLength: 26 } }),
-      ],
-      SIZES,
-      { backLength: 30 },
-      2,
-    );
-    expect(closestVariant(result)?.variant.id).toBe(2);
-  });
-
-  it('returns null when some size fits', () => {
-    const result = fitProduct(
-      [variant({ exactMeasurements: { backLength: 30 } })],
-      SIZES,
-      { backLength: 31 },
-      2,
-    );
-    expect(closestVariant(result)).toBeNull();
   });
 });

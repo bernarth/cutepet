@@ -6,7 +6,6 @@ import {
   ProductSummary,
   Variant,
 } from './product';
-import { Measurements } from '@core/catalog/size';
 
 export type PhotoUrl = (storagePath: string) => string;
 
@@ -32,7 +31,6 @@ export interface VariantRow {
   readonly neck_cm: number | null;
   readonly chest_cm: number | null;
   readonly back_length_cm: number | null;
-  readonly tolerance_cm: number | null;
   readonly sizes: { readonly label: string; readonly sort_order: number } | null;
 }
 
@@ -87,18 +85,12 @@ function toVariant(row: VariantRow): Variant {
     sizeLabel: row.sizes?.label ?? '',
     availableStock: row.available_stock ?? 0,
     isReserved: (row.available_stock ?? 0) === 0,
-    exactMeasurements: toMeasurements(row),
-    toleranceCm: row.tolerance_cm,
+    measurements: {
+      neck: row.neck_cm ?? 0,
+      chest: row.chest_cm ?? 0,
+      backLength: row.back_length_cm ?? 0,
+    },
   };
-}
-
-function toMeasurements(row: VariantRow): Measurements | null {
-  const measurements: Measurements = {
-    ...(row.neck_cm !== null && { neck: row.neck_cm }),
-    ...(row.chest_cm !== null && { chest: row.chest_cm }),
-    ...(row.back_length_cm !== null && { backLength: row.back_length_cm }),
-  };
-  return Object.keys(measurements).length > 0 ? measurements : null;
 }
 
 function toPhotos(rows: readonly PhotoRow[], photoUrl: PhotoUrl): Photo[] {

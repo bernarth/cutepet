@@ -19,7 +19,6 @@ export interface AdminVariantRow extends StockRow {
   readonly neck_cm: number | null;
   readonly chest_cm: number | null;
   readonly back_length_cm: number | null;
-  readonly tolerance_cm: number | null;
   readonly sizes: { readonly label: string; readonly sort_order: number } | null;
   readonly order_items: readonly OrderItemRow[];
 }
@@ -154,10 +153,9 @@ function toAdminVariant(row: AdminVariantRow): AdminVariant {
     id: row.id ?? 0,
     sizeId: row.size_id ?? 0,
     ...sizeOf(row),
-    neckCm: row.neck_cm,
-    chestCm: row.chest_cm,
-    backLengthCm: row.back_length_cm,
-    toleranceCm: row.tolerance_cm,
+    neckCm: row.neck_cm ?? 0,
+    chestCm: row.chest_cm ?? 0,
+    backLengthCm: row.back_length_cm ?? 0,
     stock: row.stock ?? 0,
     availableStock: row.available_stock ?? 0,
     hasOrders: row.order_items.length > 0,

@@ -22,12 +22,7 @@ function variant(id: number, stock: number, availableStock: number): CartVariant
     slug: `prenda-${id}`,
     unitPrice: 100,
     photo: null,
-    measurements: { neck: null, chest: null, backLength: null },
-    sizeRanges: {
-      neck: { min: 24, max: 26 },
-      chest: { min: 35, max: 39 },
-      backLength: { min: 25, max: 29 },
-    },
+    measurements: { neck: 25, chest: 38.5, backLength: 27 },
   };
 }
 
@@ -101,19 +96,9 @@ describe('quantity of a cart line', () => {
 });
 
 describe('cartMeasurementsText', () => {
-  it('shows the exact measurements of the piece', () => {
-    const piece = {
-      ...variant(1, 1, 1),
-      measurements: { neck: 25, chest: 38.5, backLength: null },
-    };
-    expect(cartMeasurementsText(piece)).toBe(
-      'Medidas de esta prenda: cuello 25\u00a0cm, pecho 38,5\u00a0cm',
-    );
-  });
-
-  it('falls back to the size ranges when the piece has no exact measurement', () => {
+  it('shows the three measurements of the piece in a fixed order', () => {
     expect(cartMeasurementsText(variant(1, 1, 1))).toBe(
-      'Medidas de referencia: cuello 24 a 26\u00a0cm, pecho 35 a 39\u00a0cm, largo 25 a 29\u00a0cm',
+      'Medidas de esta prenda: cuello 25\u00a0cm, pecho 38,5\u00a0cm, largo 27\u00a0cm',
     );
   });
 });

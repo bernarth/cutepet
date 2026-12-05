@@ -29,7 +29,6 @@ export interface SettingsFormModel {
   shippingPromoEnabled: boolean;
   shippingPromoMinItems: number | null;
   shippingPromoMinTotal: number | null;
-  sizeToleranceCm: number | null;
 }
 
 /** Shown only until the saved settings load */
@@ -45,7 +44,6 @@ export const EMPTY_SETTINGS: SettingsFormModel = {
   shippingPromoEnabled: false,
   shippingPromoMinItems: null,
   shippingPromoMinTotal: null,
-  sizeToleranceCm: null,
 };
 
 export function settingsSchema(today: string) {
@@ -92,10 +90,5 @@ export function settingsSchema(today: string) {
     maxDecimals(path.shippingPromoMinItems, 0);
     min(path.shippingPromoMinTotal, 0.01, { message: 'Debe ser mayor a 0' });
     maxDecimals(path.shippingPromoMinTotal, 2);
-
-    required(path.sizeToleranceCm, { message: 'Escribe la tolerancia' });
-    min(path.sizeToleranceCm, 0, { message: 'No puede ser negativa' });
-    max(path.sizeToleranceCm, 10, { message: 'Máximo 10 cm' });
-    maxDecimals(path.sizeToleranceCm, 1);
   });
 }

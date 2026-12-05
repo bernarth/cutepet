@@ -1,15 +1,15 @@
 import { itemsTotal } from '@core/cart/cart-summary';
+import { GarmentMeasurements } from '@core/catalog/measurements-summary';
 import { DeliveryMethod } from '@core/orders/customer-details';
 import { PickupPoint, pickupPointTitle } from '@core/orders/pickup-point';
 import { formatPrice } from '@shared/pipes/price';
 
-import { ItemMeasurements } from './cart-item';
 import { unitsText } from './delivery';
 
 export interface WhatsappOrderItem {
   readonly productName: string;
   readonly sizeLabel: string;
-  readonly measurements: ItemMeasurements;
+  readonly measurements: GarmentMeasurements;
   readonly unitPrice: number;
   readonly quantity: number;
   readonly productUrl: string;
@@ -56,14 +56,9 @@ function itemText(item: WhatsappOrderItem): string {
   return `• ${parts.filter(Boolean).join(' · ')}`;
 }
 
-function measurementsText({ neck, chest, backLength }: ItemMeasurements): string {
-  const parts = [
-    neck === null ? '' : `cuello ${centimeters.format(neck)}`,
-    chest === null ? '' : `pecho ${centimeters.format(chest)}`,
-    backLength === null ? '' : `largo ${centimeters.format(backLength)}`,
-  ].filter(Boolean);
-
-  return parts.length ? `${parts.join(', ')} cm` : '';
+function measurementsText({ neck, chest, backLength }: GarmentMeasurements): string {
+  const cm = (value: number) => centimeters.format(value);
+  return `cuello ${cm(neck)}, pecho ${cm(chest)}, largo ${cm(backLength)} cm`;
 }
 
 function deliveryText(order: WhatsappOrder): string {
