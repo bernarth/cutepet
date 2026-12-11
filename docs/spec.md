@@ -96,14 +96,14 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 **Catalog filters.** Mascota, Categoría and Talla; one choice each, no sorting, no pagination. Active filters live in Spanish query params (`/catalogo?mascota=gato&categoria=abrigos&talla=2`, the size by its label) so filtered links can be shared. The category filter lists active categories with at least one product in the catalog, reserved included. On mobile: a "Filtros" button opens a bottom sheet and active filters are removable chips. Grid: 2 columns on mobile, 3 on tablet, 4 on desktop.
 
-**Product page.** A size selector with the sizes in stock (reserved ones disabled; a size already in the cart shows a count badge). Under it, the measurements block for the selected size (or the first size when every size is reserved):
+**Product page.** Photos first on mobile (beside the details from 768px). Then, in order: name, price, pet type · category, description, the reserved notice when it applies, the size selector, the measurements block, and the purchase block. A size selector with the sizes in stock (reserved ones disabled; a size already in the cart shows a count badge). Under it, the measurements block for the selected size (or the first size when every size is reserved):
 
 - Title "Medidas de esta prenda (Talla X)", then Largo, Pecho and Cuello in that order, big, in three columns (`<dl>`, announced politely when the size changes).
 - An info notice: "Revisa que estas medidas le queden a tu mascota antes de comprar. No aceptamos cambios ni devoluciones. Si la prenda necesita un ajuste, lo hacemos con un costo adicional."
 - Link "¿Cómo medir a tu mascota?" to `/guia-de-tallas`.
 - There is no calculator on the product page.
 
-Below the stock line ("Quedan N", "Última unidad" or "No hay más unidades de esta talla"), a secondary link "¿Tienes dudas sobre la prenda? Escríbenos por WhatsApp" to the store number, prefilled "¡Hola CutePet! Tengo una duda sobre la prenda <product>, talla <size>: <product URL>" with the selected size. The URL is the canonical one built from `SITE_URL` (the same as Open Graph), never `window.location`, so it works in SSR and carries no query params. Hidden without a store number.
+The purchase block is "Agregar al carrito" (or the stepper and "Ver carrito"), the stock line and the WhatsApp link, spaced tighter than the sections above so they read as one group. Below the stock line ("Quedan N", "Última unidad" or "No hay más unidades de esta talla"), a secondary link "¿Tienes dudas sobre la prenda? Escríbenos por WhatsApp" to the store number, prefilled "¡Hola CutePet! Tengo una duda sobre la prenda <product>, talla <size>: <product URL>" with the selected size. The URL is the canonical one built from `SITE_URL` (the same as Open Graph), never `window.location`, so it works in SSR and carries no query params. Hidden without a store number.
 
 **Size guide `/guia-de-tallas`** (server rendered, because sizes are edited in the admin). Meta description "Cómo medir a tu mascota y qué talla te sugerimos según sus medidas."
 
@@ -340,6 +340,7 @@ No returns or exchanges; adjustments at an extra cost, quoted by WhatsApp. Bus s
 - Tested on production in iPhone Safari: browsing, the measurements block and stepper, a real guest QR checkout with Turnstile, "Descargar QR", the proof preview and upload with the Telegram alert, the order link, linking a guest to a Google account and admin sign-in. Product photos were uploaded from the owner's iPhone, and the owner approved the launch catalog.
 - Built in step 10: the privacy page, the measurement check in the cart and the WhatsApp order, the product page measurements block (Largo, Pecho, Cuello), the suggested size in the size guide with its three illustrations, all three measurements required on every variant, the payment proof preview, the home hero and the link preview image (`public/og-image.png`).
 - After launch (2026-12-10): the product page WhatsApp link asks about the garment in general and sends the product link; it moved out of the measurements block to below the stock line.
+- After launch (2026-12-10): the product page shows pet type · category and the description right after the price, before the size selector; the button, stock line and WhatsApp link form one tight purchase block.
 - Search engines are allowed since 2026-12-05 (`NO_INDEX=false`).
 - No keep-alive job runs. The Free plan pauses the project after about a week with no requests; restore it from the dashboard if that happens (optional step 11).
 - Google verified the OAuth brand on 2026-12-05, without a logo and without a Terms of Service link. Google's sign-in screen shows the CutePet brand.
@@ -414,6 +415,7 @@ One line per decision and why.
 - Required measurement check in the cart and the WhatsApp message → no returns or exchanges, so the customer confirms before paying.
 - Custom requests by WhatsApp only, no form or table → they are infrequent and varied; watch real behaviour before automating.
 - Product page WhatsApp link about the garment, with the product URL, below the stock line (2026-12-10) → customers ask about the garment in general, not only sizes, and the link tells the owner which garment it is.
+- Product description above the size selector and purchase block (2026-12-10) → customers read it before buying, instead of finding it after the button.
 - Proof preview before sending (2026-12-05) → a customer uploaded the wrong image by mistake and could not take it back.
 - Order links by random token, no session needed → customers on another device or without an account can follow their order without exposing personal data.
 - Every order keeps a copy of its pickup point → later edits to a point never change past orders.
