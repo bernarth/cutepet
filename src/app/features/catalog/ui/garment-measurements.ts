@@ -32,11 +32,6 @@ import { formatCm } from '@shared/pipes/centimeters';
           devoluciones. Si la prenda necesita un ajuste, lo hacemos con un costo adicional.
         </p>
         <a routerLink="/guia-de-tallas">¿Cómo medir a tu mascota?</a>
-        @if (whatsappUrl(); as url) {
-          <a target="_blank" rel="noopener" [href]="url">
-            ¿Dudas con la talla? Escríbenos por WhatsApp
-          </a>
-        }
       </div>
     </div>
   `,
@@ -99,7 +94,6 @@ import { formatCm } from '@shared/pipes/centimeters';
 export class GarmentMeasurementsView {
   readonly sizeLabel = input.required<string>();
   readonly measurements = input.required<GarmentMeasurements>();
-  readonly whatsappUrl = input<string | null>(null);
 
   protected readonly rows = computed(() =>
     MEASUREMENTS.map((measurement) => ({

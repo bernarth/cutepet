@@ -27,7 +27,6 @@
         <cp-garment-measurements
           [sizeLabel]="variant.sizeLabel"
           [measurements]="variant.measurements"
-          [whatsappUrl]="sizeQuestionUrl()"
         />
       }
 
@@ -42,6 +41,11 @@
       />
       @if (unitsLeft(); as text) {
         <p class="units-left">{{ text }}</p>
+      }
+      @if (garmentQuestionUrl(); as url) {
+        <a class="garment-question" target="_blank" rel="noopener" [href]="url">
+          ¿Tienes dudas sobre la prenda? Escríbenos por WhatsApp
+        </a>
       }
 
       <p class="meta">{{ product.petTypeName }} · {{ product.categoryName }}</p>

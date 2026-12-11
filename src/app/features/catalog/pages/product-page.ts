@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { quantityInCart } from '@core/cart/cart-line';
 import { CartStore } from '@core/cart/cart.store';
+import { RUNTIME_CONFIG } from '@core/config/runtime-config';
 import { PageMeta } from '@core/seo/page-meta';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PricePipe } from '@shared/pipes/price';
@@ -12,7 +13,7 @@ import { LoadingBar } from '@shared/ui/loading-bar';
 import { ProductStore } from '../data-access/product.store';
 import { addedMessage, cartAction, unitsLeftText } from '../models/cart-presence';
 import { productMetaDescription } from '../models/product-meta';
-import { sizeQuestionWhatsappUrl } from '../models/size-question';
+import { garmentQuestionWhatsappUrl } from '../models/garment-question';
 import { AddToCart } from '../ui/add-to-cart';
 import { GarmentMeasurementsView } from '../ui/garment-measurements';
 import { PhotoGallery } from '../ui/photo-gallery';
@@ -77,6 +78,12 @@ import { SizePicker } from '../ui/size-picker';
       font: var(--mat-sys-label-large);
       color: var(--mat-sys-primary);
     }
+    .garment-question {
+      align-self: flex-start;
+      padding-block: var(--cp-space-xs);
+      font: var(--mat-sys-body-medium);
+      color: var(--mat-sys-primary);
+    }
     .hint,
     .meta {
       font: var(--mat-sys-body-medium);
@@ -96,6 +103,7 @@ export class ProductPage {
   protected readonly cart = inject(CartStore);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly siteUrl = inject(RUNTIME_CONFIG).siteUrl;
 
   protected readonly selectedVariantId = linkedSignal(
     () => this.store.product()?.variants.find((variant) => !variant.isReserved)?.id ?? null,
@@ -114,11 +122,15 @@ export class ProductPage {
     () => this.selectedVariant() ?? this.store.product()?.variants[0] ?? null,
   );
 
-  protected readonly sizeQuestionUrl = computed(() => {
+  protected readonly garmentQuestionUrl = computed(() => {
     const variant = this.shownVariant();
     const product = this.store.product();
     return variant && product
-      ? sizeQuestionWhatsappUrl(this.store.storeWhatsapp(), product.name, variant.sizeLabel)
+      ? garmentQuestionWhatsappUrl(this.store.storeWhatsapp(), {
+          productName: product.name,
+          sizeLabel: variant.sizeLabel,
+          productUrl: `${this.siteUrl}${productPath(product.slug)}`,
+        })
       : null;
   });
 
@@ -193,7 +205,7 @@ export class ProductPage {
         this.pageMeta.set({
           title: product.name,
           description: productMetaDescription(product),
-          path: `/catalogo/${product.slug}`,
+          path: productPath(product.slug),
           imageUrl: product.photo?.url,
           price: product.price,
         });
@@ -216,4 +228,8 @@ export class ProductPage {
       }
     });
   }
+}
+
+function productPath(slug: string): string {
+  return `/catalogo/${slug}`;
 }
