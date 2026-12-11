@@ -74,6 +74,11 @@ import { SizePicker } from '../ui/size-picker';
       background: var(--cp-lavender);
       color: var(--cp-ink);
     }
+    .purchase {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cp-space-xs);
+    }
     .units-left {
       font: var(--mat-sys-label-large);
       color: var(--mat-sys-primary);
