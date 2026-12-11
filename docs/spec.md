@@ -100,8 +100,10 @@ Online store for handmade pet clothing based in La Paz, Bolivia. Customers buy i
 
 - Title "Medidas de esta prenda (Talla X)", then Largo, Pecho and Cuello in that order, big, in three columns (`<dl>`, announced politely when the size changes).
 - An info notice: "Revisa que estas medidas le queden a tu mascota antes de comprar. No aceptamos cambios ni devoluciones. Si la prenda necesita un ajuste, lo hacemos con un costo adicional."
-- Links "¿Cómo medir a tu mascota?" to `/guia-de-tallas` and "¿Dudas con la talla? Escríbenos por WhatsApp" to the store number, prefilled "¡Hola CutePet! Tengo una duda con las medidas de <product>, talla <size>." (hidden without a store number).
+- Link "¿Cómo medir a tu mascota?" to `/guia-de-tallas`.
 - There is no calculator on the product page.
+
+Below the stock line ("Quedan N", "Última unidad" or "No hay más unidades de esta talla"), a secondary link "¿Tienes dudas sobre la prenda? Escríbenos por WhatsApp" to the store number, prefilled "¡Hola CutePet! Tengo una duda sobre la prenda <product>, talla <size>: <product URL>" with the selected size. The URL is the canonical one built from `SITE_URL` (the same as Open Graph), never `window.location`, so it works in SSR and carries no query params. Hidden without a store number.
 
 **Size guide `/guia-de-tallas`** (server rendered, because sizes are edited in the admin). Meta description "Cómo medir a tu mascota y qué talla te sugerimos según sus medidas."
 
@@ -330,13 +332,14 @@ No returns or exchanges; adjustments at an extra cost, quoted by WhatsApp. Bus s
 
 ## 17. Current status
 
-> Updated on 2026-12-05.
+> Updated on 2026-12-10.
 
 - Steps 1 to 10 are done and the store is live at `https://www.cutepetbolivia.com`: (1) base project, (2) schema, RLS, audit and reservations, (3) catalog, product page and size guide, (4) cart and WhatsApp order, (5) admin panel, (6) QR checkout, (7) Telegram notifications, (8) account, sign-in, order links, my pets and custom requests page, (9) home and pickup points page, (10) domain and launch.
 - Production is the Supabase project `jknedkzxodgfqccaromd` (Free plan, São Paulo) with all 32 migrations, up to `20261205004609_require_variant_measurements`. The QA project was deleted on 2026-12-05.
 - Remote production setup is complete: the Google provider, the custom access token hook, Turnstile and the Supabase captcha, anonymous sign-ins, manual linking, the `TELEGRAM_BOT_TOKEN` secret, the `notify` function, the Vault values `notify_url` and `site_url`, the URL configuration, the Coolify variables, the admin row and the notification channels.
 - Tested on production in iPhone Safari: browsing, the measurements block and stepper, a real guest QR checkout with Turnstile, "Descargar QR", the proof preview and upload with the Telegram alert, the order link, linking a guest to a Google account and admin sign-in. Product photos were uploaded from the owner's iPhone, and the owner approved the launch catalog.
 - Built in step 10: the privacy page, the measurement check in the cart and the WhatsApp order, the product page measurements block (Largo, Pecho, Cuello), the suggested size in the size guide with its three illustrations, all three measurements required on every variant, the payment proof preview, the home hero and the link preview image (`public/og-image.png`).
+- After launch (2026-12-10): the product page WhatsApp link asks about the garment in general and sends the product link; it moved out of the measurements block to below the stock line.
 - Search engines are allowed since 2026-12-05 (`NO_INDEX=false`).
 - No keep-alive job runs. The Free plan pauses the project after about a week with no requests; restore it from the dashboard if that happens (optional step 11).
 - Google verified the OAuth brand on 2026-12-05, without a logo and without a Terms of Service link. Google's sign-in screen shows the CutePet brand.
@@ -410,6 +413,7 @@ One line per decision and why.
 - Calculator and measurement order is always largo, pecho, cuello → a mismatched order between the calculator and the product page led to a wrong purchase. Largo goes first (2026-12-05) because customers look at it first and it decides the fit.
 - Required measurement check in the cart and the WhatsApp message → no returns or exchanges, so the customer confirms before paying.
 - Custom requests by WhatsApp only, no form or table → they are infrequent and varied; watch real behaviour before automating.
+- Product page WhatsApp link about the garment, with the product URL, below the stock line (2026-12-10) → customers ask about the garment in general, not only sizes, and the link tells the owner which garment it is.
 - Proof preview before sending (2026-12-05) → a customer uploaded the wrong image by mistake and could not take it back.
 - Order links by random token, no session needed → customers on another device or without an account can follow their order without exposing personal data.
 - Every order keeps a copy of its pickup point → later edits to a point never change past orders.
